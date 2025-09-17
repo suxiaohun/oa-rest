@@ -29,8 +29,8 @@ type Template struct {
 	DocType string `protobuf:"bytes,2,opt,name=docType,proto3" json:"docType,omitempty" xorm:"varchar(64) notnull" form:"docType"`
 	//@inject_tag: xorm:"text" form:"content"
 	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty" xorm:"text" form:"content"`
-	//@inject_tag: xorm:"varchar(255)" form:"descrption"
-	Descrption    string `protobuf:"bytes,4,opt,name=descrption,proto3" json:"descrption,omitempty" xorm:"varchar(255)" form:"descrption"`
+	//@inject_tag: xorm:"varchar(255)" form:"description"
+	Description   string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty" xorm:"varchar(255)" form:"description"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -86,9 +86,9 @@ func (x *Template) GetContent() string {
 	return ""
 }
 
-func (x *Template) GetDescrption() string {
+func (x *Template) GetDescription() string {
 	if x != nil {
-		return x.Descrption
+		return x.Description
 	}
 	return ""
 }
@@ -97,14 +97,12 @@ var File_models_template_template_proto protoreflect.FileDescriptor
 
 const file_models_template_template_proto_rawDesc = "" +
 	"\n" +
-	"\x1emodels/template/template.proto\x12\btemplate\"n\n" +
+	"\x1emodels/template/template.proto\x12\btemplate\"p\n" +
 	"\bTemplate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
 	"\adocType\x18\x02 \x01(\tR\adocType\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\tR\acontent\x12\x1e\n" +
-	"\n" +
-	"descrption\x18\x04 \x01(\tR\n" +
-	"descrptionB\fZ\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescriptionB\fZ\n" +
 	"./templateb\x06proto3"
 
 var (

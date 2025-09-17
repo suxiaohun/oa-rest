@@ -10,6 +10,6 @@ message Template{
   string docType = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
-  //@inject_tag: xorm:"varchar(255)" form:"descrption"
-  string descrption = 4 ;
+  //@inject_tag: xorm:"varchar(255)" form:"description"
+  string description = 4 ;
 }

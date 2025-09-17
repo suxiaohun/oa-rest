@@ -32,13 +32,13 @@ func main() {
 
 func initDB(db *xorm.Engine) {
 	_, err := db.Insert(&template.Template{
-		DocType:    "模板1",
-		Content:    "这是模板1的内容",
-		Descrption: "这是模板1的描述",
+		DocType:     "模板1",
+		Content:     "这是模板1的内容",
+		Description: "这是模板1的描述",
 	}, &template.Template{
-		DocType:    "模板2",
-		Content:    "这是模板2的内容",
-		Descrption: "这是模板2的描述",
+		DocType:     "模板2",
+		Content:     "这是模板2的内容",
+		Description: "这是模板2的描述",
 	})
 	if err != nil {
 		log.Fatal(err)

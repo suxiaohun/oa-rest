@@ -42,8 +42,10 @@ db-user:
 	@go run models/user/syncdb/main.go
 db-ticket:
 	@go run models/ticket/syncdb/main.go
+db-template:
+	@go run models/template/syncdb/main.go
 
-db-all: db-cc db-customer db-ticket
+db-all: db-cc db-customer db-ticket db-template
 
 run:
 	@go run .
