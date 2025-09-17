@@ -30,6 +30,7 @@ type Client struct {
 var (
 	AIHttpClient          *Client
 	LocalQueryHttpClient *Client
+	DocQAHttpClient      *Client
 )
 
 // NewClient 创建新的HTTP客户端
@@ -207,4 +208,10 @@ func InitAIClient() {
 	localClient := NewClient(localQueryUrl)
 	localClient.SetHeader("Accept", "application/json")
 	LocalQueryHttpClient = localClient
+
+	// 初始化文档问答服务客户端
+	docQAUrl := "http://60.208.118.42:30006"
+	docQAClient := NewClient(docQAUrl)
+	docQAClient.SetHeader("Accept", "application/json")
+	DocQAHttpClient = docQAClient
 }

@@ -7,6 +7,7 @@ import (
 	"oa-rest/middleware"
 	"oa-rest/models/cc"
 	"oa-rest/models/customer"
+	"oa-rest/models/docqa"
 	"oa-rest/models/local"
 	"oa-rest/models/mock"
 	"oa-rest/models/template"
@@ -92,6 +93,12 @@ func main() {
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
 	apiV1.POST("/local/queryForm", local.LocalQueryFormHandler)
+
+	// 文档问答服务
+	apiV1.POST("/docqa/selectAndAsk", docqa.SelectAndAskHandler)
+	apiV1.POST("/docqa/ask", docqa.AskHandler)
+	apiV1.POST("/docqa/selectAndAskForm", docqa.SelectAndAskFormHandler)
+	apiV1.POST("/docqa/askForm", docqa.AskFormHandler)
 
 	err = r.Run()
 	if err != nil {
