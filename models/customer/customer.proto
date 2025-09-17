@@ -1,0 +1,16 @@
+syntax = "proto3";
+package customer;
+
+option go_package = "./customer";
+
+message Customer{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  string name = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull unique" form:"number"
+  string number = 3 ;
+  //@inject_tag: xorm:"string[] 'tags'" form:"tags"
+  repeated string tags = 4 ;
+}
+

@@ -1,0 +1,59 @@
+NAMESPACE=biz
+MODULE=oa-rest
+IMAGE_REPO=47.92.71.9:5000
+VERSION=v1.0
+BUILD := `git rev-parse --short HEAD`
+TAG := ${VERSION}-${BUILD}
+
+
+init:
+	@go mod tidy
+	@rm -rf .env
+	@cp -a .env.dev .env
+
+gen-cc:
+	@buf generate --path models/cc
+	@protoc-go-inject-tag -input=./models/cc/*.pb.go
+	@mv *.pb.go ./models/cc
+
+gen-customer:
+	@buf generate --path models/customer
+	@protoc-go-inject-tag -input=./models/customer/*.pb.go
+	@mv *.pb.go ./models/customer
+
+gen-ticket:
+	@buf generate --path models/ticket
+	@protoc-go-inject-tag -input=./models/ticket/*.pb.go
+	@mv *.pb.go ./models/ticket
+
+gen-all: gen-cc gen-customer gen-ticket
+
+
+db-cc:
+	@go run models/cc/syncdb/main.go
+db-customer:
+	@go run models/customer/syncdb/main.go
+db-user:
+	@go run models/user/syncdb/main.go
+db-ticket:
+	@go run models/ticket/syncdb/main.go
+
+db-all: db-cc db-customer db-ticket
+
+run:
+	@go run .
+
+build:
+	@CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ${MODULE}
+
+image: build
+	@docker build -t ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG} .
+	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
+
+push: image
+	@docker push ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
+	@echo
+	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
+
+
+.PHONY: init image build

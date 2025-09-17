@@ -1,0 +1,659 @@
+syntax = "proto3";
+package user;
+import "gitee.com/code5335/protoc-gen-simple/options/sim.proto";
+
+option (sim.use_xorm) = true;
+
+message UsUser {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 [(sim.label) = "ID", (sim.search) = true];
+  //@inject_tag: xorm:"varchar(32) notnull unique" form:"userName"
+  string userName = 2 [(sim.label) = "登录账号", (sim.search) = true];
+  //@inject_tag: xorm:"varchar(32)" form:"mobile"
+  string mobile = 3 [(sim.label) = "手机号"];
+  //@inject_tag: xorm:"varchar(32)" form:"realName"
+  string realName = 4 [(sim.label) = "用户姓名", (sim.search) = true];
+  //@inject_tag: xorm:"varchar(128) notnull"
+  string password = 5 [(sim.label) = "密码"];
+  //1:有效  2:失效
+  //@inject_tag: xorm:"notnull default 1" form:"status"
+  int32 status = 6  [(sim.label) = "状态", (sim.search) = true];
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 7;
+  //更新时间
+  // @inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 8;
+  //@inject_tag: xorm:"-"
+  repeated UsRole roles = 9;
+  //@inject_tag: xorm:"-"
+  repeated UsUser list = 10;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 11 [(sim.search) = true];
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 12 [(sim.search) = true];
+  //@inject_tag: xorm:"-"
+  int64 count = 13;
+  //@inject_tag: xorm:"-"
+  string oldPassword = 14;
+  //@inject_tag: xorm:"-"
+  string token = 15; //令牌token
+  //@inject_tag: xorm:"-"
+  int64 expired = 16; //令牌到期时间
+  //@inject_tag: xorm:"-"
+  string captchaId = 17; //验证码ID
+  //@inject_tag: xorm:"-"
+  string captchaVal = 18 [(sim.label) = "验证码"];
+  //@inject_tag: xorm:"-"
+  repeated UsMenu menus = 19;
+  //@inject_tag: xorm:"-" form:"roleId"
+  int64 roleId = 20 [(sim.search) = true];
+  //    生产组织ID
+  //  @inject_tag: xorm:"-" form:"orgId"
+  int64 orgId = 21 [(sim.search) = true];
+  // //生产组织名称
+  // //@inject_tag: xorm:"-" form:"orgName"
+  // string orgName = 22 [(sim.label)="生产组织",(sim.search)=true];
+  // @inject_tag: xorm:"-" form: "userOrgs"
+  repeated UsOrganization userOrgs = 23;
+  //@inject_tag: xorm:"-"
+  int64 qaFlag = 24;
+  //配方权限
+  //@inject_tag: xorm:" int(1) comment('1.内销.2.外销.3.全部')" form:"formulaJurisdiction"
+  int64 formulaJurisdiction = 25;
+  //@inject_tag: xorm:"-" form:"-"
+  string feiShuCode = 26;
+  // 飞书登陆标识   cli_a6daeb56813f900d  mes生产管理系统应用   cli_a539f21b3d3bd00c 品控填报应用
+  //@inject_tag: xorm:"-" form:"-"
+  string feishuAppId = 27;
+
+  option (sim.dao) = {
+    provide: "root",
+    xorm: [
+      {name: "addUser", method: "post",
+        sqls:[
+          {method: "insert",}
+        ],
+      },
+      {name: "updUser", method: "post",
+        sqls:[
+          {method: "update",}
+        ],
+      },
+      {name: "delUser", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "delete",},
+          {
+            method:"exec",
+            qls:["delete from us_user_role where user_id = @id"]
+          }
+        ],
+      },
+
+      {name: "findUsers", method: "get",
+        sqls:[
+          {method: "orm_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["1=1", "and real_name like @?%realName% ", "and user_name like @?%userName%", " and status = @?status"]},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_user where 1=1 ", "and real_name like @?%realName% ", "and user_name like @?%userName%", " and status = @?status"]},
+          {method:"sql_select",target:"list.roles",qls:["select t1.* from us_role t1,us_user_role t2 where t1.id = t2.role_id and t2.user_id = @.id"]},
+          {method:"sql_select", target:"list.userOrgs", qls:["select t1.user_id, t2.* from us_user_organization t1 left join us_organization t2 on t1.org_id=t2.id where 1=1", " and t1.user_id=@.id"]}
+        ]
+      },
+      {name: "login", method: "post",
+        sqls:[
+          {method: "orm_select", qls: ["user_name = @userName "],}
+        ]
+      },
+      {name: "updPassword", method: "post",
+        sqls:[
+          {method: "exec", qls: ["update us_user set password = @password where user_name=@userName"],}
+        ]
+      },
+      {name: "getUserById", method: "get",
+        sqls:[
+          {method: "orm_select", qls: ["id = @id "],},
+          {method:"sql_select",target:"roles",qls:["select t2.* from us_user_role t1,us_role t2 where t1.role_id = t2.id and t1.user_id = @id"]}
+        ]
+      },
+      {
+        //不在此角色中的用户
+        name: "getUsersNotRole", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select t.id,t.user_name,t.real_name,t.mobile from us_user t ", " where 1=1", " and not exists (select user_id from us_user_role where user_id = t.id and role_id = @roleId)", "and t.real_name like @?%realName% ", "and t.user_name like @?%userName%", " and t.status = @?status"]},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_user t where 1=1 ", " and not exists (select user_id from us_user_role where user_id = t.id and role_id = @roleId)", " and t.real_name like @?%realName% ", "and t.user_name like @?%userName%", " and t.status = @?status"]}
+        ],
+      },
+      {
+        //角色有的用户
+        name: "getRoleUsers", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select a.id,a.user_name,a.real_name,a.mobile from us_user_role t left join us_user a on a.id = t.user_id ", " where 1=1", " and t.role_id = @roleId", "and a.real_name like @?%realName% ", "and a.user_name like @?%userName%"]},
+          {method:"sql_select",target:"count",qls:["select count(1) from us_user_role t left join us_user a on a.id = t.user_id ", " where 1=1", " and t.role_id = @roleId", " and a.real_name like @?%realName% ", "and a.user_name like @?%userName%"]}
+        ],
+      },
+      {name: "resetPassword", method: "post",}
+    ]
+  };
+}
+
+
+message TokenInfo {
+  // @inject_tag: form:"token"
+  string token = 1 [(sim.search) = true];
+  int64  expired = 2;
+  option (sim.dao) = {
+    xorm: [
+      {name: "refreshToken", method: "get",
+        sqls:[
+          {method:"orm_select"}
+        ]
+      }
+    ]
+  };
+}
+
+message UsUserRole {
+  //@inject_tag: xorm:"" form:"userId"
+  int64 userId = 1 ;
+  //@inject_tag: xorm:"" form:"roleId"
+  int64 roleId = 2 ;
+  //@inject_tag: xorm:"<-" form:"userName"
+  string userName = 3 ;
+  //@inject_tag: xorm:"<-" form:"roleName"
+  string roleName = 4 ;
+}
+
+message UsRole {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 [(sim.search) = true];
+  //@inject_tag: xorm:"varchar(32) notnull" form:"name"
+  string name = 2 [(sim.search) = true, (sim.label) = "角色名称"];
+  //@inject_tag: xorm:"int(3)" form:"seq"
+  int32 seq = 3 [(sim.label) = "排序"];
+  //@inject_tag: xorm:"varchar(64)" form:"memo"
+  string memo = 4 [(sim.label) = "备注"];
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 6;
+  //更新时间
+  // @inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 7;
+  //@inject_tag: xorm:"-"
+  repeated UsRole list = 8;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 9 [(sim.search) = true];
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 10 [(sim.search) = true];
+  //@inject_tag: xorm:"-"
+  int64 count = 11;
+  //菜单集合
+  //@inject_tag: xorm:"-"
+  repeated UsMenu menus = 12;
+  //@inject_tag: xorm:"-" form:"userRoleList"
+  repeated UsUserRole userRoleList = 13;
+  //@inject_tag: xorm:"-" form:"userId"
+  int64 userId = 14 [(sim.search) = true];
+  option (sim.dao) = {
+    provide:"",
+    xorm: [
+      {name: "getRoleList", method: "get",
+        sqls:[
+          {method: "orm_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["name like @?%name% "],},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_role where 1=1 ", "and name like @?%name% "]}
+        ]
+      },
+      {name: "addRole", method: "post",
+        sqls:[
+          {method: "insert",}
+        ],
+      },
+      {
+        name: "updRole", method: "post",
+        sqls:[
+          {method: "update",}
+        ],
+      },
+      {
+        name: "getRoleById", method: "get",
+        sqls:[
+          {method: "orm_select",
+            qls: ["id = @id "]
+          }
+        ],
+      },
+      {name: "getAllRoleList", method: "get",
+        sqls:[
+          {method: "orm_select",
+            target: "list"}
+        ]
+      },
+      {
+        name: "getRoleByName", method: "get",
+        sqls:[
+          {method: "orm_select",
+            qls: ["1=1", " and name = @name ", "and id != @?id"]
+          }
+        ],
+      },
+      {name: "addRoleUsers", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "insert",target:"userRoleList"}
+        ],
+      },
+      {name: "delRoleUsers", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "exec",target:"userRoleList",qls:["delete from us_user_role where user_id = @.userId and role_id = @.roleId "]}
+        ],
+      },
+      {name: "delRole", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "delete"},
+          {method: "exec",qls:["delete from us_user_role where role_id = @id"]},
+          {method: "exec",qls:["delete from us_role_menu where role_id = @id"]}
+        ],
+      }, {
+        //不在此用户中的角色
+        name: "getRolesNotUser", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select t.id,t.name  from us_role t ", " where 1=1", " and not exists ( select role_id from us_user_role where user_id = @userId and role_id = t.id )", "and t.name like @?%name% "]},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_role t where 1=1 ", " and not exists ( select role_id from us_user_role where user_id = @userId and role_id = t.id )", " and t.name like @?%name% "]}
+        ],
+      }, {
+        //用户有的角色
+        name: "getUserRoles", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select a.id,a.name from  us_role a ,us_user_role t where a.id = t.role_id ", " and t.user_id = @userId ", "and a.name like @?%name% "]},
+          {method:"sql_select",target:"count",qls:["select count(1) from  us_role a ,us_user_role t where a.id = t.role_id ", " and t.user_id = @userId ", "and a.name like @?%name% "]}
+        ],
+      }
+    ]
+  };
+}
+
+
+message UsMenu {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 [(sim.search) = true];
+  //菜单名称
+  //@inject_tag: xorm:"varchar(32) notnull" form:"name"
+  string name = 2 ;
+  //排序值
+  //@inject_tag: xorm:"int(3) notnull" form:"index"
+  int32 index = 3;
+  //菜单图标
+  //@inject_tag: xorm:"varchar(32)" form:"icon"
+  string icon = 4;
+  //访问路由
+  //@inject_tag: xorm:"varchar(64) notnull" form:"path"
+  string path = 5;
+  //父级ID
+  //@inject_tag: xorm:"int(11)" form:"pid"
+  int64 pid = 7;
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 8;
+  //更新时间
+  // @inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 9;
+  //子菜单集合
+  //@inject_tag: xorm:"-"
+  repeated UsMenu children = 10;
+  //菜单类型 ：  button 、 link 、odLink
+  //@inject_tag: xorm:"varchar(128)" form:"type"
+  string type = 13;
+  //@inject_tag: xorm:"-"
+  string expend = 14;
+  //@inject_tag: xorm:"varchar(128)" form:"remarks"
+  string remarks = 15;
+  //@inject_tag: xorm:"-"
+  repeated UsMenu list = 16;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 17 [(sim.search) = true];
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 18 [(sim.search) = true];
+  //@inject_tag: xorm:"-"
+  int64 count = 19;
+  //@inject_tag: xorm:"-"
+  int64 level = 20;
+  //@inject_tag: xorm:"-" json:"open"
+  bool open = 21;
+  //@inject_tag: xorm:"-" json:"selected"
+  bool selected = 22;
+  //@inject_tag: xorm:"-" json:"disabled"
+  bool disabled = 23;
+  //@inject_tag: xorm:"-"
+  int64 userId = 24;
+  //@inject_tag: xorm:"-"
+  repeated UsMenuAction actionList = 25;
+  //@inject_tag: xorm:"" form:"menuAction"
+  string menuAction = 26;
+
+  option (sim.dao) = {
+    provide: "root",
+    xorm: [
+      {name: "addMenu", method: "post",
+        sqls:[
+          {method: "insert",}
+        ],
+      },
+      {name: "updMenu", method: "post",
+        sqls:[
+          {method: "exec",qls:["update us_menu set name = @name,`index` = @index,icon = @icon,path = @path,pid = @pid,type = @type,remarks = @remarks,update_time = now() where id = @id"]}
+        ],
+      },
+      {name: "getMenuList", method: "get",
+        sqls:[
+          {method: "orm_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["name like @?%name% "],},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_menu where 1=1 ", "and name like @?%name% "]}
+        ]
+      },
+      {name: "getAllMenuList", method: "get",
+        sqls:[
+          {method: "orm_select", target: "list",}]
+      },
+      {name: "getAllMenuTree", method: "get",
+        sqls:[
+          {method: "orm_select", target: "list",}]
+      },
+      {
+        name: "getMenuById", method: "get",
+        sqls:[
+          {method: "orm_select", qls:[" id=@Id"]},
+          {method: "orm_select", target:"actionList", qls:[" menu_id=@Id"]}
+        ]
+      },
+      {
+        name:"delMenu",
+        method:"post",
+        is_tran:true,
+        sqls:[
+          {
+            method:"delete",
+            qls:["id = @id"]
+          },
+          {
+            method:"exec",
+            qls:["delete from us_role_menu where menu_id = @id"]
+          }, {
+            method:"exec",
+            qls:["delete from us_menu_action where menu_id = @id"]
+          }
+        ]
+      }
+    ]
+  };
+}
+
+message UsMenuAction {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //菜单名称
+  //@inject_tag: xorm:"varchar(32) notnull" form:"name"
+  string name = 2 ;
+  //菜单ID
+  //@inject_tag: xorm:"notnull" form:"menuId"
+  int64 menuId = 3;
+  // @inject_tag: xorm:"datetime created"
+  string createTime = 4;
+  //@inject_tag: xorm:"notnull" form:"acType"
+  int64 acType = 5;
+  //@inject_tag: xorm:"-"
+  repeated UsMenuAction list = 6;
+}
+
+
+//用户快捷菜单
+message UsUserMenu {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"" form:"userId"
+  int64 userId = 2 ; //用户ID
+  //@inject_tag: xorm:"" form:"menuId"
+  int64 menuId = 3 ; //菜单ID
+  //@inject_tag: xorm:"" form:"pid"
+  int64 pid = 4 ;
+  // @inject_tag: xorm:"datetime created"
+  string createTime = 5;
+  // @inject_tag: xorm:"-"
+  repeated UsUserMenu list = 6;
+  option (sim.dao) = {
+    xorm: [
+      {name: "addUserMenu", method: "post",
+        is_tran:true,
+        sqls: [
+          {
+            method: "exec",
+            qls: ["delete from us_user_menu where user_id = @.userId"],
+            target: "list",
+          }, {
+            method: "insert",
+            target: "list",
+          }]
+      }
+    ]
+  };
+}
+
+
+message UsRoleMenu {
+  //@inject_tag: xorm:"pk autoincr notnull"
+  int64 id = 1 ;
+  //角色ID
+  //@inject_tag: xorm:"int(11) notnull"
+  int64 roleId = 2 ;
+  //菜单ID
+  //@inject_tag: xorm:"int(11) notnull"
+  int64 menuId = 3 ;
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 4;
+  // @inject_tag: xorm:"text"
+  string menuAction = 5;
+  // @inject_tag: xorm:"-"
+  repeated UsRoleMenu list = 6;
+}
+
+
+message CaptchaResponse{
+  //验证码Id
+  string captchaId = 1;
+  //验证码图片url
+  string imageUrl = 2;
+  option (sim.dao) = {
+    xorm: [
+      {name: "getCaptcha", method: "get",
+        sqls:[
+          {method:"orm_select"}
+        ]
+      }
+    ]
+  };
+}
+//组织
+message UsOrganization {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //编码
+  //@inject_tag: xorm:"varchar(32) notnull" form:"code"
+  string code = 2 [(sim.search) = true];
+  //名称
+  //@inject_tag: xorm:"varchar(32) notnull" form:"name"
+  string name = 3 [(sim.search) = true];
+  //操作人账号
+  //@inject_tag: xorm:"varchar(32) notnull" form:"operator"
+  string operator = 4 ;
+  //操作人姓名
+  //@inject_tag: xorm:"varchar(32) notnull" form:"operatorName"
+  string operatorName = 5 ;
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 6;
+  //更新时间
+  // @inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 7;
+  // @inject_tag: xorm:"-", form:"list"
+  repeated  UsOrganization list = 8;
+  // @inject_tag: xorm:"-", form:"count"
+  int64 count = 9;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 10 [(sim.search) = true];
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 11 [(sim.search) = true];
+  //@inject_tag: xorm:"-" form:"userId"
+  string userId = 12 [(sim.search) = true];
+  //@inject_tag: xorm:"varchar(32)" form:"orgCode"
+  string orgCode = 13;
+  //@inject_tag: xorm:"default 0" form:"pid"
+  int64 pid = 14 ;
+  //@inject_tag: xorm:"-" form:"children"
+  repeated UsOrganization children = 15;
+  //备注
+  //@inject_tag: xorm:"varchar(64) notnull" form:"desc"
+  string desc = 16;
+
+
+
+  option (sim.dao) = {
+    provide:"root",
+    xorm: [
+
+      {
+        name: "addUsOrganization",
+        method: "post",
+        sqls:[{method:"insert"}],
+      },
+      {
+        name: "delUsOrganization",
+        method: "post",
+        sqls: [{
+          method: "delete",
+          qls: ["id=@id"],
+        }]
+      },
+      {
+        name: "updUsOrganization",
+        method: "post",
+        sqls:[{
+          method: "update",
+          qls: ["id=@id"]
+        }]
+      },
+      {
+        name: "getUsOrganizationList",
+        method: "get",
+        sqls:[{
+          method: "orm_select",
+          target: "list",
+          qls: ["1=1", "and code=@?code", "and name like @?%name%", "and operator like @?%operator%", "and operator_name like @?%operator_name%"]
+        },
+          {
+            method: "sql_select",
+            target: "count",
+            qls: ["select count(1) as count from us_organization where 1=1", "and code=@?code", " and name like @?%name%", "and operator like @?%operator%", "and operator_name like @?%operator_name%"]
+          }]
+      },
+      {
+        //不在此用户中的生产组织
+        name: "getOrgsNotUser", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select t.id,t.name  from us_organization t ", " where 1=1", " and not exists ( select org_id from us_user_organization where user_id = @userId and org_id = t.id )", "and t.name like @?%name% "]},
+          {method:"sql_select",target:"count",qls:["select count(1) as count from us_organization t where 1=1 ", " and not exists ( select org_id from us_user_organization where user_id = @userId and org_id = t.id)", " and t.name like @?%name% "]}
+        ],
+      },
+      {
+        //用户有的生产组织
+        name: "getUserOrgs", method: "get",
+        sqls:[
+          {method: "sql_select", page: "pageNum", pageSize: "pageSize", target: "list", qls:["select a.id,a.name from  us_organization a ,us_user_organization t where a.id = t.org_id ", " and t.user_id = @userId ", "and a.name like @?%name% "]},
+          {method:"sql_select",target:"count",qls:["select count(1) from  us_organization a ,us_user_organization t where a.id = t.org_id ", " and t.user_id = @userId ", "and a.name like @?%name% "]}
+        ],
+      }
+    ]
+  };
+}
+
+// 关联用户和组织
+message UsUserOrganization {
+  // @inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  // 用户账号
+  // @inject_tag: xorm:"varchar(32) notnull" form:"userId"
+  string userId = 2;
+  // 生产组织ID
+  // @inject_tag: xorm:"bigint(20) notnull" form:"orgId"
+  int64 orgId = 3;
+  // @inject_tag: xorm:"<-" form:"userName"
+  string userName = 4;
+  // @inject_tag: xorm:"<-" form:"orgName"
+  string orgName = 5;
+  //创建时间
+  // @inject_tag: xorm:"datetime notnull created"
+  string createTime = 6;
+  //更新时间
+  // @inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 7;
+  // @inject_tag: xorm:"-" form:"list"
+  repeated UsUserOrganization list = 8;
+
+  // @inject_tag: xorm:"-" form: "pageNum"
+  int64 pageNum = 10 [(sim.search) = true];
+  // @inject_tag: xorm:"-" form: "pageSize"
+  int64 pageSize = 11 [(sim.search) = true];
+  // @inject_tag: xorm:"-"
+  int64 count = 12;
+
+  option (sim.dao) = {
+    provide: "",
+    xorm: [
+      {
+        name:"addUserOrganization",
+        method: "post",
+        sqls: [{method: "insert"}]
+      },
+      {
+        name: "updUserOrganization",
+        method: "post",
+        sqls: [{method: "update"}]
+      },
+      {
+        name: "delUserOrganization",
+        method: "post",
+        sqls: [{method: "delete"}]
+      },
+      {
+        name: "getUserOrganization",
+        method: "get",
+        sqls: [
+          {
+            method: "sql_select",
+            target: "list",
+            page: "pageNum",
+            pageSize: "pageSize",
+            qls: ["select t1.user_id, t1.org_id, t2.user_name, t3.name as org_name from us_user_organization t1 left join us_user t2 on t1.user_id=t2.user_name left join us_organization t3 on t1.org_id= t3.id where 1=1 ", "and t1.id=@?id", "and t1.user_id=@?userId", "and t1.org_id=@?orgId", "and t1.user_name like @?%userName%", "and t1.org_name like @?%orgName%"]
+            // qls: ["1=1", "and id=@?id", "and user_id=@?userId", "and org_id=@?orgId", "and user_name like @?%userName%", "and org_name like @?%orgName%"]
+          },
+          {
+            method: "sql_select",
+            target: "count",
+            qls: ["select count(1) as count from us_user_organization where 1=1", " and id=@?id", "and user_id=@?userId", "and org_id=@?orgId", "and user_name like @?%userName%", "and org_name like @?%orgName%"]
+          }
+        ]
+      },
+      {name: "addOrgUsers", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "insert",target:"list"}
+        ],
+      },
+      {name: "delOrgUsers", method: "post",
+        is_tran:true,
+        sqls:[
+          {method: "exec",target:"list",qls:["delete from us_user_organization where user_id = @.userId and org_id = @.orgId "]}
+        ],
+      }
+    ]
+  };
+}

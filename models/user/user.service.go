@@ -1,0 +1,753 @@
+package user
+
+import (
+	json "encoding/json"
+	"fmt"
+	log "log"
+	http "net/http"
+	"oa-rest/common"
+	"oa-rest/middleware"
+	"sort"
+	"strings"
+
+	"github.com/dchest/captcha"
+	gin "github.com/gin-gonic/gin"
+)
+
+func (s *User) LoginHandler(c *gin.Context) {
+	prm := &UsUser{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("LoginHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	queryUser := &UsUser{UserName: prm.UserName}
+	err = queryUser.QueryByName(s.db)
+	if err != nil {
+		log.Println("LoginHandler[prm.Login] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	if queryUser.Id == 0 {
+		c.String(http.StatusServiceUnavailable, "该用户不存在！")
+		return
+	}
+	if queryUser.Status == 2 {
+		c.String(http.StatusServiceUnavailable, "该用户已被禁用！")
+		return
+	}
+
+	if prm.FeiShuCode == "" {
+		loginPass := prm.Password
+		password := strings.ToUpper(common.EncodeMD5(loginPass))
+		if password != queryUser.Password {
+			c.String(http.StatusServiceUnavailable, "账户或密码错误！")
+			return
+		}
+	}
+
+	token, expired, err := middleware.GenerateToken(queryUser.Id, queryUser.UserName, queryUser.RealName, "")
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, "Token生成失败!")
+		return
+	}
+	prm.Token = token
+	prm.Expired = expired
+	prm.Password = ""
+	prm.FormulaJurisdiction = queryUser.FormulaJurisdiction
+	prm.UserOrgs = queryUser.UserOrgs
+	prm.RealName = queryUser.RealName
+	prm.QaFlag = queryUser.QaFlag
+	fmt.Println(">>>>>>", prm.UserOrgs)
+
+	//用户快捷菜单
+	userMenu := &UsMenu{}
+	err = userMenu.GetUserMenusByUserId(s.db, queryUser.Id)
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	menuAction := &UsMenuAction{}
+	err = menuAction.getMenuAction(s.db)
+	if err != nil {
+		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	if prm.UserName == "admin" {
+		menu := &UsMenu{}
+		err = menu.GetAllMenuList(s.db)
+		if err != nil {
+			c.String(http.StatusServiceUnavailable, err.Error())
+			return
+		}
+		for _, v := range menu.List {
+			for _, m := range menuAction.List {
+				if v.Id == m.MenuId {
+					v.ActionList = append(v.ActionList, m)
+				}
+			}
+		}
+		menu.List = append(menu.List, userMenu.List...)
+		prm.Menus = getMenusTree(menu.List)
+	} else {
+		menu := &UsMenu{}
+		err = menu.GetMenusByUserId(s.db, queryUser.Id)
+		if err != nil {
+			c.String(http.StatusServiceUnavailable, err.Error())
+			return
+		}
+		for _, v := range menu.List {
+			for _, m := range menuAction.List {
+				if v.Id == m.MenuId {
+					v.ActionList = append(v.ActionList, m)
+				}
+			}
+		}
+		roleMenu := &UsRoleMenu{}
+		err = roleMenu.GetRoleMenuByUserId(queryUser.Id, s.db)
+		if err != nil {
+			c.String(http.StatusServiceUnavailable, err.Error())
+			return
+		}
+		tmpActList := make([]string, 0)
+
+		for _, v := range menu.List {
+			tmpActionList := make([]*UsMenuAction, 0)
+			for _, rm := range roleMenu.List {
+				if rm.MenuId == v.Id {
+					if rm.MenuAction != "[]" && rm.MenuAction != "" {
+						err = json.Unmarshal([]byte(rm.MenuAction), &tmpActList)
+						if err != nil {
+							c.String(http.StatusServiceUnavailable, err.Error())
+							return
+						}
+						for _, an := range tmpActList {
+							for _, m := range menuAction.List {
+								if an == m.Name && m.MenuId == v.Id {
+									tmpActionList = append(tmpActionList, m)
+								}
+							}
+						}
+					}
+				}
+			}
+			v.ActionList = RemoveRepByLoop(tmpActionList)
+		}
+		menu.List = append(menu.List, userMenu.List...)
+		prm.Menus = getMenusTree(menu.List)
+	}
+	prm.Menus = setMenuLevel(prm.Menus, 0)
+
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func RemoveRepByLoop(slc []*UsMenuAction) []*UsMenuAction {
+	result := []*UsMenuAction{} // 存放结果
+	for i := range slc {
+		flag := true
+		for j := range result {
+			if slc[i].Id == result[j].Id {
+				flag = false // 存在重复元素，标识为false
+				break
+			}
+		}
+		if flag { // 标识为false，不添加进结果
+			result = append(result, slc[i])
+		}
+	}
+	return result
+}
+
+func (s *User) UpdPasswordHandler(c *gin.Context) {
+	prm := &UsUser{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("UpdPasswordHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.UserName == "" || prm.Password == "" || prm.OldPassword == "" {
+		c.String(http.StatusServiceUnavailable, "请求参数错误!")
+		return
+	}
+	queryUser := &UsUser{UserName: prm.UserName}
+	err = queryUser.QueryByName(s.db)
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	oldPass := common.EncodeMD5(prm.OldPassword)
+	if queryUser.Password != strings.ToUpper(oldPass) {
+		c.String(http.StatusServiceUnavailable, "原密码错误!")
+		return
+	}
+	password := common.EncodeMD5(prm.Password)
+	prm.Password = strings.ToUpper(password)
+	err = prm.UpdPassword(s.db)
+	if err != nil {
+		log.Println("UpdPasswordHandler[prm.UpdPassword] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func getMenusTree(data []*UsMenu) []*UsMenu {
+	mi := make(map[int64]*UsMenu)
+	for _, item := range data {
+		item.Open = false
+		item.Selected = false
+		item.Disabled = false
+		// item.Level = 1
+		mi[item.Id] = item
+	}
+	var list []*UsMenu
+	for _, item := range data {
+		if item.Pid == 0 {
+			list = append(list, item)
+			continue
+		}
+		if pitem, ok := mi[item.Pid]; ok {
+			if pitem.Children == nil {
+				var children []*UsMenu
+				// item.Level = pitem.Level + 1
+				children = append(children, item)
+				pitem.Children = children
+				// 从小到大排序(稳定排序)
+				sort.SliceStable(pitem.Children, func(i, j int) bool {
+					if pitem.Children[i].Index < pitem.Children[j].Index {
+						return true
+					}
+					return false
+				})
+				continue
+			}
+			pitem.Children = append(pitem.Children, item)
+			// 从小到大排序(稳定排序)
+			sort.SliceStable(pitem.Children, func(i, j int) bool {
+				if pitem.Children[i].Index < pitem.Children[j].Index {
+					return true
+				}
+				return false
+			})
+		}
+	}
+	// 从小到大排序(稳定排序)
+	sort.SliceStable(list, func(i, j int) bool {
+		if list[i].Index < list[j].Index {
+			return true
+		}
+		return false
+	})
+	return list
+}
+
+func setMenuLevel(data []*UsMenu, level int64) []*UsMenu {
+	for _, v := range data {
+		v.Level = level + 1
+		if len(v.Children) > 0 {
+			v.Children = setMenuLevel(v.Children, v.Level)
+		}
+	}
+	return data
+}
+
+func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
+	prm := &UsMenu{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("GetAllMenuTreeHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	err = prm.GetAllMenuTree(s.db)
+	if err != nil {
+		log.Println("GetAllMenuTreeHandler[prm.GetAllMenuTree] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	menuAction := &UsMenuAction{}
+	err = menuAction.getMenuAction(s.db)
+	if err != nil {
+		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	for _, v := range prm.List {
+		for _, m := range menuAction.List {
+			if v.Id == m.MenuId {
+				v.ActionList = append(v.ActionList, m)
+			}
+		}
+	}
+
+	prm.List = getMenusTree(prm.List)
+	prm.List = setMenuLevel(prm.List, 0)
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) RefreshTokenHandler(c *gin.Context) {
+	prm := &TokenInfo{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("RefreshTokenHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.Token == "" {
+		c.String(http.StatusServiceUnavailable, "请求参数错误!")
+		return
+	}
+	token, exp, err := middleware.RefreshToken(prm.Token)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	prm.Token = token
+	prm.Expired = exp
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) GetCaptchaHandler(c *gin.Context) {
+	prm := &CaptchaResponse{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("GetCaptchaHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	out := &CaptchaResponse{}
+	captchaId := captcha.NewLen(4)
+	out.CaptchaId = captchaId
+	out.ImageUrl = "user/captcha/" + captchaId + ".png"
+	r, _ := json.Marshal(out)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) UpdUserHandler(c *gin.Context) {
+	prm := &UsUser{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("UpdUserHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.Id == 0 {
+		c.String(http.StatusServiceUnavailable, "请求参数错误")
+		return
+	}
+	err = prm.UpdUserOw(s.db)
+	if err != nil {
+		log.Println("UpdUserHandler[prm.UpdUser] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) AddUserHandler(c *gin.Context) {
+	prm := &UsUser{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("AddUserHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	queryUser := &UsUser{UserName: prm.UserName}
+	err = queryUser.QueryByName(s.db)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if queryUser.Id > 0 {
+		c.String(http.StatusServiceUnavailable, "该用户已存在!")
+		return
+	}
+	prm.Password = common.EncodeMD5("Gb123456!") //默认初始密码000000
+	prm.Password = strings.ToUpper(prm.Password)
+	prm.Status = 1
+	err = prm.AddUserOw(s.db)
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) AddRoleHandler(c *gin.Context) {
+	prm := &UsRole{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("AddRoleHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	queryRole := &UsRole{Name: prm.Name}
+	err = queryRole.GetRoleByName(s.db)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if queryRole.Id > 0 {
+		c.String(http.StatusServiceUnavailable, "该角色名称已存在！")
+		return
+	}
+	err = prm.AddRoleOw(s.db)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) UpdRoleHandler(c *gin.Context) {
+	prm := &UsRole{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("UpdRoleHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.Id == 0 {
+		c.String(http.StatusBadRequest, "参数错误！")
+		return
+	}
+	queryRole := &UsRole{Id: prm.Id, Name: prm.Name}
+	err = queryRole.GetRoleByName(s.db)
+	if err != nil {
+		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	if queryRole.CreateTime != "" {
+		c.String(http.StatusServiceUnavailable, "该角色名称已存在！")
+		return
+	}
+	err = prm.UpdRoleOw(s.db)
+	if err != nil {
+		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) GetRoleByIdHandler(c *gin.Context) {
+	prm := &UsRole{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("GetRoleByIdHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.Id == 0 {
+		c.String(http.StatusBadRequest, "参数异常！")
+		return
+	}
+	err = prm.GetRoleById(s.db)
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	err = prm.GetMenusByRoleId(s.db)
+	if err != nil {
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) DelMenuHandler(c *gin.Context) {
+	prm := &UsMenu{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("DelMenuHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if prm.Id == 0 {
+		c.String(http.StatusBadRequest, "请求参数错误!")
+		return
+	}
+	count, err := prm.CountMenuByPid(s.db)
+	if err != nil {
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	if count > 0 {
+		c.String(http.StatusBadRequest, "该菜单下面存在子集无法删除！!")
+		return
+	}
+	err = prm.DelMenu(s.db)
+	if err != nil {
+		log.Println("DelMenuHandler[prm.DelMenu] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) AddUsOrganizationHandler(c *gin.Context) {
+	prm := &UsOrganization{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("AddUsOrganizationHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	err = prm.AddUsOrganization(s.db)
+	if err != nil {
+		log.Println("AddUsOrganizationHandler[prm.AddUsOrganization] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
+	prm := &UsOrganization{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("UpdUsOrganizationHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	err = prm.UpdUsOrganization(s.db)
+	if err != nil {
+		log.Println("UpdUsOrganizationHandler[prm.UpdUsOrganization] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) GetAllMenuListHandler(c *gin.Context) {
+	prm := &UsMenu{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("GetAllMenuListHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	err = prm.GetAllMenuList(s.db)
+	if err != nil {
+		log.Println("GetAllMenuListHandler[prm.GetAllMenuList] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	menuAction := &UsMenuAction{}
+	err = menuAction.getMenuAction(s.db)
+	if err != nil {
+		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	for _, v := range prm.List {
+		for _, m := range menuAction.List {
+			if v.Id == m.MenuId {
+				v.ActionList = append(v.ActionList, m)
+			}
+		}
+	}
+
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) AddMenuHandler(c *gin.Context) {
+	prm := &UsMenu{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("AddMenuHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	tx := s.db.NewSession()
+	defer tx.Close()
+	err = tx.Begin()
+	if err != nil {
+		log.Println("AddMenuHandler[tx.Begin]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	err = prm.addMenu(tx)
+	if err != nil {
+		log.Println("AddMenuHandler[prm.AddMenu] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	for _, v := range prm.ActionList {
+		v.MenuId = prm.Id
+	}
+
+	err = prm.addMenuActions(tx)
+	if err != nil {
+		log.Println("AddMenuHandler[tx.Commit]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		tx.Rollback()
+		log.Println("AddMenuHandler[tx.Commit]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) UpdMenuHandler(c *gin.Context) {
+	prm := &UsMenu{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("UpdMenuHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+
+	tx := s.db.NewSession()
+	defer tx.Close()
+	err = tx.Begin()
+	if err != nil {
+		log.Println("UpdMenuHandler[tx.Begin]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	err = prm.updMenu(tx)
+	if err != nil {
+		log.Println("UpdMenuHandler[prm.UpdMenu] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	err = prm.delMenuActions(tx)
+	if err != nil {
+		log.Println("UpdMenuHandler[prm.UpdMenu] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	for _, v := range prm.ActionList {
+		v.MenuId = prm.Id
+	}
+
+	err = prm.addMenuActions(tx)
+	if err != nil {
+		log.Println("AddMenuHandler[tx.Commit]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		tx.Rollback()
+		log.Println("AddMenuHandler[tx.Commit]:", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) ResetPasswordHandler(c *gin.Context) {
+	prm := &UsUser{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("ResetPasswordHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	prm.Password = common.EncodeMD5("Gb123456!") //默认初始密码Gb123456!
+	prm.Password = strings.ToUpper(prm.Password)
+	err = prm.UpdPassword(s.db)
+	if err != nil {
+		log.Println("ResetPasswordHandler[prm.UpdPassword] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}
+
+func (s *User) GetUsOrganizationListHandler(c *gin.Context) {
+	prm := &UsOrganization{}
+	var err error
+	_ = err
+	err = c.ShouldBind(prm)
+	if err != nil {
+		log.Println("GetUsOrganizationListHandler[c.ShouldBind] :", err.Error())
+		c.String(http.StatusBadRequest, err.Error())
+		return
+	}
+	err = prm.getUsOrgTree(s.db)
+	if err != nil {
+		log.Println("GetUsOrganizationListHandler[prm.GetUsOrganizationList] :", err.Error())
+		c.String(http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	r, _ := json.Marshal(prm)
+	c.String(http.StatusOK, string(r))
+}

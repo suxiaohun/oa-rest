@@ -1,0 +1,64 @@
+syntax = "proto3";
+package ticket;
+
+option go_package = "./ticket";
+
+message Ticket {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"title ="
+  string title = 2;
+  //@inject_tag: xorm:"string[] 'tags'" form:"tags"
+  repeated string tags = 3;
+  //@inject_tag: xorm:"text" form:"content"
+  string content = 4;
+  //通话记录id，关联字段
+  //@inject_tag: xorm:"notnull" form:"ccId"
+  int64 ccId = 5;
+  //@inject_tag: xorm:"varchar(32)" form:"no"
+  string no = 6;
+  
+  //优先级 1-高 2-中 3-低
+  //@inject_tag: xorm:"int" form:"priority"
+  int32 priority = 7;
+  //工单类型
+  //@inject_tag: xorm:"varchar(32)" form:"type"
+  string type = 8;
+  //截止时间
+  //@inject_tag: xorm:"datetime" form:"dueTime"
+  string dueTime = 9;
+  //工单状态 pending-待处理 processing-处理中 completed-已完成 closed-已关闭
+  //@inject_tag: xorm:"varchar(32)" form:"status"
+  string status = 10;
+  //客户手机号
+  //@inject_tag: xorm:"-" form:"customerPhone"
+  string customerPhone = 11;
+  //客户姓名
+  //@inject_tag: xorm:"-" form:"customerName"
+  string customerName = 12;
+  //客户标签
+  //@inject_tag: xorm:"-" form:"customerTags"
+  repeated string customerTags = 13;
+
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+  //操作人
+  // @inject_tag: xorm:"varchar(64)"
+  string operator=83;
+  //操作人名字
+  // @inject_tag: xorm:"varchar(64)"
+  string operatorName=84;
+  //@inject_tag: xorm:"-"
+  repeated Ticket list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+}

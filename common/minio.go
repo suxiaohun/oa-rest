@@ -1,0 +1,239 @@
+package common
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	log "github.com/sirupsen/logrus"
+	"io"
+	"net/url"
+	"oa-rest/config"
+	"strings"
+	"time"
+
+	"github.com/minio/minio-go/v7"
+	"github.com/minio/minio-go/v7/pkg/credentials"
+)
+
+type minioClient struct {
+	client *minio.Client
+	bucket string
+}
+
+var MinioClient *minioClient
+
+// NewminioClient 创建MinIO客户端
+func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
+	// 初始化MinIO客户端
+	client, err := minio.New(endpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
+		Secure: useSSL,
+	})
+	log.Println(endpoint, accessKey, secretKey, bucket, useSSL)
+	if err != nil {
+		return nil, fmt.Errorf("创建MinIO客户端失败: %v", err)
+	}
+
+	// 检查桶是否存在，不存在则创建
+	ctx := context.Background()
+	exists, err := client.BucketExists(ctx, bucket)
+	if err != nil {
+		return nil, fmt.Errorf("检查桶存在失败: %v", err)
+	}
+
+	if !exists {
+		err = client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{})
+		if err != nil {
+			return nil, fmt.Errorf("创建桶失败: %v", err)
+		}
+		fmt.Printf("桶 %s 创建成功\n", bucket)
+	}
+
+	return &minioClient{
+		client: client,
+		bucket: bucket,
+	}, nil
+}
+
+// UploadFile 上传文件
+func (m *minioClient) UploadFile(objectName, filePath string) error {
+	ctx := context.Background()
+
+	// 上传文件
+	info, err := m.client.FPutObject(ctx, m.bucket, objectName, filePath, minio.PutObjectOptions{
+		ContentType: "application/octet-stream",
+	})
+	if err != nil {
+		return fmt.Errorf("上传文件失败: %v", err)
+	}
+
+	fmt.Printf("文件上传成功: %s (大小: %d bytes)\n", objectName, info.Size)
+	return nil
+}
+
+// 上传时设置正确的Content-Type
+func (m *minioClient) UploadAudioFile(objectName, filePath string) error {
+	ctx := context.Background()
+
+	_, err := m.client.FPutObject(ctx, m.bucket, objectName, filePath, minio.PutObjectOptions{
+		ContentType: "audio/mpeg", // 关键：设置正确的Content-Type
+	})
+	if err != nil {
+		return fmt.Errorf("上传音频文件失败: %v", err)
+	}
+
+	fmt.Printf("音频文件上传成功: %s\n", objectName)
+	return nil
+}
+
+// UploadBytesFromMemory 将内存中的字节数据上传到 MinIO
+func (m *minioClient) UploadBytesFromMemory(objectName string, data []byte, contentType string) (string, error) {
+	ctx := context.Background()
+	reader := bytes.NewReader(data)
+	objectSize := int64(len(data))
+
+	info, err := m.client.PutObject(ctx, m.bucket, objectName, reader, objectSize, minio.PutObjectOptions{
+		ContentType: contentType,
+	})
+	if err != nil {
+		return "", fmt.Errorf("failed to upload object: %w", err)
+	}
+
+	log.Printf("Successfully uploaded %s to %s, ETag: %s\n", objectName, m.bucket, info.ETag)
+	// 根据你的 MinIO 配置，返回文件 URL
+	return fmt.Sprintf("http://%s/%s/%s", m.client.EndpointURL().Host, m.bucket, objectName), nil
+}
+
+// DownloadFile 下载文件
+func (m *minioClient) DownloadFile(objectName, filePath string) error {
+	ctx := context.Background()
+
+	// 下载文件
+	err := m.client.FGetObject(ctx, m.bucket, objectName, filePath, minio.GetObjectOptions{})
+	if err != nil {
+		return fmt.Errorf("下载文件失败: %v", err)
+	}
+
+	fmt.Printf("文件下载成功: %s -> %s\n", objectName, filePath)
+	return nil
+}
+
+// DownloadFileBytes 从 S3 URL 下载文件并返回其字节数据
+func (m *minioClient) DownloadFileBytes(s3URL string) ([]byte, error) {
+	ctx := context.Background()
+	parsedURL, err := url.Parse(s3URL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse S3 URL: %w", err)
+	}
+
+	// 从 URL 路径中提取 Bucket 和 Object Name
+	// 假设 URL 格式为 http://endpoint/bucket/object/path
+	pathParts := strings.Split(strings.TrimPrefix(parsedURL.Path, "/"), "/")
+	if len(pathParts) < 2 {
+		return nil, fmt.Errorf("invalid S3 URL format")
+	}
+	bucketName := pathParts[0]
+	objectName := strings.Join(pathParts[1:], "/")
+
+	log.Printf("Starting download from MinIO. Bucket: %s, Object: %s\n", bucketName, objectName)
+
+	// 使用 GetObject 方法下载文件
+	object, err := m.client.GetObject(ctx, bucketName, objectName, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("failed to get object from MinIO: %w", err)
+	}
+	defer object.Close() // 确保在函数退出时关闭对象
+
+	// 将对象内容读取到字节切片中
+	data, err := io.ReadAll(object)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read object data: %w", err)
+	}
+
+	log.Printf("Successfully downloaded %d bytes.\n", len(data))
+	return data, nil
+}
+
+// ListObjects 列出桶中的对象
+func (m *minioClient) ListObjects(prefix string) ([]minio.ObjectInfo, error) {
+	ctx := context.Background()
+	var objects []minio.ObjectInfo
+
+	// 列出对象
+	objectCh := m.client.ListObjects(ctx, m.bucket, minio.ListObjectsOptions{
+		Prefix:    prefix,
+		Recursive: true,
+	})
+
+	for object := range objectCh {
+		if object.Err != nil {
+			return nil, fmt.Errorf("列出对象错误: %v", object.Err)
+		}
+		objects = append(objects, object)
+	}
+
+	return objects, nil
+}
+
+// GeneratePresignedURL 生成预签名URL
+func (m *minioClient) GeneratePresignedURL(objectName string, expiry time.Duration) (string, error) {
+	ctx := context.Background()
+
+	// 生成预签名URL
+	url, err := m.client.PresignedGetObject(ctx, m.bucket, objectName, expiry, nil)
+	if err != nil {
+		return "", fmt.Errorf("生成预签名URL失败: %v", err)
+	}
+
+	return url.String(), nil
+}
+
+// DeleteObject 删除对象
+func (m *minioClient) DeleteObject(objectName string) error {
+	ctx := context.Background()
+
+	err := m.client.RemoveObject(ctx, m.bucket, objectName, minio.RemoveObjectOptions{})
+	if err != nil {
+		return fmt.Errorf("删除对象失败: %v", err)
+	}
+
+	fmt.Printf("对象删除成功: %s\n", objectName)
+	return nil
+}
+
+// 设置桶为公开读取
+func (m *minioClient) SetBucketPublic(bucketName string) error {
+	ctx := context.Background()
+
+	policy := `{
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Principal": {"AWS": ["*"]},
+                "Action": ["s3:GetObject"],
+                "Resource": ["arn:aws:s3:::` + bucketName + `/*"]
+            }
+        ]
+    }`
+
+	err := m.client.SetBucketPolicy(ctx, bucketName, policy)
+	if err != nil {
+		return fmt.Errorf("设置桶策略失败: %v", err)
+	}
+
+	return nil
+}
+
+// 生成简洁的永久URL
+func (m *minioClient) GeneratePermanentURL(objectName string) string {
+	return fmt.Sprintf("http://%s/%s/%s", m.client.EndpointURL(), m.bucket, objectName)
+}
+
+func InitMinioClient() {
+	c, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, config.MinioBucket, config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init minio client failed: %v", err)
+	}
+	MinioClient = c
+}
