@@ -39,22 +39,29 @@ func main() {
 }
 
 func initDB(db *xorm.Engine) {
-	_, err := db.Insert(&user.UsUser{
-		UserName: "admin",
-		RealName: "超级管理员",
-		Password: strings.ToUpper(common.EncodeMD5("123456")),
-		Status:   1,
-	}, &user.UsUser{
-		UserName: "zhangsan",
-		RealName: "张三",
-		Password: strings.ToUpper(common.EncodeMD5("123456")),
-		Status:   1,
-	}, &user.UsUser{
-		UserName: "lisi",
-		RealName: "李四",
-		Password: strings.ToUpper(common.EncodeMD5("123456")),
-		Status:   1,
-	})
+	_, err := db.Insert(
+		&user.UsUser{
+			UserName: "huizhang",
+			RealName: "会长",
+			Password: strings.ToUpper(common.EncodeMD5("123456")),
+			Status:   1,
+			UserRole: 1, // 1=会长
+		},
+		&user.UsUser{
+			UserName: "mishu",
+			RealName: "秘书",
+			Password: strings.ToUpper(common.EncodeMD5("123456")),
+			Status:   1,
+			UserRole: 2, // 2=秘书
+		},
+		&user.UsUser{
+			UserName: "yuangong",
+			RealName: "员工",
+			Password: strings.ToUpper(common.EncodeMD5("123456")),
+			Status:   1,
+			UserRole: 3, // 3=部门员工
+		},
+	)
 	if err != nil {
 		log.Fatal(err)
 		return

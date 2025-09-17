@@ -41,6 +41,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 		return
 	}
 
+	
 	if prm.FeiShuCode == "" {
 		loginPass := prm.Password
 		password := strings.ToUpper(common.EncodeMD5(loginPass))
@@ -62,6 +63,27 @@ func (s *User) LoginHandler(c *gin.Context) {
 	prm.UserOrgs = queryUser.UserOrgs
 	prm.RealName = queryUser.RealName
 	prm.QaFlag = queryUser.QaFlag
+	prm.UserRole = queryUser.UserRole
+
+	// 根据用户角色设置跳转路径
+	switch queryUser.UserRole {
+	case 1: // 会长
+		prm.HomePath = "/president"
+		prm.RedirectPath = "/president/dashboard"
+	case 2: // 秘书
+		prm.HomePath = "/secretary"
+		prm.RedirectPath = "/secretary/workspace"
+	case 3: // 部门员工
+		prm.HomePath = "/employee"
+		prm.RedirectPath = "/employee/workspace"
+	default: // 默认员工路径
+		prm.HomePath = "/employee"
+		prm.RedirectPath = "/employee/workspace"
+	}
+
+	// 调试信息：打印跳转路径
+	log.Printf("用户 %s 跳转路径 - HomePath: %s, RedirectPath: %s", queryUser.UserName, prm.HomePath, prm.RedirectPath)
+
 	fmt.Println(">>>>>>", prm.UserOrgs)
 
 	//用户快捷菜单
@@ -144,7 +166,11 @@ func (s *User) LoginHandler(c *gin.Context) {
 	}
 	prm.Menus = setMenuLevel(prm.Menus, 0)
 
+	// 最终调试信息：打印完整的响应对象
+	log.Printf("最终响应对象 - HomePath: %s, RedirectPath: %s", prm.HomePath, prm.RedirectPath)
+
 	r, _ := json.Marshal(prm)
+	log.Printf("JSON响应: %s", string(r))
 	c.String(http.StatusOK, string(r))
 }
 
