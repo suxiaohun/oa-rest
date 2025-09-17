@@ -8,6 +8,7 @@ import (
 	"oa-rest/models/cc"
 	"oa-rest/models/customer"
 	"oa-rest/models/mock"
+	"oa-rest/models/template"
 	"oa-rest/models/ticket"
 	"oa-rest/models/user"
 	"oa-rest/ws"
@@ -68,6 +69,11 @@ func main() {
 	ticketDao := ticket.NewTicketDAO(db)
 	ticketService := ticket.NewTicketService(ticketDao)
 	ticketService.RegisterRoutes(apiV1)
+
+	// template
+	templateDao := template.NewTemplateDAO(db)
+	templateService := template.NewTemplateService(templateDao)
+	templateService.RegisterRoutes(apiV1)
 
 	apiV1.POST("/ticket/addTicketNew", ticket.AddTicketNewHandler)
 	apiV1.POST("/ticket/updTicketNew", ticket.UpdTicketNewHandler)

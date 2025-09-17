@@ -26,7 +26,12 @@ gen-ticket:
 	@protoc-go-inject-tag -input=./models/ticket/*.pb.go
 	@mv *.pb.go ./models/ticket
 
-gen-all: gen-cc gen-customer gen-ticket
+gen-template:
+	@buf generate --path models/template
+	@protoc-go-inject-tag -input=./models/template/*.pb.go
+	@mv *.pb.go ./models/template
+
+gen-all: gen-cc gen-customer gen-ticket gen-template
 
 
 db-cc:
