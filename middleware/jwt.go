@@ -13,7 +13,7 @@ import (
 
 func JWT() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		p := "login,getCaptcha,getCaptcha,addUserMenu"
+		p := "login,getCaptcha,getCaptcha,addUserMenu,local/query,local/queryForm"
 		pList := strings.Split(p, ",")
 		for _, v := range pList {
 			if strings.Contains(c.Request.URL.Path, v) {

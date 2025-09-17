@@ -7,6 +7,7 @@ import (
 	"oa-rest/middleware"
 	"oa-rest/models/cc"
 	"oa-rest/models/customer"
+	"oa-rest/models/local"
 	"oa-rest/models/mock"
 	"oa-rest/models/template"
 	"oa-rest/models/ticket"
@@ -87,6 +88,10 @@ func main() {
 	// mock
 	apiV1.POST("/mock/cti", mock.CtiHandler)
 	apiV1.POST("/mock/summarize", mock.SummarizeHandler)
+
+	// 本地查询服务
+	apiV1.POST("/local/query", local.LocalQueryHandler)
+	apiV1.POST("/local/queryForm", local.LocalQueryFormHandler)
 
 	err = r.Run()
 	if err != nil {

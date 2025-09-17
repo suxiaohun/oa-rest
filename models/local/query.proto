@@ -1,0 +1,40 @@
+syntax = "proto3";
+package local;
+
+option go_package = "./local";
+
+// 本地查询请求
+message LocalQueryRequest {
+  //@inject_tag: json:"query" form:"query"
+  string query = 1;
+  //@inject_tag: json:"mode" form:"mode"
+  string mode = 2;
+  //@inject_tag: json:"response_type" form:"response_type"
+  string response_type = 3;
+  //@inject_tag: json:"include_references" form:"include_references"
+  bool include_references = 4;
+}
+
+// 关键词信息
+message Keywords {
+  //@inject_tag: json:"high_level_keywords"
+  repeated string high_level_keywords = 1;
+  //@inject_tag: json:"low_level_keywords"
+  repeated string low_level_keywords = 2;
+}
+
+// 本地查询响应
+message LocalQueryResponse {
+  //@inject_tag: json:"response"
+  string response = 1;
+  //@inject_tag: json:"keywords"
+  Keywords keywords = 2;
+  //@inject_tag: json:"references"
+  string references = 3;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+}

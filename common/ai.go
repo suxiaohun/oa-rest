@@ -27,7 +27,10 @@ type Client struct {
 	headers map[string]string
 }
 
-var AIHttpClient *Client
+var (
+	AIHttpClient          *Client
+	LocalQueryHttpClient *Client
+)
 
 // NewClient 创建新的HTTP客户端
 func NewClient(baseURL string) *Client {
@@ -198,4 +201,10 @@ func InitAIClient() {
 	c := NewClient(config.AIUrl)
 	c.SetHeader("Accept", "application/json")
 	AIHttpClient = c
+
+	// 初始化本地查询服务客户端
+	localQueryUrl := "http://60.208.118.42:30003"
+	localClient := NewClient(localQueryUrl)
+	localClient.SetHeader("Accept", "application/json")
+	LocalQueryHttpClient = localClient
 }
