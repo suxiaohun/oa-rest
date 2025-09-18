@@ -6,42 +6,37 @@ import (
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"oa-rest/models/message"
+	"time"
 	"xorm.io/xorm"
 )
 
-func (t *Task) Save(c *gin.Context) error {
-	record := &Task{
-		Title:        t.Title,
-		Content:      t.Content,
-		Type:         t.Type,
-		SubType:      t.SubType,
-		Status:       1,
-		Level:        t.Level,
-		EndTime:      t.EndTime,
-		Operator:     c.GetString("operator"),
-		OperatorName: c.GetString("operatorName"),
-	}
-
-	_, err := common.DB.Insert(record)
-	if err != nil {
-		log.Printf("Create %s failed: %v", "task", err)
-	}
-	return err
-}
-
-func (t *Task) SaveNode() error {
-	// 从参数里拆分出node信息和node item信息，保存到数据库
+func (t *Task) SavTask(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		record := &Task{
+			Title:        t.Title,
+			Content:      t.Content,
+			Type:         t.Type,
+			SubType:      t.SubType,
+			Status:       1,
+			Level:        t.Level,
+			EndTime:      t.EndTime,
+			Operator:     c.GetString("operator"),
+			OperatorName: c.GetString("operatorName"),
+		}
+
+		if _, err := session.Insert(record); err != nil {
+			log.Printf("Create %s failed: %v", "task", err)
+			return nil, err
+		}
+
+		// 从参数里拆分出node信息和node item信息，保存到数据库
 		pid := int64(0)
-		nodeStatus := int64(1)
+
 		for i, node := range t.NodeList {
-			if i == 0 {
-				nodeStatus = 2
-			}
 			tempNode := &TaskNode{
 				TaskId: t.Id,
 				Name:   node.Name,
-				Status: nodeStatus,
+				Status: getNodeStatus(t.SubType, i),
 				Pid:    pid,
 			}
 			_, err := session.Insert(tempNode)
@@ -56,6 +51,7 @@ func (t *Task) SaveNode() error {
 					NodeId:   tempNode.Id,
 					Username: item.Username,
 					RealName: item.RealName,
+					Status:   1,
 				}
 				items = append(items, tempItem)
 			}
@@ -77,52 +73,68 @@ func (t *Task) SaveNode() error {
 // 批准
 func (p *approveParam) saveFlag1() error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		currentTime := time.Now().Format("2006-01-02 15:04:05")
 		// 1.保存item的信息（reason+approveTime）
-		_, err := session.Exec("update task_node_item set reason = ?, approveTime=? where id = ?", p.Item.Reason, p.Item.ApproveTime, p.Item.Id)
+		_, err := session.Exec("update task_node_item set reason = ?, approveTime=?,status=2 where id = ?", p.Item.Reason, currentTime, p.Item.Id)
 		if err != nil {
 			return nil, err
 		}
 
-		// 2.该node结束,更新该节点的endTime，
-		_, err = session.Exec("update task_node set status = 3, end_time=? where id = ?", p.Item.ApproveTime, p.NodeId)
-		if err != nil {
+		var tk Task
+		if _, err = session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
 			return nil, err
 		}
-
-		var count int64
-
-		get, err := session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
-		if err != nil {
-			return nil, err
-		}
-		if get {
-			// 3.1.找到下一节点，就修改下一节点的状态
-			_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
+		// 如果该任务是无层级的，只需要判断该节点是否结束即可
+		if tk.SubType == 2 {
+			// 获取该节点是否还有其他未完成的item，没有，则该节点结束；有，就忽略。
+			var count int64
+			if _, err = session.SQL("select count(1) from task_node_item where node_id = ? and status=1", p.NodeId).Get(&count); err != nil {
+				return nil, err
+			}
+			nodeStatus := 2
+			if count == 0 {
+				nodeStatus = 3
+			}
+			// 更新node信息
+			if _, err = session.Exec("update task_node set status = ?, end_time=? where id = ?", nodeStatus, currentTime, p.NodeId); err != nil {
+				return nil, err
+			}
+		} else if tk.SubType == 1 { // 如果任务是有层级的，还需要判定是否存在下一节点，然后判断流程结束还是流转到下一节点
+			var count int64
+			get, err := session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
 			if err != nil {
 				return nil, err
 			}
-		} else {
-			// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
-			_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
-			if err != nil {
-				return nil, err
-			}
-			var tk Task
-			if _, err = session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
+			// 更新node信息为结束状态
+			if _, err = session.Exec("update task_node set status = 3, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 				return nil, err
 			}
 
-			// 3.3.流程正常结束，给发起人发送重要通知
-			msg := message.Message{
-				Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
-				Receiver: tk.Operator,
-				Status:   1,
-				Type:     1,
-				RefId:    p.TaskId,
-				Priority: 1,
-			}
-			if _, err = session.Insert(&msg); err != nil {
-				return nil, err
+			if get {
+				// 3.1.找到下一节点，就修改下一节点的状态
+				_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
+				if err != nil {
+					return nil, err
+				}
+			} else {
+				// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
+				_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
+				if err != nil {
+					return nil, err
+				}
+
+				// 3.3.流程正常结束，给发起人发送重要通知
+				msg := message.Message{
+					Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
+					Receiver: tk.Operator,
+					Status:   1,
+					Type:     1,
+					RefId:    p.TaskId,
+					Priority: 1,
+				}
+				if _, err = session.Insert(&msg); err != nil {
+					return nil, err
+				}
 			}
 		}
 
@@ -132,14 +144,17 @@ func (p *approveParam) saveFlag1() error {
 }
 
 // 驳回
+// todo 无层级的暂不支持驳回
 func (p *approveParam) saveFlag2() error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		currentTime := time.Now().Format("2006-01-02 15:04:05")
 		var tk Task
 		if _, err := session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
 			return nil, err
 		}
 		// 1.保存item的信息（reason+approveTime）
-		if _, err := session.Exec("update task_node_item set reason = ?, approveTime=? where id = ?", p.Item.Reason, p.Item.ApproveTime, p.Item.Id); err != nil {
+		// todo 目前先直接覆盖，后期看是否支持（驳回-再批这种全流程都记录的）
+		if _, err := session.Exec("update task_node_item set reason = ?, approveTime=?,status=1 where id = ?", p.Item.Reason, currentTime, p.Item.Id); err != nil {
 			return nil, err
 		}
 
@@ -151,9 +166,9 @@ func (p *approveParam) saveFlag2() error {
 
 		if pid == 0 { // 2.1.如果是第一级节点，流程直接结束
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
-				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", p.Item.ApproveTime, p.NodeId); err != nil {
+				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
 				}
 				if _, err := session.Exec("update task_node set status = 2 where pid = ?", pid); err != nil {
@@ -213,4 +228,16 @@ func (p *approveParam) saveFlag3() error {
 		log.Printf("session failed: %v", err)
 	}
 	return err
+}
+
+func getNodeStatus(subType int64, index int) int64 {
+	// 无层级，都是2（激活）
+	if subType == 2 {
+		return 2
+	}
+	// 有层级，只有第一个node是2
+	if subType == 1 && index == 0 {
+		return 2
+	}
+	return 1
 }

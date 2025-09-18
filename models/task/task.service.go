@@ -27,18 +27,7 @@ func NewTaskHandler(c *gin.Context) {
 	case 2: // 请假
 		err = errors.New("该类型还不支持！")
 	case 3: // 提案
-		// 1.保存任务
-		err = req.Save(c)
-		if err != nil {
-			res.Format(c, err.Error())
-			return
-		}
-		// 2.拿到任务id，保存任务流程节点和节点子项
-		err = req.SaveNode()
-		if err != nil {
-			res.Format(c, err.Error())
-			return
-		}
+		err = req.SavTask(c)
 	default:
 		err = errors.New("该类型还不支持！")
 	}
@@ -65,10 +54,9 @@ type approveParam struct {
 	Item    approveNodeItem `json:"items"`
 }
 type approveNodeItem struct {
-	Id          int64  `json:"id"`
-	Reason      string `json:"reason"`
-	Remark      string `json:"remark"`
-	ApproveTime string `json:"approveTime"`
+	Id     int64  `json:"id"`
+	Reason string `json:"reason"`
+	Remark string `json:"remark"`
 }
 
 func ApproveTaskHandler(c *gin.Context) {
@@ -79,6 +67,11 @@ func ApproveTaskHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
+	if req.TaskId == 0 || req.NodeId == 0 || req.Flag == 0 || req.SubFlag == 0 || req.Item.Id == 0 || (req.Item.Reason == "" && req.Item.Remark == "") {
+		res.Format(c, "params error")
+		return
+	}
+
 	var err error
 	switch req.Flag {
 	case 1: // 通过

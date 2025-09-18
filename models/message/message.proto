@@ -25,4 +25,7 @@ message Message{
   //优先级，1=》普通；2=〉重点（警告）
   ///@inject_tag: xorm:"int"
   int64 priority = 9;
+  // 文件分享的发送人
+  //@inject_tag: xorm:"varchar(64) notnull" form:"sender"
+  string sender = 10;
 }
