@@ -17,12 +17,12 @@ func (msg *UsUser) QueryByName(db *xorm.Engine) error {
 			log.Println("QueryByName[db.Get]:", err.Error())
 			return err
 		}
-		//// 获取UserId对应的生产组织
-		//err = db.SQL("select t2.* from us_user_organization t1, us_organization t2 where t1.org_id=t2.id and t1.user_id=(select user_name from us_user where user_name=?)", msg.UserName).Find(&msg.UserOrgs)
-		//if err != nil {
-		//	log.Println("QueryByName[db.Get]:", err.Error())
-		//	return err
-		//}
+		// 获取UserId对应的生产组织
+		err = db.SQL("select t2.* from us_user_organization t1, us_organization t2 where t1.org_id=t2.id and t1.user_id=(select user_name from us_user where user_name=?)", msg.UserName).Find(&msg.UserOrgs)
+		if err != nil {
+			log.Println("QueryByName[db.Get]:", err.Error())
+			return err
+		}
 		err = db.SQL(" select t2.* from us_user_role t1,us_role t2 where t1.role_id = t2.id and t1.user_id = ? ", msg.Id).Find(&msg.Roles)
 		if err != nil {
 			log.Println("QueryByName[db.SQL]:", err.Error())

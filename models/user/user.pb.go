@@ -85,13 +85,6 @@ type UsUser struct {
 	// 飞书登陆标识   cli_a6daeb56813f900d  mes生产管理系统应用   cli_a539f21b3d3bd00c 品控填报应用
 	//@inject_tag: xorm:"-" form:"-"
 	FeishuAppId string `protobuf:"bytes,27,opt,name=feishuAppId,proto3" json:"feishuAppId,omitempty" xorm:"-" form:"-"`
-	// 用户角色：1=会长，2=秘书，3=部门员工
-	//@inject_tag: xorm:"int(2) notnull default 3" form:"userRole"
-	UserRole int32 `protobuf:"varint,28,opt,name=userRole,proto3" json:"userRole,omitempty" xorm:"int(2) notnull default 3" form:"userRole"`
-	//@inject_tag: xorm:"-" form:"homePath"
-	HomePath string `protobuf:"bytes,29,opt,name=homePath,proto3" json:"homePath,omitempty" xorm:"-" form:"homePath"`
-	//@inject_tag: xorm:"-" form:"redirectPath"
-	RedirectPath string `protobuf:"bytes,30,opt,name=redirectPath,proto3" json:"redirectPath,omitempty" xorm:"-" form:"redirectPath"`
 }
 
 func (m *UsUser) Reset()         { *m = UsUser{} }
