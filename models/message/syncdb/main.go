@@ -38,16 +38,16 @@ func initDB(db *xorm.Engine) {
 		Receiver: "zhangsan",
 		Status:   0,
 		Type:     1,
-		RefId:    "word1",
-		Priority: "中",
+		RefId:    1,
+		Priority: 1,
 	}, &message.Message{
 		Content:  "您有一个新的文件分享:项目报告.docx",
 		FileName: "请假申请.txt",
 		Receiver: "wangwu",
 		Status:   0,
 		Type:     1,
-		RefId:    "text2",
-		Priority: "低",
+		RefId:    2,
+		Priority: 2,
 	})
 	if err != nil {
 		log.Fatal(err)

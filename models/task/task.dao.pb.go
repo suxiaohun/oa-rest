@@ -448,72 +448,72 @@ func (dao *TaskTemplateNodeDAO) GetByPage(ctx context.Context, pageNum, pageSize
 	return records, total, nil
 }
 
-type TaskTemplateItemDAO struct {
+type TaskTemplateNodeItemDAO struct {
 	engine *xorm.Engine
 }
 
-func NewTaskTemplateItemDAO(engine *xorm.Engine) *TaskTemplateItemDAO {
-	return &TaskTemplateItemDAO{engine: engine}
+func NewTaskTemplateNodeItemDAO(engine *xorm.Engine) *TaskTemplateNodeItemDAO {
+	return &TaskTemplateNodeItemDAO{engine: engine}
 }
 
-func (dao *TaskTemplateItemDAO) Init() error {
-	return dao.engine.Sync2(new(TaskTemplateItem))
+func (dao *TaskTemplateNodeItemDAO) Init() error {
+	return dao.engine.Sync2(new(TaskTemplateNodeItem))
 }
 
-func (dao *TaskTemplateItemDAO) Create(ctx context.Context, record *TaskTemplateItem) error {
+func (dao *TaskTemplateNodeItemDAO) Create(ctx context.Context, record *TaskTemplateNodeItem) error {
 	_, err := dao.engine.Insert(record)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "tasktemplateitem", err)
+		log.Printf("Create %s failed: %%v", "tasktemplatenodeitem", err)
 	}
 	return err
 }
 
-func (dao *TaskTemplateItemDAO) GetByID(ctx context.Context, id int64) (*TaskTemplateItem, error) {
-	var record TaskTemplateItem
+func (dao *TaskTemplateNodeItemDAO) GetByID(ctx context.Context, id int64) (*TaskTemplateNodeItem, error) {
+	var record TaskTemplateNodeItem
 	has, err := dao.engine.ID(id).Get(&record)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "tasktemplateitem", err)
+		log.Printf("Get %s by ID failed: %%v", "tasktemplatenodeitem", err)
 		return nil, err
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "tasktemplateitem")
+		return nil, fmt.Errorf("%s not found", "tasktemplatenodeitem")
 	}
 	return &record, nil
 }
 
-func (dao *TaskTemplateItemDAO) GetAll(ctx context.Context) ([]*TaskTemplateItem, error) {
-	var records []*TaskTemplateItem
+func (dao *TaskTemplateNodeItemDAO) GetAll(ctx context.Context) ([]*TaskTemplateNodeItem, error) {
+	var records []*TaskTemplateNodeItem
 	err := dao.engine.OrderBy("id desc").Find(&records)
 	if err != nil {
-		log.Printf("Get all %s failed: %%v", "tasktemplateitem", err)
+		log.Printf("Get all %s failed: %%v", "tasktemplatenodeitem", err)
 	}
 	return records, err
 }
 
-func (dao *TaskTemplateItemDAO) Update(ctx context.Context, record *TaskTemplateItem) error {
+func (dao *TaskTemplateNodeItemDAO) Update(ctx context.Context, record *TaskTemplateNodeItem) error {
 	_, err := dao.engine.ID(record.Id).Update(record)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "tasktemplateitem", err)
+		log.Printf("Update %s failed: %%v", "tasktemplatenodeitem", err)
 	}
 	return err
 }
 
-func (dao *TaskTemplateItemDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&TaskTemplateItem{})
+func (dao *TaskTemplateNodeItemDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskTemplateNodeItem{})
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "tasktemplateitem", err)
+		log.Printf("Delete %s failed: %%v", "tasktemplatenodeitem", err)
 	}
 	return err
 }
 
-func (dao *TaskTemplateItemDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskTemplateItem, int64, error) {
-	var records []*TaskTemplateItem
+func (dao *TaskTemplateNodeItemDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskTemplateNodeItem, int64, error) {
+	var records []*TaskTemplateNodeItem
 	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	total, err := dao.engine.Count(&TaskTemplateItem{})
+	total, err := dao.engine.Count(&TaskTemplateNodeItem{})
 	if err != nil {
 		return nil, 0, err
 	}

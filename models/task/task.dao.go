@@ -1,9 +1,11 @@
 package task
 
 import (
+	"fmt"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
+	"oa-rest/models/message"
 	"xorm.io/xorm"
 )
 
@@ -105,6 +107,23 @@ func (p *approveParam) saveFlag1() error {
 			if err != nil {
 				return nil, err
 			}
+			var tk Task
+			if _, err = session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
+				return nil, err
+			}
+
+			// 3.3.流程正常结束，给发起人发送重要通知
+			msg := message.Message{
+				Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
+				Receiver: tk.Operator,
+				Status:   1,
+				Type:     1,
+				RefId:    p.TaskId,
+				Priority: 1,
+			}
+			if _, err = session.Insert(&msg); err != nil {
+				return nil, err
+			}
 		}
 
 		return nil, nil
@@ -115,16 +134,18 @@ func (p *approveParam) saveFlag1() error {
 // 驳回
 func (p *approveParam) saveFlag2() error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		var tk Task
+		if _, err := session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
+			return nil, err
+		}
 		// 1.保存item的信息（reason+approveTime）
-		_, err := session.Exec("update task_node_item set reason = ?, approveTime=? where id = ?", p.Item.Reason, p.Item.ApproveTime, p.Item.Id)
-		if err != nil {
+		if _, err := session.Exec("update task_node_item set reason = ?, approveTime=? where id = ?", p.Item.Reason, p.Item.ApproveTime, p.Item.Id); err != nil {
 			return nil, err
 		}
 
 		var pid int64
 		isClose := false
-		_, err = session.SQL("select pid from task_node where id=?", p.NodeId).Get(&pid)
-		if err != nil {
+		if _, err := session.SQL("select pid from task_node where id=?", p.NodeId).Get(&pid); err != nil {
 			return nil, err
 		}
 
@@ -132,12 +153,22 @@ func (p *approveParam) saveFlag2() error {
 			isClose = true
 		} else { // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
-				_, err = session.Exec("update task_node set status = 1, end_time=? where id = ?", p.Item.ApproveTime, p.NodeId)
-				if err != nil {
+				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", p.Item.ApproveTime, p.NodeId); err != nil {
 					return nil, err
 				}
-				_, err = session.Exec("update task_node set status = 2 where pid = ?", pid)
-				if err != nil {
+				if _, err := session.Exec("update task_node set status = 2 where pid = ?", pid); err != nil {
+					return nil, err
+				}
+				// 流程未结束，但被驳回
+				msg := message.Message{
+					Content:  fmt.Sprintf("您发起的流程【%s】已被驳回！", tk.Title),
+					Receiver: tk.Operator,
+					Status:   1,
+					Type:     1,
+					RefId:    p.TaskId,
+					Priority: 2,
+				}
+				if _, err := session.Insert(&msg); err != nil {
 					return nil, err
 				}
 			} else { // 流程结束
@@ -145,17 +176,30 @@ func (p *approveParam) saveFlag2() error {
 			}
 		}
 		if isClose {
-			// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
-			_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
-			if err != nil {
+			// 3.2.流程结束，自动归档。
+			if _, err := session.Exec("update task set status = 3 where id = ?", p.TaskId); err != nil {
 				return nil, err
 			}
+			// 3.3.流程异常结束，给发起人发送重要通知
+			msg := message.Message{
+				Content:  fmt.Sprintf("您发起的流程【%s】已被驳回！流程自动结束。", tk.Title),
+				Receiver: tk.Operator,
+				Status:   1,
+				Type:     1,
+				RefId:    p.TaskId,
+				Priority: 2,
+			}
+			if _, err := session.Insert(&msg); err != nil {
+				return nil, err
+			}
+
 		}
 		return nil, nil
 	})
 	return err
 }
 
+// 批注
 func (p *approveParam) saveFlag3() error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		_, err := session.Exec("update task_node_item set remark=? where id=?", p.Item.Remark, p.Item.Id)

@@ -5,32 +5,38 @@ option go_package = "./local";
 
 // 本地查询请求
 message LocalQueryRequest {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
   //@inject_tag: json:"query" form:"query"
-  string query = 1;
+  string query = 2;
   //@inject_tag: json:"mode" form:"mode"
-  string mode = 2;
+  string mode = 3;
   //@inject_tag: json:"response_type" form:"response_type"
-  string response_type = 3;
+  string response_type = 4;
   //@inject_tag: json:"include_references" form:"include_references"
-  bool include_references = 4;
+  bool include_references = 5;
 }
 
 // 关键词信息
 message Keywords {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
   //@inject_tag: json:"high_level_keywords"
-  repeated string high_level_keywords = 1;
+  repeated string high_level_keywords = 2;
   //@inject_tag: json:"low_level_keywords"
-  repeated string low_level_keywords = 2;
+  repeated string low_level_keywords = 3;
 }
 
 // 本地查询响应
 message LocalQueryResponse {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
   //@inject_tag: json:"response"
-  string response = 1;
+  string response = 2;
   //@inject_tag: json:"keywords"
-  Keywords keywords = 2;
+  Keywords keywords = 3;
   //@inject_tag: json:"references"
-  string references = 3;
+  string references = 4;
   //@inject_tag: xorm:"-" form:"pageNum"
   int64 pageNum = 91;
   //@inject_tag: xorm:"-" form:"pageSize"

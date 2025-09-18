@@ -10,8 +10,10 @@ message Task{
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
+  //任务类型：1.公文；2.请假；3.提案
   //@inject_tag: xorm:"notnull" form:"type"
   int64 type = 5 ;
+  //任务子类型：1:有层级；2.无层级；
   //@inject_tag: xorm:"notnull" form:"subType"
   int64 subType = 6 ;
   // 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）
@@ -142,7 +144,7 @@ message TaskTemplateNode {
   string updateTime = 82;
 }
 
-message TaskTemplateItem {
+message TaskTemplateNodeItem {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"nodeId"

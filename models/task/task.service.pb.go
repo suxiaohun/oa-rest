@@ -771,24 +771,24 @@ func (s *TaskTemplateNodeService) getPageHandler(c *gin.Context) {
 	})
 }
 
-type TaskTemplateItemService struct {
-	dao *TaskTemplateItemDAO
+type TaskTemplateNodeItemService struct {
+	dao *TaskTemplateNodeItemDAO
 }
 
-func NewTaskTemplateItemService(dao *TaskTemplateItemDAO) *TaskTemplateItemService {
-	return &TaskTemplateItemService{dao: dao}
+func NewTaskTemplateNodeItemService(dao *TaskTemplateNodeItemDAO) *TaskTemplateNodeItemService {
+	return &TaskTemplateNodeItemService{dao: dao}
 }
 
-func (s *TaskTemplateItemService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskTemplateItem", s.createHandler)
-	group.POST("/task/updTaskTemplateItem", s.updateHandler)
-	group.POST("/task/delTaskTemplateItem", s.deleteHandler)
-	group.GET("/task/getTaskTemplateItem", s.getAllHandler)
+func (s *TaskTemplateNodeItemService) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTaskTemplateNodeItem", s.createHandler)
+	group.POST("/task/updTaskTemplateNodeItem", s.updateHandler)
+	group.POST("/task/delTaskTemplateNodeItem", s.deleteHandler)
+	group.GET("/task/getTaskTemplateNodeItem", s.getAllHandler)
 }
 
-func (s *TaskTemplateItemService) createHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) createHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplateItem
+	var req TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -802,7 +802,7 @@ func (s *TaskTemplateItemService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateItemService) getHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) getHandler(c *gin.Context) {
 	var res common.Response
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -820,7 +820,7 @@ func (s *TaskTemplateItemService) getHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateItemService) getAllHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) getAllHandler(c *gin.Context) {
 	var res common.Response
 	results, err := s.dao.GetAll(c.Request.Context())
 	if err != nil {
@@ -832,9 +832,9 @@ func (s *TaskTemplateItemService) getAllHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateItemService) updateHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) updateHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplateItem
+	var req TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -852,9 +852,9 @@ func (s *TaskTemplateItemService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateItemService) deleteHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) deleteHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplateItem
+	var req TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -872,7 +872,7 @@ func (s *TaskTemplateItemService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateItemService) getPageHandler(c *gin.Context) {
+func (s *TaskTemplateNodeItemService) getPageHandler(c *gin.Context) {
 	var res common.Response
 	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
 	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)

@@ -21,7 +21,9 @@ func NewTaskHandler(c *gin.Context) {
 	}
 
 	switch req.Type {
-	case 1: // 会议
+	case 1: // 公文
+	case 2: // 请假
+	case 3: // 提案
 		// 1.保存任务
 		err := req.Save(c)
 		if err != nil {
@@ -34,8 +36,6 @@ func NewTaskHandler(c *gin.Context) {
 			res.Format(c, err.Error())
 			return
 		}
-	case 2: // 请假
-	case 3: // 公文
 	default:
 		res.Format(c, "不支持的任务类型")
 		return

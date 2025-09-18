@@ -5,14 +5,11 @@ import (
 	"oa-rest/common"
 	"oa-rest/config"
 	"oa-rest/middleware"
-	"oa-rest/models/cc"
-	"oa-rest/models/customer"
+	"oa-rest/models/dashboard"
 	"oa-rest/models/docqa"
 	"oa-rest/models/local"
 	"oa-rest/models/message"
-	"oa-rest/models/mock"
 	"oa-rest/models/task"
-	"oa-rest/models/ticket"
 	"oa-rest/models/user"
 	"oa-rest/ws"
 	"os"
@@ -54,46 +51,19 @@ func main() {
 	//ccImp := cc.NewCc(db)
 	//ccImp.InitApi(apiV1)
 
-	// 通话记录
-	callRecordDAO := cc.NewCallRecordDAO(db)
-	callRecordService := cc.NewCallRecordService(callRecordDAO)
-	callRecordService.RegisterRoutes(apiV1)
-	apiV1.GET("/cc/getHistoryRecords", cc.GetHistoryRecordsHandler)
-
-	// customer
-	customerDao := customer.NewCustomerDAO(db)
-	customerService := customer.NewCustomerService(customerDao)
-	customerService.RegisterRoutes(apiV1)
-
 	userImp := user.NewUser(db)
 	userImp.InitApi(apiV1)
-
-	// ticket
-	ticketDao := ticket.NewTicketDAO(db)
-	ticketService := ticket.NewTicketService(ticketDao)
-	ticketService.RegisterRoutes(apiV1)
 
 	// message
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)
 	messageService.RegisterRoutes(apiV1)
 
-	// 重要消息合并接口（自定义，非生成）
-	messageMergeService := message.NewMessageMergeService(messageDao)
-	apiV1.GET("/message/important", messageMergeService.GetImportantList)
-
-	apiV1.POST("/ticket/addTicketNew", ticket.AddTicketNewHandler)
-	apiV1.POST("/ticket/updTicketNew", ticket.UpdTicketNewHandler)
-
 	log.Println("============1================")
 	//cti.QuerySearch()
 	//cti.Audio2textByUrl()
 	//testMinio()
 	log.Println("============2================")
-
-	// mock
-	apiV1.POST("/mock/cti", mock.CtiHandler)
-	apiV1.POST("/mock/summarize", mock.SummarizeHandler)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
@@ -107,6 +77,7 @@ func main() {
 
 	// 任务路由注册
 	task.RegisterRoutes(apiV1)
+	dashboard.RegisterRoutes(apiV1)
 
 	err = r.Run()
 	if err != nil {
