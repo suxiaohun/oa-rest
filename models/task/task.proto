@@ -1,0 +1,148 @@
+syntax = "proto3";
+package task;
+
+option go_package = "./task";
+
+message Task{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  string title = 2 ;
+  //@inject_tag: xorm:"text" form:"content"
+  string content = 3 ;
+  //@inject_tag: xorm:"notnull" form:"type"
+  int64 type = 5 ;
+  //@inject_tag: xorm:"notnull" form:"subType"
+  int64 subType = 6 ;
+  //@inject_tag: xorm:"notnull" form:"status"
+  int64 status = 7 ;
+  //@inject_tag: xorm:"notnull" form:"level"
+  int64 level = 8 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
+  string endTime = 9 ;
+
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+  //操作人
+  // @inject_tag: xorm:"varchar(64)"
+  string operator=83;
+  //操作人名字
+  // @inject_tag: xorm:"varchar(64)"
+  string operatorName=84;
+}
+
+message TaskAttachments {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"fileName"
+  string fileName = 3 ;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
+  string fileUrl = 4 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskNode {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  string name = 3 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
+  string endTime = 9 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskNodeItem {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"nodeId"
+  int64 nodeId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"username"
+  string username = 3 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"realName"
+  string realName = 4 ;
+  //@inject_tag: xorm:"text" form:"reason"
+  string reason = 5 ;
+  //@inject_tag: xorm:"text" form:"remark"
+  string remark = 6 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"approveTime"
+  string approveTime = 9 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskTemplate{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"type"
+  string type = 2 ;
+  //@inject_tag: xorm:"text" form:"content"
+  string content = 3 ;
+  //@inject_tag: xorm:"varchar(255)" form:"description"
+  string description = 4 ;
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskTemplateNode {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"templateId"
+  int64 templateId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  string name = 3 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskTemplateItem {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"nodeId"
+  int64 nodeId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"username"
+  string username = 3 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"realName"
+  string realName = 4 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}

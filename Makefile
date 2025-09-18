@@ -44,6 +44,10 @@ gen-message:
 	@buf generate --path models/message
 	@protoc-go-inject-tag -input=./models/message/*.pb.go
 	@mv *.pb.go ./models/message
+gen-task:
+	@buf generate --path models/task
+	@protoc-go-inject-tag -input=./models/task/*.pb.go
+	@mv *.pb.go ./models/task
 
 gen-all: gen-cc gen-customer gen-ticket gen-template gen-message
 
