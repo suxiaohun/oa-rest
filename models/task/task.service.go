@@ -11,7 +11,7 @@ import (
 		1.根据任务类型
 		2.
 */
-func NewTaskHandler(c *gin.Context) {
+func newTaskHandler(c *gin.Context) {
 	var req Task
 	var res common.Response
 
@@ -59,7 +59,7 @@ type approveNodeItem struct {
 	Remark string `json:"remark"`
 }
 
-func ApproveTaskHandler(c *gin.Context) {
+func approveTaskHandler(c *gin.Context) {
 	var req approveParam
 	var res common.Response
 
@@ -92,6 +92,6 @@ func ApproveTaskHandler(c *gin.Context) {
 }
 
 func RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/newTask", NewTaskHandler)
-	group.POST("/task/approveTask", ApproveTaskHandler)
+	group.POST("/task/newTask", newTaskHandler)
+	group.POST("/task/approveTask", approveTaskHandler)
 }

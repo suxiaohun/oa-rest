@@ -10,6 +10,7 @@ import (
 	"oa-rest/models/dashboard"
 	"oa-rest/models/docqa"
 	"oa-rest/models/local"
+	"oa-rest/models/meeting"
 	"oa-rest/models/message"
 	"oa-rest/models/minio"
 	"oa-rest/models/task"
@@ -82,6 +83,7 @@ func main() {
 	// 任务路由注册
 	task.RegisterRoutes(apiV1)
 	dashboard.RegisterRoutes(apiV1)
+	meeting.RegisterMeetingHandler(apiV1)
 
 	err = r.Run()
 	if err != nil {

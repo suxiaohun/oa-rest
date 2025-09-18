@@ -11,8 +11,8 @@ type ImportantItem struct {
 	Data interface{}
 }
 
-// GetImportantListHandler 重要消息合并接口
-func GetImportantListHandler(c *gin.Context) {
+// getImportantListHandler 重要消息合并接口
+func getImportantListHandler(c *gin.Context) {
 	var res common.Response
 	username := c.GetString("operator")
 	if username == "" {
@@ -47,5 +47,5 @@ func GetImportantListHandler(c *gin.Context) {
 }
 
 func RegisterRoutes(group *gin.RouterGroup) {
-	group.GET("/dashboard/getImportantList", GetImportantListHandler)
+	group.GET("/dashboard/getImportantList", getImportantListHandler)
 }
