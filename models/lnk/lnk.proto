@@ -1,0 +1,41 @@
+syntax = "proto3";
+package lnk;
+
+option go_package = "./lnk";
+
+message Lnk{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"label"
+  string label = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"iconName"
+  string iconName = 3 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"type"
+  string type = 5 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"className"
+  string className = 6 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"link"
+  string link = 7 ;
+  //@inject_tag: xorm:"int" form:"order"
+  int64 order = 8 ;
+}
+
+
+message UserLnk{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"username"
+  string username = 2 ;
+  //@inject_tag: xorm:"int" form:"lnkId"
+  int64 lnkId = 3 ;
+}
+
+message OrgLnk{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"int" form:"orgId"
+  int64 orgId = 2 ;
+  //@inject_tag: xorm:"int" form:"lnkId"
+  int64 lnkId = 3 ;
+}
+

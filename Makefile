@@ -28,8 +28,12 @@ gen-task:
 	@buf generate --path models/task
 	@protoc-go-inject-tag -input=./models/task/*.pb.go
 	@mv *.pb.go ./models/task
+gen-lnk:
+	@buf generate --path models/lnk
+	@protoc-go-inject-tag -input=./models/lnk/*.pb.go
+	@mv *.pb.go ./models/lnk
 
-gen-all: gen-message gen-task gen-local gen-meeting
+gen-all: gen-message gen-task gen-local gen-meeting gen-lnk
 
 
 
@@ -41,6 +45,8 @@ db-user:
 
 db-message:
 	@go run models/message/syncdb/main.go
+db-lnk:
+	@go run models/lnk/syncdb/main.go
 
 db-all: db-message db-task
 

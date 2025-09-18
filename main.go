@@ -9,6 +9,7 @@ import (
 	"oa-rest/middleware"
 	"oa-rest/models/dashboard"
 	"oa-rest/models/docqa"
+	"oa-rest/models/lnk"
 	"oa-rest/models/local"
 	"oa-rest/models/meeting"
 	"oa-rest/models/message"
@@ -83,7 +84,8 @@ func main() {
 	// 任务路由注册
 	task.RegisterRoutes(apiV1)
 	dashboard.RegisterRoutes(apiV1)
-	meeting.RegisterMeetingHandler(apiV1)
+	meeting.RegisterRoutes(apiV1)
+	lnk.RegisterRoutes(apiV1)
 
 	err = r.Run()
 	if err != nil {

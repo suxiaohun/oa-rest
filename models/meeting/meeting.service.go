@@ -21,6 +21,6 @@ func newMeetingHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func RegisterMeetingHandler(group *gin.RouterGroup) {
+func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/meeting/newMeeting", newMeetingHandler)
 }

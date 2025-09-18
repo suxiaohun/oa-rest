@@ -45,8 +45,8 @@ func JWT() gin.HandlerFunc {
 			return
 		}
 		// 将 username 存储到 Context 中
-		c.Set("operator", claims.Username)
-		c.Set("operatorName", claims.RealName)
+		c.Set("username", claims.Username)
+		c.Set("realName", claims.RealName)
 
 		log.Warningf("======username: %s, realname: %s=====", claims.Username, claims.RealName)
 
