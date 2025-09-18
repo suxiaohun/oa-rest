@@ -20,12 +20,15 @@ func NewTaskHandler(c *gin.Context) {
 		return
 	}
 
+	var err error
 	switch req.Type {
 	case 1: // 公文
+		err = errors.New("该类型还不支持！")
 	case 2: // 请假
+		err = errors.New("该类型还不支持！")
 	case 3: // 提案
 		// 1.保存任务
-		err := req.Save(c)
+		err = req.Save(c)
 		if err != nil {
 			res.Format(c, err.Error())
 			return
@@ -37,7 +40,10 @@ func NewTaskHandler(c *gin.Context) {
 			return
 		}
 	default:
-		res.Format(c, "不支持的任务类型")
+		err = errors.New("该类型还不支持！")
+	}
+	if err != nil {
+		res.Format(c, err.Error())
 		return
 	}
 
