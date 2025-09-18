@@ -1,6 +1,8 @@
 package minio
 
 import (
+	"context"
+	"log"
 	"net/http"
 	"oa-rest/common"
 	"path/filepath"
@@ -28,10 +30,50 @@ type DocumentInfo struct {
 
 // ListBucketsHandler 获取所有bucket列表
 func ListBucketsHandler(c *gin.Context) {
-	buckets := []BucketInfo{
-		{Name: "test", FileCount: getCountFromBucket(common.MinioClient)},
-		{Name: "documents", FileCount: getCountFromBucket(common.DocumentClient)},
-		{Name: "meeting", FileCount: getCountFromBucket(common.MeetingClient)},
+	// 获取MinIO客户端
+	minioClient := common.MinioClient
+	if minioClient == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "MinIO客户端未初始化",
+			"data":    nil,
+		})
+		return
+	}
+
+	// 使用MinIO客户端列出所有bucket
+	ctx := context.Background()
+	bucketList, err := minioClient.Client.ListBuckets(ctx)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "获取bucket列表失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 构造返回数据
+	var buckets []BucketInfo
+	for _, bucket := range bucketList {
+		// 获取bucket中的对象数量
+		objectCh := minioClient.Client.ListObjects(ctx, bucket.Name, minio.ListObjectsOptions{
+			Recursive: true,
+		})
+
+		fileCount := 0
+		for object := range objectCh {
+			if object.Err != nil {
+				log.Printf("列出对象错误: %v", object.Err)
+				break
+			}
+			fileCount++
+		}
+
+		buckets = append(buckets, BucketInfo{
+			Name:      bucket.Name,
+			FileCount: fileCount,
+		})
 	}
 
 	c.JSON(http.StatusOK, gin.H{

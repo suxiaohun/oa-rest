@@ -1,6 +1,11 @@
 package minio
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"mime/multipart"
 	"net/http"
 	"oa-rest/common"
 	"path/filepath"
@@ -112,6 +117,186 @@ func UploadDocumentHandler(c *gin.Context) {
 			FileSize: header.Size,
 			Bucket:   bucketName,
 		},
+	})
+}
+
+// UploadAndParseDocumentHandler 上传文档并调用AI服务进行解析
+func UploadAndParseDocumentHandler(c *gin.Context) {
+	bucketName := c.Param("bucketName")
+
+	// 验证bucket名称
+	if bucketName != "documents" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"code":    400,
+			"message": "文档解析接口只支持 'documents' bucket",
+			"data":    nil,
+		})
+		return
+	}
+
+	// 获取上传的文件
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"code":    400,
+			"message": "获取上传文件失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+	defer file.Close()
+
+	// 读取文件内容
+	buffer := make([]byte, header.Size)
+	_, err = file.Read(buffer)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "读取文件内容失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 生成文件名（使用原文件名或自定义文件名）
+	customFileName := c.PostForm("fileName")
+	fileName := customFileName
+	if fileName == "" {
+		fileName = header.Filename
+	}
+
+	// 可以指定路径前缀
+	prefix := c.PostForm("prefix")
+	if prefix != "" {
+		// 确保prefix以/结尾
+		if !strings.HasSuffix(prefix, "/") {
+			prefix += "/"
+		}
+		fileName = prefix + fileName
+	}
+
+	// 根据文件扩展名确定Content-Type
+	contentType := getContentTypeFromFileName(header.Filename)
+
+	// 上传文件到MinIO
+	url, uploadErr := common.UploadDocument(fileName, buffer, contentType)
+	if uploadErr != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "文件上传失败: " + uploadErr.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 调用AI服务进行文档解析
+	aiClient := common.DocQAHttpClient
+	if aiClient == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "AI服务客户端未初始化",
+			"data":    nil,
+		})
+		return
+	}
+
+	// 准备请求数据
+	formData := map[string]string{
+		"bucket":   bucketName,
+		"fileName": fileName,
+		"fileUrl":  url,
+	}
+
+	// 创建一个包含文件的buffer
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+
+	// 添加文件
+	part, err := writer.CreateFormFile("file", header.Filename)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "创建表单文件失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+	_, err = io.Copy(part, bytes.NewReader(buffer))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "复制文件数据失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 添加其他表单字段
+	for key, value := range formData {
+		writer.WriteField(key, value)
+	}
+
+	writer.Close()
+
+	// 发送请求到AI服务
+	aiUrl := fmt.Sprintf("%s/documents/upload", aiClient.BaseURL)
+	req, err := http.NewRequest("POST", aiUrl, body)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "创建AI服务请求失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 设置请求头
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+
+	resp, err := aiClient.Client.Do(req)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "调用AI服务失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+	defer resp.Body.Close()
+
+	// 读取并解析AI服务响应
+	respBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "读取AI服务响应失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 解析AI服务响应
+	var aiResponse map[string]interface{}
+	if err := json.Unmarshal(respBody, &aiResponse); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"code":    500,
+			"message": "解析AI服务响应失败: " + err.Error(),
+			"data":    nil,
+		})
+		return
+	}
+
+	// 返回成功响应
+	c.JSON(http.StatusOK, gin.H{
+		"code":    200,
+		"message": "文件上传并解析成功",
+		"data": UploadResponse{
+			URL:      url,
+			FileName: fileName,
+			FileSize: header.Size,
+			Bucket:   bucketName,
+		},
+		"ai_response": aiResponse,
 	})
 }
 

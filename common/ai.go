@@ -22,8 +22,8 @@ import (
 
 // Client 简化版HTTP客户端
 type Client struct {
-	baseURL string
-	client  *http.Client
+	BaseURL string
+	Client  *http.Client
 	headers map[string]string
 }
 
@@ -36,8 +36,8 @@ var (
 // NewClient 创建新的HTTP客户端
 func NewClient(baseURL string) *Client {
 	return &Client{
-		baseURL: baseURL,
-		client: &http.Client{
+		BaseURL: baseURL,
+		Client: &http.Client{
 			Timeout: 30 * time.Second,
 		},
 		headers: map[string]string{
@@ -54,7 +54,7 @@ func (c *Client) SetHeader(key, value string) {
 
 // SetTimeout 设置超时时间
 func (c *Client) SetTimeout(timeout time.Duration) {
-	c.client.Timeout = timeout
+	c.Client.Timeout = timeout
 }
 
 // Get 发送GET请求
@@ -72,7 +72,7 @@ func (c *Client) Get(endpoint string, params map[string]string, result interface
 		req.Header.Set(k, v)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := c.Client.Do(req)
 	if err != nil {
 		return err
 	}
@@ -102,7 +102,7 @@ func (c *Client) PostJSON(endpoint string, data interface{}, result interface{})
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := c.client.Do(req)
+	resp, err := c.Client.Do(req)
 	if err != nil {
 		return err
 	}
@@ -153,7 +153,7 @@ func (c *Client) PostForm(endpoint string, formData map[string]string, files map
 	}
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 
-	resp, err := c.client.Do(req)
+	resp, err := c.Client.Do(req)
 	if err != nil {
 		return err
 	}
@@ -164,7 +164,7 @@ func (c *Client) PostForm(endpoint string, formData map[string]string, files map
 
 // buildURL 构建完整的URL
 func (c *Client) buildURL(endpoint string, params map[string]string) string {
-	urlStr := c.baseURL + endpoint
+	urlStr := c.BaseURL + endpoint
 
 	if len(params) > 0 {
 		query := url.Values{}

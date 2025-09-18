@@ -22,6 +22,7 @@ func (s *MinioService) RegisterRoutes(router *gin.RouterGroup) {
 	router.GET("/minio/:bucketName/documents", GetBucketDocumentsHandler)
 	router.POST("/minio/:bucketName/upload", UploadDocumentHandler)
 	router.POST("/minio/:bucketName/upload/batch", BatchUploadDocumentsHandler)
+	router.POST("/minio/:bucketName/upload/parse", UploadAndParseDocumentHandler) // 新增文档解析接口
 	router.GET("/minio/:bucketName/download/:objectName", DownloadDocumentHandler)
 	router.GET("/minio/:bucketName/url/:objectName", GetDocumentURLHandler)
 	router.DELETE("/minio/:bucketName/document/:objectName", DeleteDocumentHandler)
