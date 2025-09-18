@@ -23,9 +23,9 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 		}
 
 		// 2.给参会人发送重要消息
-		msgs := make([]message.Message, 0)
+		msgs := make([]*message.Message, 0)
 		for _, member := range m.Attendee {
-			msg := message.Message{
+			msg := &message.Message{
 				Content:  fmt.Sprintf("【%s】邀请您参加会议【%s】", operator, m.Title),
 				Receiver: member,
 				Status:   1,
