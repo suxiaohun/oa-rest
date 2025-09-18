@@ -17,7 +17,10 @@ func main() {
 	}
 
 	defer db.Close()
-	_, err = db.Exec("drop table if exists us_user ")
+	//_, err = db.Exec("drop table if exists us_user ")
+	_, err = db.Exec("truncate table  us_user ")
+	_, err = db.Exec("truncate table  us_organization ")
+	_, err = db.Exec("truncate table  us_user_organization ")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -87,6 +90,7 @@ func initUsers(db *xorm.Engine) {
 		{Id: 25, UserName: "024", Password: password, Status: 1, RealName: "司津瑞"},
 		{Id: 26, UserName: "025", Password: password, Status: 1, RealName: "苗  慧"},
 		{Id: 27, UserName: "026", Password: password, Status: 1, RealName: "卢  冬"},
+		{Id: 28, UserName: "robot", Password: password, Status: 1, RealName: "智能机器人"},
 	}
 	_, err := db.Insert(&users)
 	if err != nil {
