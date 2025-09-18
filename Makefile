@@ -40,7 +40,12 @@ gen-meeting:
 	@protoc-go-inject-tag -input=./models/meeting/*.pb.go
 	@mv *.pb.go ./models/meeting
 
-gen-all: gen-cc gen-customer gen-ticket gen-local
+gen-message:
+	@buf generate --path models/message
+	@protoc-go-inject-tag -input=./models/message/*.pb.go
+	@mv *.pb.go ./models/message
+
+gen-all: gen-cc gen-customer gen-ticket gen-template gen-message
 
 
 
@@ -54,8 +59,10 @@ db-ticket:
 	@go run models/ticket/syncdb/main.go
 db-template:
 	@go run models/template/syncdb/main.go
+db-message:
+	@go run models/message/syncdb/main.go
 
-db-all: db-cc db-customer db-ticket db-template
+db-all: db-cc db-customer db-ticket db-template db-message
 
 run:
 	@go run .

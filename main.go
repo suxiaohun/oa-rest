@@ -9,6 +9,7 @@ import (
 	"oa-rest/models/customer"
 	"oa-rest/models/docqa"
 	"oa-rest/models/local"
+	"oa-rest/models/message"
 	"oa-rest/models/mock"
 	"oa-rest/models/template"
 	"oa-rest/models/ticket"
@@ -76,6 +77,15 @@ func main() {
 	templateDao := template.NewTemplateDAO(db)
 	templateService := template.NewTemplateService(templateDao)
 	templateService.RegisterRoutes(apiV1)
+
+	// message
+	messageDao := message.NewMessageDAO(db)
+	messageService := message.NewMessageService(messageDao)
+	messageService.RegisterRoutes(apiV1)
+
+	// 重要消息合并接口（自定义，非生成）
+	messageMergeService := message.NewMessageMergeService(messageDao)
+	apiV1.GET("/message/important", messageMergeService.GetImportantList)
 
 	apiV1.POST("/ticket/addTicketNew", ticket.AddTicketNewHandler)
 	apiV1.POST("/ticket/updTicketNew", ticket.UpdTicketNewHandler)
