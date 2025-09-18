@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	log "github.com/sirupsen/logrus"
 	"net/http"
 	"reflect"
 	"strings"
@@ -46,6 +47,8 @@ func JWT() gin.HandlerFunc {
 		// 将 username 存储到 Context 中
 		c.Set("operator", claims.Username)
 		c.Set("operatorName", claims.RealName)
+
+		log.Warningf("======username: %s, realname: %s=====", claims.Username, claims.RealName)
 
 		c.Next()
 	}
