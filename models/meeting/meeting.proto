@@ -1,0 +1,24 @@
+syntax = "proto3";
+package meeting;
+
+option go_package = "./meeting";
+
+message Meeting{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  string title = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"promoter"
+  string promoter = 3 ;
+  //@inject_tag: xorm:"string[] 'attendee'" form:"attendee"
+  repeated string attendee = 4 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"location"
+  string location = 5 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"planTime"
+  string planTime = 6 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"startTime"
+  string startTime = 7 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
+  string endTime = 8 ;
+}
+

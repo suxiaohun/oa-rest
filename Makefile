@@ -35,6 +35,10 @@ gen-local:
 	@buf generate --path models/local
 	@protoc-go-inject-tag -input=./models/local/*.pb.go
 	@mv *.pb.go ./models/local
+gen-meeting:
+	@buf generate --path models/meeting
+	@protoc-go-inject-tag -input=./models/meeting/*.pb.go
+	@mv *.pb.go ./models/meeting
 
 gen-all: gen-cc gen-customer gen-ticket gen-local
 
