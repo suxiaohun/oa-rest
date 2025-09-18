@@ -1,6 +1,8 @@
 syntax = "proto3";
 package local;
 
+import "google/protobuf/struct.proto";
+
 option go_package = "./local";
 
 // 本地查询请求
@@ -36,7 +38,7 @@ message LocalQueryResponse {
   //@inject_tag: json:"keywords"
   Keywords keywords = 3;
   //@inject_tag: json:"references"
-  string references = 4;
+  google.protobuf.Value references = 4;
   //@inject_tag: xorm:"-" form:"pageNum"
   int64 pageNum = 91;
   //@inject_tag: xorm:"-" form:"pageSize"
