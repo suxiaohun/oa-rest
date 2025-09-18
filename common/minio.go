@@ -17,10 +17,12 @@ import (
 
 type minioClient struct {
 	client *minio.Client
-	bucket string
+	bucket string // 默认bucket
 }
 
 var MinioClient *minioClient
+var DocumentClient *minioClient // 文档专用bucket客户端
+var MeetingClient *minioClient  // 会议专用bucket客户端
 
 // NewminioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
@@ -231,9 +233,148 @@ func (m *minioClient) GeneratePermanentURL(objectName string) string {
 }
 
 func InitMinioClient() {
+	// 初始化默认客户端（test bucket）
 	c, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, config.MinioBucket, config.MinioUseSSL)
 	if err != nil {
 		log.Fatalf("init minio client failed: %v", err)
 	}
 	MinioClient = c
+
+	// 初始化文档专用客户端（documents bucket）
+	docClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "documents", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init document minio client failed: %v", err)
+	}
+	DocumentClient = docClient
+
+	// 初始化会议专用客户端（meeting bucket）
+	meetingClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "meeting", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init meeting minio client failed: %v", err)
+	}
+	MeetingClient = meetingClient
 }
+
+// UploadDocument 上传文档到documents bucket
+func UploadDocument(objectName string, data []byte, contentType string) (string, error) {
+	if DocumentClient == nil {
+		return "", fmt.Errorf("document client not initialized")
+	}
+	return DocumentClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// UploadDocumentFile 上传文档文件到documents bucket
+func UploadDocumentFile(objectName, filePath string) error {
+	if DocumentClient == nil {
+		return fmt.Errorf("document client not initialized")
+	}
+	return DocumentClient.UploadFile(objectName, filePath)
+}
+
+// DownloadDocument 从documents bucket下载文档
+func DownloadDocument(objectName string) ([]byte, error) {
+	if DocumentClient == nil {
+		return nil, fmt.Errorf("document client not initialized")
+	}
+
+	ctx := context.Background()
+	object, err := DocumentClient.client.GetObject(ctx, "documents", objectName, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("failed to get document: %w", err)
+	}
+	defer object.Close()
+
+	return io.ReadAll(object)
+}
+
+// ListDocuments 列出documents bucket中的文档
+func ListDocuments(prefix string) ([]minio.ObjectInfo, error) {
+	if DocumentClient == nil {
+		return nil, fmt.Errorf("document client not initialized")
+	}
+	return DocumentClient.ListObjects(prefix)
+}
+
+// GenerateDocumentURL 生成文档访问URL
+func GenerateDocumentURL(objectName string) string {
+	if DocumentClient == nil {
+		return ""
+	}
+	return DocumentClient.GeneratePermanentURL(objectName)
+}
+
+// UploadMeeting 上传会议文件到meeting bucket
+func UploadMeeting(objectName string, data []byte, contentType string) (string, error) {
+	if MeetingClient == nil {
+		return "", fmt.Errorf("meeting client not initialized")
+	}
+	return MeetingClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// UploadMeetingFile 上传会议文件到meeting bucket
+func UploadMeetingFile(objectName, filePath string) error {
+	if MeetingClient == nil {
+		return fmt.Errorf("meeting client not initialized")
+	}
+	return MeetingClient.UploadFile(objectName, filePath)
+}
+
+// UploadMeetingAudio 上传会议录音到meeting bucket
+func UploadMeetingAudio(objectName, filePath string) error {
+	if MeetingClient == nil {
+		return fmt.Errorf("meeting client not initialized")
+	}
+	return MeetingClient.UploadAudioFile(objectName, filePath)
+}
+
+// DownloadMeeting 从meeting bucket下载会议文件
+func DownloadMeeting(objectName string) ([]byte, error) {
+	if MeetingClient == nil {
+		return nil, fmt.Errorf("meeting client not initialized")
+	}
+
+	ctx := context.Background()
+	object, err := MeetingClient.client.GetObject(ctx, "meeting", objectName, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("failed to get meeting file: %w", err)
+	}
+	defer object.Close()
+
+	return io.ReadAll(object)
+}
+
+// ListMeetings 列出meeting bucket中的会议文件
+func ListMeetings(prefix string) ([]minio.ObjectInfo, error) {
+	if MeetingClient == nil {
+		return nil, fmt.Errorf("meeting client not initialized")
+	}
+	return MeetingClient.ListObjects(prefix)
+}
+
+// GenerateMeetingURL 生成会议文件访问URL
+func GenerateMeetingURL(objectName string) string {
+	if MeetingClient == nil {
+		return ""
+	}
+	return MeetingClient.GeneratePermanentURL(objectName)
+}
+
+// CreateBucket 创建新的bucket
+func CreateBucket(bucketName string, public bool) (*minioClient, error) {
+	// 使用现有的配置创建新的客户端
+	newClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, bucketName, config.MinioUseSSL)
+	if err != nil {
+		return nil, fmt.Errorf("创建bucket客户端失败: %v", err)
+	}
+
+	// 如果需要设置为公开访问
+	if public {
+		err = newClient.SetBucketPublic(bucketName)
+		if err != nil {
+			return nil, fmt.Errorf("设置bucket为公开访问失败: %v", err)
+		}
+	}
+
+	return newClient, nil
+}
+

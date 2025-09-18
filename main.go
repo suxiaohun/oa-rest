@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"oa-rest/config"
 	"oa-rest/middleware"
@@ -9,14 +11,12 @@ import (
 	"oa-rest/models/docqa"
 	"oa-rest/models/local"
 	"oa-rest/models/message"
+	"oa-rest/models/minio"
 	"oa-rest/models/task"
 	"oa-rest/models/user"
 	"oa-rest/ws"
 	"os"
 	"time"
-
-	"github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
 )
 
 func main() {
@@ -42,7 +42,11 @@ func main() {
 
 	apiV1 := r.Group("/api")
 	// 不需要鉴权的写在这里
-	// TODO ...
+
+	// MinIO文件管理服务（公开接口，不需要JWT）
+	minioService := minio.NewMinioService()
+	minioService.RegisterRoutes(apiV1)
+
 	if config.JwtEnabled {
 		log.Println(11111)
 		apiV1.Use(middleware.JWT()) // token 验证
