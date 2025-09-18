@@ -11,7 +11,7 @@ import (
 	"oa-rest/models/local"
 	"oa-rest/models/message"
 	"oa-rest/models/mock"
-	"oa-rest/models/template"
+	"oa-rest/models/task"
 	"oa-rest/models/ticket"
 	"oa-rest/models/user"
 	"oa-rest/ws"
@@ -73,11 +73,6 @@ func main() {
 	ticketService := ticket.NewTicketService(ticketDao)
 	ticketService.RegisterRoutes(apiV1)
 
-	// template
-	templateDao := template.NewTemplateDAO(db)
-	templateService := template.NewTemplateService(templateDao)
-	templateService.RegisterRoutes(apiV1)
-
 	// message
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)
@@ -109,6 +104,9 @@ func main() {
 	apiV1.POST("/docqa/ask", docqa.AskHandler)
 	apiV1.POST("/docqa/selectAndAskForm", docqa.SelectAndAskFormHandler)
 	apiV1.POST("/docqa/askForm", docqa.AskFormHandler)
+
+	// 任务路由注册
+	task.RegisterRoutes(apiV1)
 
 	err = r.Run()
 	if err != nil {

@@ -14,6 +14,7 @@ message Task{
   int64 type = 5 ;
   //@inject_tag: xorm:"notnull" form:"subType"
   int64 subType = 6 ;
+  // 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 7 ;
   //@inject_tag: xorm:"notnull" form:"level"
@@ -21,6 +22,10 @@ message Task{
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 9 ;
 
+  // @inject_tag: xorm:"-" form:"attachmentList"
+  repeated TaskAttachments attachmentList = 20;
+  // @inject_tag: xorm:"-" form:"nodeList"
+  repeated TaskNode nodeList = 21;
 
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
@@ -61,9 +66,17 @@ message TaskNode {
   int64 taskId = 2 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"name"
   string name = 3 ;
+  // 节点状态，枚举值：1=》初始状态；2=〉进行中；3=》已结束
+  //@inject_tag: xorm:"notnull" form:"status"
+  int64 status = 4 ;
+  //@inject_tag: xorm:"notnull" form:"pid"
+  int64 pid = 5 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 9 ;
 
+
+  // @inject_tag: xorm:"-" form:"itemList"
+  repeated TaskNodeItem itemList = 22;
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
   string createTime = 81;
