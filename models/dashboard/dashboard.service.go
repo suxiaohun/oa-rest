@@ -14,35 +14,32 @@ type ImportantItem struct {
 // getImportantListHandler 重要消息合并接口
 func getImportantListHandler(c *gin.Context) {
 	var res common.Response
-	username := c.GetString("operator")
+	username := c.GetString("username")
 	if username == "" {
 		res.Format(c, "无法获取username")
 		return
 	}
 	// 重要事项分为两类：1.消息；2.任务
-	result := make([]*ImportantItem, 0)
-
 	// 1.获取消息列表
 	msgs, err := getMessagesByReceiver(username)
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	for _, msg := range msgs {
-		result = append(result, &ImportantItem{Type: 1, Data: msg})
-	}
-
 	// 2.获取流程列表
 	tasks, err := getTasksByReceiver(username)
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	for _, task := range tasks {
-		result = append(result, &ImportantItem{Type: 2, Data: task})
+
+	respData := map[string]interface{}{
+		"taskCount": len(tasks),
+		"tasks":     tasks,
+		"msgs":      msgs,
 	}
 
-	res.Data = result
+	res.Data = respData
 	res.Format(c)
 }
 

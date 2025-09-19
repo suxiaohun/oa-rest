@@ -40,6 +40,7 @@ func initDB(db *xorm.Engine) {
 		Type:     1,
 		RefId:    1,
 		Priority: 1,
+		Sender:   "董晓燕(005)",
 	}, &message.Message{
 		Content:  "您有一个新的文件分享:项目报告.docx",
 		FileName: "请假申请.txt",
@@ -48,6 +49,7 @@ func initDB(db *xorm.Engine) {
 		Type:     1,
 		RefId:    2,
 		Priority: 2,
+		Sender:   "董晓燕(005)",
 	})
 	if err != nil {
 		log.Fatal(err)

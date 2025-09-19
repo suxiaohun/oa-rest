@@ -19,6 +19,10 @@ func newTaskHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
+	if req.Type == 0 || req.SubType == 0 || req.Title == "" || req.Content == "" || len(req.NodeList) == 0 {
+		res.Format(c, "params error")
+		return
+	}
 
 	var err error
 	switch req.Type {

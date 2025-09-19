@@ -20,8 +20,8 @@ func (t *Task) SavTask(c *gin.Context) error {
 			Status:       1,
 			Level:        t.Level,
 			EndTime:      t.EndTime,
-			Operator:     c.GetString("operator"),
-			OperatorName: c.GetString("operatorName"),
+			Operator:     c.GetString("username"),
+			OperatorName: c.GetString("realName"),
 		}
 
 		if _, err := session.Insert(record); err != nil {
@@ -166,7 +166,7 @@ func (p *approveParam) saveFlag2() error {
 
 		if pid == 0 { // 2.1.如果是第一级节点，流程直接结束
 			isClose = true
-		} else {                // 2.2.如果不是，根据subFlag
+		} else { // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err

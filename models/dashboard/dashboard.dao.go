@@ -13,6 +13,7 @@ func getMessagesByReceiver(username string) (messages []*message.Message, err er
 	return
 }
 
+// 这里既要有登录用户发起的数据，还应该包含需要他审批的数据（节点流转到他这了）
 func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 	if err = common.DB.Where("operator = ? and status=1", username).Desc("id").Find(&tasks); err != nil {
 		return
