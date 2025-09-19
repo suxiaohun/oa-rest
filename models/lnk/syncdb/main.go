@@ -36,13 +36,13 @@ func main() {
 
 func initLnk(db *xorm.Engine) {
 	_, err := db.Insert([]*lnk.Lnk{
-		{Id: 1, Label: "批量决策", IconName: "DocumentChecked", Type: "danger", ClassName: "action-btn-large", Link: "", Order: 1},
-		{Id: 2, Label: "智能问答", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "", Order: 2},
-		{Id: 3, Label: "公共文档区", IconName: "FolderOpened", Type: "warning", ClassName: "action-btn-large", Link: "", Order: 3},
+		{Id: 1, Label: "批量决策", IconName: "DocumentChecked", Type: "danger", ClassName: "action-btn-large", Link: "/", Order: 1},
+		{Id: 2, Label: "智能问答", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "/ai-qa", Order: 2},
+		{Id: 3, Label: "公共文档", IconName: "FolderOpened", Type: "warning", ClassName: "action-btn-large", Link: "/public-docs", Order: 3},
 		{Id: 4, Label: "发起提案", IconName: "User", Type: "info", ClassName: "action-btn-large", Link: "", Order: 4},
 		{Id: 5, Label: "发起公文", IconName: "DocumentAdd", Type: "primary", ClassName: "action-btn-large", Link: "", Order: 5},
 		{Id: 6, Label: "发起请假", IconName: "Share", Type: "success", ClassName: "action-btn-large", Link: "", Order: 6},
-		{Id: 7, Label: "智能会议室", IconName: "OfficeBuilding", Type: "warning", ClassName: "action-btn-large", Link: "", Order: 7},
+		{Id: 7, Label: "发起会议", IconName: "OfficeBuilding", Type: "warning", ClassName: "action-btn-large", Link: "", Order: 7},
 		{Id: 8, Label: "文化园地", IconName: "Reading", Type: "info", ClassName: "action-btn-large", Link: "", Order: 8},
 	})
 	if err != nil {
