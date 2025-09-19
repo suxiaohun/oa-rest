@@ -1,9 +1,9 @@
 package message
 
 import (
-	"strconv"
-	"oa-rest/common"
 	"github.com/gin-gonic/gin"
+	"oa-rest/common"
+	"strconv"
 )
 
 // GetRobotDocsHandler 获取机器人文档处理器
@@ -61,27 +61,19 @@ func (s *MessageService) GetRobotDocsHandler(c *gin.Context) {
 // UpdateMessageStatusHandler 更新消息状态处理器
 func (s *MessageService) UpdateMessageStatusHandler(c *gin.Context) {
 	var res common.Response
+	var req Message
 
-	// 获取消息ID
-	messageId, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		res.Code = 400
-		res.Msg = "无效的消息ID"
-		res.Format(c)
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
 		return
 	}
-
-	// 获取状态参数
-	status, err := strconv.ParseInt(c.Query("status"), 10, 32)
-	if err != nil || (status != 1 && status != 2) {
-		res.Code = 400
-		res.Msg = "无效的状态参数，只能是1（未读）或2（已读）"
-		res.Format(c)
+	if req.Id == 0 || req.Status == 0 {
+		res.Format(c, "params error")
 		return
 	}
 
 	// 更新状态
-	err = s.dao.UpdateMessageStatus(c.Request.Context(), messageId, int32(status))
+	err := s.dao.UpdateMessageStatus(c.Request.Context(), req.Id, req.Status)
 	if err != nil {
 		res.Code = 500
 		res.Msg = "更新消息状态失败: " + err.Error()
@@ -136,7 +128,7 @@ func (s *MessageService) RegisterRobotDocsRoutes(group *gin.RouterGroup) {
 	group.GET("/message/getRobotDocs", s.GetRobotDocsHandler)
 
 	// 更新单个消息状态
-	group.PUT("/message/:id/status", s.UpdateMessageStatusHandler)
+	group.POST("/message/updStatus", s.UpdateMessageStatusHandler)
 
 	// 批量更新消息状态
 	group.PUT("/message/batchStatus", s.BatchUpdateMessageStatusHandler)
