@@ -64,6 +64,8 @@ func main() {
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)
 	messageService.RegisterRoutes(apiV1)
+	// 注册机器人文档相关路由
+	messageService.RegisterRobotDocsRoutes(apiV1)
 
 	log.Println("============1================")
 	//cti.QuerySearch()
