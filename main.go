@@ -87,7 +87,7 @@ func main() {
 	meeting.RegisterRoutes(apiV1)
 	lnk.RegisterRoutes(apiV1)
 
-	err = r.Run()
+	err = r.Run(":8080")
 	if err != nil {
 		panic("gin启动失败：" + err.Error())
 	}
