@@ -32,8 +32,13 @@ gen-lnk:
 	@buf generate --path models/lnk
 	@protoc-go-inject-tag -input=./models/lnk/*.pb.go
 	@mv *.pb.go ./models/lnk
+gen-sharefile:
+	@buf generate --path models/sharefile
+	@protoc-go-inject-tag -input=./models/sharefile/*.pb.go
+	@mv *.pb.go ./models/sharefile
 
-gen-all: gen-message gen-task gen-local gen-meeting gen-lnk
+
+gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile
 
 
 
@@ -48,7 +53,10 @@ db-message:
 db-lnk:
 	@go run models/lnk/syncdb/main.go
 
-db-all: db-message db-task
+db-sharefile:
+	@go run models/sharefile/syncdb/main.go
+
+db-all: db-message db-task db-sharefile
 
 run:
 	@go run .
@@ -67,3 +75,4 @@ push: image
 
 
 .PHONY: init image build
+db-all: db-message db-task db-sharefile

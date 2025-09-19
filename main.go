@@ -16,6 +16,7 @@ import (
 	"oa-rest/models/minio"
 	"oa-rest/models/task"
 	"oa-rest/models/user"
+	"oa-rest/models/sharefile"
 	"oa-rest/ws"
 	"os"
 	"time"
@@ -88,6 +89,8 @@ func main() {
 	dashboard.RegisterRoutes(apiV1)
 	meeting.RegisterRoutes(apiV1)
 	lnk.RegisterRoutes(apiV1)
+
+	apiV1.POST("/share/file", sharefile.ShareFileHandler)
 
 	err = r.Run(":8080")
 	if err != nil {

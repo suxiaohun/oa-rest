@@ -23,6 +23,7 @@ type minioClient struct {
 var MinioClient *minioClient
 var DocumentClient *minioClient // 文档专用bucket客户端
 var MeetingClient *minioClient  // 会议专用bucket客户端
+var SharefileClient *minioClient // 分享文件专用bucket客户端
 
 // NewminioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
@@ -238,6 +239,13 @@ func InitMinioClient() {
 		log.Fatalf("init meeting minio client failed: %v", err)
 	}
 	MeetingClient = meetingClient
+
+	// 初始化分享文件专用客户端（sharefile bucket）
+	sharefileClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "sharefile", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init sharefile minio client failed: %v", err)
+	}
+	SharefileClient = sharefileClient
 }
 
 // UploadDocument 上传文档到documents bucket
@@ -309,6 +317,22 @@ func UploadMeetingAudio(objectName, filePath string) error {
 		return fmt.Errorf("meeting client not initialized")
 	}
 	return MeetingClient.UploadAudioFile(objectName, filePath)
+}
+
+// UploadSharefile 上传分享文件到sharefile bucket
+func UploadSharefile(objectName string, data []byte, contentType string) (string, error) {
+	if SharefileClient == nil {
+		return "", fmt.Errorf("sharefile client not initialized")
+	}
+	return SharefileClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// UploadSharefileFile 上传分享文件到sharefile bucket
+func UploadSharefileFile(objectName, filePath string) error {
+	if SharefileClient == nil {
+		return fmt.Errorf("sharefile client not initialized")
+	}
+	return SharefileClient.UploadFile(objectName, filePath)
 }
 
 // DownloadMeeting 从meeting bucket下载会议文件

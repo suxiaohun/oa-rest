@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package sharefile;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "oa-rest/models/sharefile";
+
+message ShareFile {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"sharer_id"
+  string sharer_id = 2;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"recipient_id"
+  string recipient_id = 3;
+  //@inject_tag: xorm:"json" form:"file_urls"
+  repeated string file_urls = 4;
+  //@inject_tag: xorm:"text" form:"content"
+  string content = 5;
+  //@inject_tag: xorm:"created" form:"created_at"
+  google.protobuf.Timestamp created_at = 6;
+}
