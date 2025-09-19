@@ -241,3 +241,22 @@ func getNodeStatus(subType int64, index int) int64 {
 	}
 	return 1
 }
+
+func getTaskTemplateNodeList(templateId int64) ([]*TaskTemplateNode, error) {
+	// 查询模板节点列表
+	var nodes []*TaskTemplateNode
+	if err := common.DB.Where("template_id = ?", templateId).Asc("id").Find(&nodes); err != nil {
+		return nil, err
+	}
+
+	log.Warn(len(nodes), nodes)
+
+	// 查询每个节点的审批人
+	for _, node := range nodes {
+		if err := common.DB.Where("node_id = ?", node.Id).Find(&node.ItemList); err != nil {
+			return nil, err
+		}
+	}
+	log.Warn(len(nodes), nodes)
+	return nodes, nil
+}

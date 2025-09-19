@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/gin-gonic/gin"
 	"oa-rest/common"
+	"strconv"
 )
 
 /*
@@ -95,7 +96,30 @@ func approveTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func getTaskTemplateNodeListHandler(c *gin.Context) {
+	var res common.Response
+	// 根据模板id，返回默认的工作流节点
+	// 获取模板ID参数
+	templateIdStr := c.Query("templateId")
+	if templateIdStr == "" {
+		res.Format(c, "templateId参数不能为空")
+		return
+	}
+	templateId, err := strconv.ParseInt(templateIdStr, 10, 64)
+	if err != nil {
+		res.Format(c, "无效的模板ID")
+		return
+	}
+	result, err := getTaskTemplateNodeList(templateId)
+	if err != nil {
+		res.Format(c, err.Error())
+	}
+	res.Data = result
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
+	group.POST("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 }

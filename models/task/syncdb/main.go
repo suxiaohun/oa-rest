@@ -4,6 +4,7 @@ import (
 	"oa-rest/common"
 	"oa-rest/config"
 	"oa-rest/models/task"
+	"xorm.io/xorm"
 
 	log "github.com/sirupsen/logrus"
 )
@@ -35,6 +36,184 @@ func main() {
 		new(task.TaskTemplateNodeItem),
 		new(task.TaskAttachments),
 	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	initTemplate(db)
+	initTemplateNode(db)
+}
+
+func initTemplate(db *xorm.Engine) {
+	_, err := db.Insert([]task.TaskTemplate{
+		{Type: 1, Name: "通知", Upto: "下行文", Remark: "部署工作、印发文件、告知事项"},
+		{Type: 2, Name: "通报", Upto: "下行文", Remark: "表彰先进、批评错误、沟通情况"},
+		{Type: 3, Name: "函", Upto: "平行文", Remark: "与不相隶属单位商洽工作、询问答复"},
+		{Type: 4, Name: "报告", Upto: "上行文", Remark: "向上级单位汇报工作、反映情况"},
+		{Type: 5, Name: "请示", Upto: "上行文", Remark: "向上级单位请求指示和批准"},
+		{Type: 6, Name: "纪要", Upto: "内部/下行文", Remark: "记录和传达会议情况与决议"},
+		{Type: 7, Name: "决定", Upto: "下行文", Remark: "对重要事项作出决策或进行奖惩"},
+		{Type: 8, Name: "意见", Upto: "多向行文", Remark: "对重要问题提出见解和处理办法"},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func initTemplateNode(db *xorm.Engine) {
+	// 1. 通知类公文审批流程
+	_, err := db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 1, Name: "部门主任审核"},
+		{TemplateId: 1, Name: "秘书长审批"},
+		{TemplateId: 1, Name: "专职副会长签发"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 1, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 1, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 1, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 1, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 1, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 2, Username: "002", RealName: "郑浩"},
+		{NodeId: 3, Username: "001", RealName: "张夫贵"},
+	})
+
+	// 2. 通报类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 2, Name: "相关部门主任审核"},
+		{TemplateId: 2, Name: "分管副秘书长审批"},
+		{TemplateId: 2, Name: "秘书长签发"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 4, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 4, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 4, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 4, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 4, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 5, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 5, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 5, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 6, Username: "002", RealName: "郑浩"},
+	})
+
+	// 3. 函类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 3, Name: "相关部门主任审核"},
+		{TemplateId: 3, Name: "分管副秘书长审批"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 7, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 7, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 7, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 7, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 7, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 8, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 8, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 8, Username: "005", RealName: "董晓燕"}, // 副秘书长
+	})
+
+	// 4. 报告类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 4, Name: "部门主任审核"},
+		{TemplateId: 4, Name: "分管副秘书长审批"},
+		{TemplateId: 4, Name: "秘书长审签"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 9, Username: "010", RealName: "孙士磊"},  // 培训部
+		{NodeId: 9, Username: "012", RealName: "相彬"},    // 法律工作部
+		{NodeId: 9, Username: "016", RealName: "徐晓辉"},  // 财险工作部
+		{NodeId: 9, Username: "020", RealName: "袁庆霞"},  // 寿险工作部
+		{NodeId: 9, Username: "023", RealName: "朱睿"},    // 银行工作部
+		{NodeId: 10, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 10, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 10, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 11, Username: "002", RealName: "郑浩"},
+	})
+
+	// 5. 请示类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 5, Name: "部门主任审核"},
+		{TemplateId: 5, Name: "分管副秘书长审核"},
+		{TemplateId: 5, Name: "秘书长审核"},
+		{TemplateId: 5, Name: "专职副会长审批"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 12, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 12, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 12, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 12, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 12, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 13, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 13, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 13, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 14, Username: "002", RealName: "郑浩"},
+		{NodeId: 15, Username: "001", RealName: "张夫贵"},
+	})
+
+	// 6. 纪要类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 6, Name: "记录人整理"},
+		{TemplateId: 6, Name: "会议主持人审核"},
+		{TemplateId: 6, Name: "秘书长签发"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 16, Username: "006", RealName: "苏丹"},   // 综合管理部
+		{NodeId: 16, Username: "007", RealName: "孙鹏然"}, // 综合管理部
+		{NodeId: 16, Username: "008", RealName: "李叶子"}, // OA管理员
+		{NodeId: 17, Username: "001", RealName: "张夫贵"}, // 专职副会长
+		{NodeId: 17, Username: "002", RealName: "郑浩"},   // 秘书长
+		{NodeId: 17, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 17, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 17, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 18, Username: "002", RealName: "郑浩"},
+	})
+
+	// 7. 决定类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 7, Name: "相关部门主任审核"},
+		{TemplateId: 7, Name: "分管副秘书长审核"},
+		{TemplateId: 7, Name: "秘书长审核"},
+		{TemplateId: 7, Name: "专职副会长签发"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 19, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 19, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 19, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 19, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 19, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 20, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 20, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 20, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 21, Username: "002", RealName: "郑浩"},
+		{NodeId: 22, Username: "001", RealName: "张夫贵"},
+	})
+
+	// 8. 意见类公文审批流程
+	_, err = db.Insert([]task.TaskTemplateNode{
+		{TemplateId: 8, Name: "部门主任审核"},
+		{TemplateId: 8, Name: "分管副秘书长审核"},
+		{TemplateId: 8, Name: "秘书长审核"},
+		{TemplateId: 8, Name: "专职副会长签发"},
+	})
+
+	_, err = db.Insert([]task.TaskTemplateNodeItem{
+		{NodeId: 23, Username: "010", RealName: "孙士磊"}, // 培训部
+		{NodeId: 23, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 23, Username: "016", RealName: "徐晓辉"}, // 财险工作部
+		{NodeId: 23, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
+		{NodeId: 23, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 24, Username: "003", RealName: "邢业久"}, // 副秘书长
+		{NodeId: 24, Username: "004", RealName: "任海军"}, // 副秘书长
+		{NodeId: 24, Username: "005", RealName: "董晓燕"}, // 副秘书长
+		{NodeId: 25, Username: "002", RealName: "郑浩"},
+		{NodeId: 26, Username: "001", RealName: "张夫贵"},
+	})
 	if err != nil {
 		log.Fatal(err)
 	}

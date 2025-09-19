@@ -117,12 +117,15 @@ message TaskNodeItem {
 message TaskTemplate{
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"type"
-  string type = 2 ;
-  //@inject_tag: xorm:"text" form:"content"
-  string content = 3 ;
-  //@inject_tag: xorm:"varchar(255)" form:"description"
-  string description = 4 ;
+  // 类型：1通知 2通报 3函 4报告 5请示 6纪要 7决定 8意见
+  //@inject_tag: xorm:"notnull" form:"type"
+  int64 type = 2 ;
+  //@inject_tag: xorm:"text" form:"name"
+  string name = 3 ;
+  //@inject_tag: xorm:"varchar(255)" form:"upto"
+  string upto = 4 ;
+  //@inject_tag: xorm:"varchar(255)" form:"remark"
+  string remark = 5 ;
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
   string createTime = 81;
@@ -138,7 +141,10 @@ message TaskTemplateNode {
   int64 templateId = 2 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"name"
   string name = 3 ;
-
+  //@inject_tag: xorm:"notnull" form:"pid"
+  int64 pid = 5 ;
+  // @inject_tag: xorm:"-" form:"itemList"
+  repeated TaskTemplateNodeItem itemList = 22;
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
   string createTime = 81;
