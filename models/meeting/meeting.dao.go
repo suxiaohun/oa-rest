@@ -32,14 +32,15 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 				Content:  fmt.Sprintf("【%s】邀请您参加会议【%s】", m.Promoter, m.Title),
 				Receiver: member,
 				Status:   1,
-				Type:     3, // 会议消息类型
+				Type:     1,    // 会议消息类型
 				RefId:    m.Id, //会议id
 				Priority: 1,
 				Sender:   m.Promoter,
+				FileName: m.Title,
 			}
 			msgs = append(msgs, msg)
 		}
-	
+
 		if len(msgs) > 0 {
 			if _, err = session.Insert(&msgs); err != nil {
 				return nil, fmt.Errorf("发送会议通知失败: %v", err)
