@@ -10,36 +10,71 @@ import (
 )
 
 func (m *Meeting) saveMeeting(c *gin.Context) error {
+	// 字段验证
+	if err := m.validateFields(); err != nil {
+		return err
+	}
+
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		// 1.保存会议
 		_, err := session.Insert(m)
 		if err != nil {
-			return nil, err
-		}
-
-		operator := c.GetString("operator")
-		if operator == "" {
-			return nil, errors.New("username不能为空！")
+			return nil, fmt.Errorf("保存会议失败: %v", err)
 		}
 
 		// 2.给参会人发送重要消息
 		msgs := make([]*message.Message, 0)
 		for _, member := range m.Attendee {
+			if member == "" {
+				continue // 跳过空参会人
+			}
 			msg := &message.Message{
-				Content:  fmt.Sprintf("【%s】邀请您参加会议【%s】", operator, m.Title),
+				Content:  fmt.Sprintf("【%s】邀请您参加会议【%s】", m.Promoter, m.Title),
 				Receiver: member,
 				Status:   1,
-				Type:     3,
+				Type:     3, // 会议消息类型
 				RefId:    m.Id, //会议id
 				Priority: 1,
+				Sender:   m.Promoter,
 			}
 			msgs = append(msgs, msg)
 		}
-
-		if _, err = session.Insert(&msgs); err != nil {
-			return nil, err
+	
+		if len(msgs) > 0 {
+			if _, err = session.Insert(&msgs); err != nil {
+				return nil, fmt.Errorf("发送会议通知失败: %v", err)
+			}
 		}
 		return nil, nil
 	})
 	return err
+}
+
+// validateFields 验证会议字段
+func (m *Meeting) validateFields() error {
+	if m.Title == "" {
+		return errors.New("会议标题不能为空")
+	}
+	if len(m.Title) > 200 {
+		return errors.New("会议标题长度不能超过200字符")
+	}
+	if m.Promoter == "" {
+		return errors.New("发起人不能为空")
+	}
+	if len(m.Attendee) == 0 {
+		return errors.New("参会人不能为空")
+	}
+	if m.PlanTime == "" {
+		return errors.New("计划时间不能为空")
+	}
+	if m.Location == "" {
+		return errors.New("会议地点不能为空")
+	}
+	// 验证时间格式
+	if m.StartTime != "" && m.EndTime != "" {
+		if m.StartTime >= m.EndTime {
+			return errors.New("开始时间必须早于结束时间")
+		}
+	}
+	return nil
 }
