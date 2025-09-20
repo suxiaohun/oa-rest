@@ -1,17 +1,17 @@
 package user
 
 import (
-	json "encoding/json"
+	"encoding/json"
 	"fmt"
-	log "log"
-	http "net/http"
-	"oa-rest/common"
-	"oa-rest/middleware"
+	"log"
+	"net/http"
 	"sort"
 	"strings"
 
 	"github.com/dchest/captcha"
-	gin "github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin"
+	"oa-rest/common"
+	"oa-rest/middleware"
 )
 
 func (s *User) LoginHandler(c *gin.Context) {
@@ -144,7 +144,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 		prm.Menus = getMenusTree(menu.List)
 	}
 	prm.Menus = setMenuLevel(prm.Menus, 0)
-	
+
 	r, _ := json.Marshal(prm)
 	log.Printf("JSON响应: %s", string(r))
 	c.String(http.StatusOK, string(r))
@@ -752,4 +752,42 @@ func (s *User) GetUsOrganizationListHandler(c *gin.Context) {
 	}
 	r, _ := json.Marshal(prm)
 	c.String(http.StatusOK, string(r))
+}
+
+type Info struct {
+	UserName string
+	RealName string
+}
+
+type OrgInfo struct {
+	Id    int64
+	Name  string
+	Users []*Info
+}
+
+func GetUserOrgListHandler(c *gin.Context) {
+	orgs := make([]*OrgInfo, 0)
+
+	err := common.DB.SQL("select id,name from us_organization").Find(&orgs)
+	if err != nil {
+		log.Println("GetUserOrgListHandler: ", err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"Code": 1, "Msg": err.Error()})
+		return
+	}
+
+	for _, org := range orgs {
+		org.Users = make([]*Info, 0)
+		err = common.DB.SQL("SELECT t2.user_name,t2.real_name from us_user_organization t1 LEFT JOIN us_user t2 on t1.user_id = t2.user_name WHERE t1.org_id = ?", org.Id).Find(&org.Users)
+		if err != nil {
+			log.Println("GetUserOrgListHandler users: ", err.Error())
+			c.JSON(http.StatusInternalServerError, gin.H{"Code": 1, "Msg": err.Error()})
+			return
+		}
+	}
+
+	c.JSON(http.StatusOK, gin.H{"Code": 0, "Data": orgs, "Msg": "成功"})
+}
+
+func RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/user/getUserForSelect", GetUserOrgListHandler)
 }

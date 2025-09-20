@@ -90,6 +90,7 @@ func main() {
 	dashboard.RegisterRoutes(apiV1)
 	meeting.RegisterRoutes(apiV1)
 	lnk.RegisterRoutes(apiV1)
+	user.RegisterRoutes(apiV1)
 
 	apiV1.POST("/share/file", sharefile.ShareFileHandler)
 
