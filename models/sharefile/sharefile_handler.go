@@ -75,10 +75,10 @@ func ShareFileHandler(c *gin.Context) {
 	for _, recipient := range recipients {
 		// 插入sharefile记录
 		sf := &ShareFile{
-			SharerId:     sender,
-			RecipientId:  recipient,
-			FileUrls:     []string{url},
-			Content:      description,
+			SharerId:    sender,
+			RecipientId: recipient,
+			FileUrls:    []string{url},
+			Content:     description,
 		}
 		_, err = db.Insert(sf)
 		if err != nil {
@@ -88,15 +88,15 @@ func ShareFileHandler(c *gin.Context) {
 
 		// 插入message通知
 		msg := &message.Message{
-			Sender:    sender,
-			Receiver:  recipient,
-			Content:   description,
-			FileName:  header.Filename,
-			FileUrl:   url,
-			Type:      2, // 2 => 文件分享通知
-			Status:    0,
-			Priority:  1,
-			RefId:     sf.Id,
+			Sender:   sender,
+			Receiver: recipient,
+			Content:  description,
+			FileName: header.Filename,
+			FileUrl:  url,
+			Type:     2, // 2 => 文件分享通知
+			Status:   1,
+			Priority: 1,
+			RefId:    sf.Id,
 		}
 		_, err = db.Insert(msg)
 		if err != nil {

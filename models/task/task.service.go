@@ -122,5 +122,5 @@ func getTaskTemplateNodeListHandler(c *gin.Context) {
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
-	group.POST("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
+	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 }

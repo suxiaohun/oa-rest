@@ -62,6 +62,11 @@ func main() {
 	userImp := user.NewUser(db)
 	userImp.InitApi(apiV1)
 
+	// task
+	taskTemplateDao := task.NewTaskTemplateDAO(db)
+	taskTemplateService := task.NewTaskTemplateService(taskTemplateDao)
+	taskTemplateService.RegisterRoutes(apiV1)
+
 	// message
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)
