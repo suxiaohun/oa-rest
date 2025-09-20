@@ -12,19 +12,12 @@ import (
 
 func (t *Task) SavTask(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
-		record := &Task{
-			Title:        t.Title,
-			Content:      t.Content,
-			Type:         t.Type,
-			SubType:      t.SubType,
-			Status:       1,
-			Level:        t.Level,
-			EndTime:      t.EndTime,
-			Operator:     c.GetString("username"),
-			OperatorName: c.GetString("realName"),
-		}
 
-		if _, err := session.Insert(record); err != nil {
+		t.Status = 1
+		t.Operator = c.GetString("username")
+		t.OperatorName = c.GetString("realName")
+
+		if _, err := session.Insert(t); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
 		}

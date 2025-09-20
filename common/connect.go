@@ -45,7 +45,7 @@ func ConnectDb() (*xorm.Engine, error) {
 	engine.SetMaxOpenConns(15)
 	engine.SetConnMaxLifetime(60 * time.Minute)
 	engine.DB().SetConnMaxIdleTime(30 * time.Minute)
-
+	engine.TZLocation, _ = time.LoadLocation("Asia/Shanghai")
 	go heartbeatProcess(engine, 360)
 	DB = engine
 

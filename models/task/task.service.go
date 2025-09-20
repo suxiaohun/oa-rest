@@ -25,10 +25,11 @@ func newTaskHandler(c *gin.Context) {
 		return
 	}
 
+	// todo 后续看这里是否需要合并
 	var err error
 	switch req.Type {
 	case 1: // 公文
-		err = errors.New("该类型还不支持！")
+		err = req.SavTask(c)
 	case 2: // 请假
 		err = errors.New("该类型还不支持！")
 	case 3: // 提案
