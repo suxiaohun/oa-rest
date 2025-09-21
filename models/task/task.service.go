@@ -57,7 +57,7 @@ type approveParam struct {
 	NodeId  int64           `json:"nodeId"`
 	Flag    int64           `json:"flag"`    // 1.通过；2.驳回；3.批注
 	SubFlag int64           `json:"subFlag"` // 驳回时用到，1：返回上级；2:流程结束
-	Item    approveNodeItem `json:"items"`
+	Item    approveNodeItem `json:"item"`
 }
 type approveNodeItem struct {
 	Id     int64  `json:"id"`
@@ -119,8 +119,31 @@ func getTaskTemplateNodeListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func getTaskNodeListHandler(c *gin.Context) {
+	var res common.Response
+	// 根据taskid，返回默认的工作流节点
+	// 获取模板ID参数
+	idStr := c.Query("id")
+	if idStr == "" {
+		res.Format(c, "id参数不能为空")
+		return
+	}
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		res.Format(c, "无效的模板ID")
+		return
+	}
+	result, err := getTaskNodeList(id)
+	if err != nil {
+		res.Format(c, err.Error())
+	}
+	res.Data = result
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
+	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
 }

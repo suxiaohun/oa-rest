@@ -103,6 +103,8 @@ message TaskNodeItem {
   // 节点状态，枚举值：1=》初始状态；2=〉已完成
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 7 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 8 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"approveTime"
   string approveTime = 9 ;
 

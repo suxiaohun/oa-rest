@@ -45,6 +45,7 @@ func (t *Task) SavTask(c *gin.Context) error {
 					Username: item.Username,
 					RealName: item.RealName,
 					Status:   1,
+					TaskId:   t.Id,
 				}
 				items = append(items, tempItem)
 			}
@@ -68,7 +69,7 @@ func (p *approveParam) saveFlag1() error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		currentTime := time.Now().Format("2006-01-02 15:04:05")
 		// 1.保存item的信息（reason+approveTime）
-		_, err := session.Exec("update task_node_item set reason = ?, approveTime=?,status=2 where id = ?", p.Item.Reason, currentTime, p.Item.Id)
+		_, err := session.Exec("update task_node_item set reason = ?, approve_time=?,status=2 where id = ?", p.Item.Reason, currentTime, p.Item.Id)
 		if err != nil {
 			return nil, err
 		}
@@ -252,4 +253,28 @@ func getTaskTemplateNodeList(templateId int64) ([]*TaskTemplateNode, error) {
 	}
 	log.Warn(len(nodes), nodes)
 	return nodes, nil
+}
+
+func getTaskNodeList(id int64) (*Task, error) {
+	t := &Task{
+		NodeList: make([]*TaskNode, 0),
+	}
+
+	if _, err := common.DB.Where("id = ?", id).Get(t); err != nil {
+		return nil, err
+	}
+
+	// 查询模板节点列表
+	if err := common.DB.Where("task_id = ?", id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+
+	// 查询每个节点的审批人
+	for _, node := range t.NodeList {
+		node.ItemList = make([]*TaskNodeItem, 0)
+		if err := common.DB.Where("node_id = ?", node.Id).Find(&node.ItemList); err != nil {
+			return nil, err
+		}
+	}
+	return t, nil
 }
