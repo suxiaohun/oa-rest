@@ -24,9 +24,7 @@ import (
 
 func main() {
 	// 现在所有时间操作都使用设置的时区
-	fmt.Println("当前时间:", time.Now())
-	fmt.Println("本地时区:", time.Local)
-	initTimeZone()
+	//initTimeZone()
 	config.InitEnv()
 	db, err := common.ConnectDb()
 	if err != nil {
