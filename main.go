@@ -2,13 +2,12 @@ package main
 
 import (
 	"fmt"
-	"github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"oa-rest/config"
 	"oa-rest/middleware"
 	"oa-rest/models/dashboard"
 	"oa-rest/models/docqa"
+	"oa-rest/models/document"
 	"oa-rest/models/lnk"
 	"oa-rest/models/local"
 	"oa-rest/models/meeting"
@@ -20,6 +19,9 @@ import (
 	"oa-rest/ws"
 	"os"
 	"time"
+
+	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
 )
 
 func main() {
@@ -87,6 +89,14 @@ func main() {
 	apiV1.POST("/docqa/ask", docqa.AskHandler)
 	apiV1.POST("/docqa/selectAndAskForm", docqa.SelectAndAskFormHandler)
 	apiV1.POST("/docqa/askForm", docqa.AskFormHandler)
+
+	// 公文生成服务（公开接口，不需要JWT）
+	apiV1.GET("/templates", document.GetTemplatesHandler)
+	apiV1.POST("/generate", document.GenerateDocumentHandler)
+	apiV1.POST("/generateForm", document.GenerateDocumentFormHandler)
+
+	// 健康检查（公开接口）
+	r.GET("/health", document.HealthHandler)
 
 	// 任务路由注册
 	task.RegisterRoutes(apiV1)
