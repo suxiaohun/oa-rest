@@ -86,7 +86,7 @@ func (p *approveParam) saveFlag1() error {
 		}
 		if count == 0 {
 			// 2.2.没有，则该node结束
-			if _, err = session.Exec("update task_node set status = 2, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
+			if _, err = session.Exec("update task_node set status = 3, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 				return nil, err
 			}
 			gotoNext = true
@@ -156,7 +156,7 @@ func (p *approveParam) saveFlag2() error {
 
 		if pid == 0 { // 2.1.如果是第一级节点，流程直接结束
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
