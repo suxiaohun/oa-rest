@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	log "github.com/sirupsen/logrus"
 	"io"
 	"net/url"
 	"oa-rest/config"
 	"strings"
 	"time"
+
+	log "github.com/sirupsen/logrus"
 
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
@@ -21,9 +22,10 @@ type minioClient struct {
 }
 
 var MinioClient *minioClient
-var DocumentClient *minioClient // 文档专用bucket客户端
-var MeetingClient *minioClient  // 会议专用bucket客户端
+var DocumentClient *minioClient  // 文档专用bucket客户端
+var MeetingClient *minioClient   // 会议专用bucket客户端
 var SharefileClient *minioClient // 分享文件专用bucket客户端
+var SignatureClient *minioClient // 电子签章专用bucket客户端
 
 // NewminioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
@@ -246,6 +248,13 @@ func InitMinioClient() {
 		log.Fatalf("init sharefile minio client failed: %v", err)
 	}
 	SharefileClient = sharefileClient
+
+	// 初始化电子签章专用客户端（signature bucket）
+	signatureClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "signature", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init signature minio client failed: %v", err)
+	}
+	SignatureClient = signatureClient
 }
 
 // UploadDocument 上传文档到documents bucket
@@ -333,6 +342,38 @@ func UploadSharefileFile(objectName, filePath string) error {
 		return fmt.Errorf("sharefile client not initialized")
 	}
 	return SharefileClient.UploadFile(objectName, filePath)
+}
+
+// UploadSignature 上传电子签章到signature bucket
+func UploadSignature(objectName string, data []byte, contentType string) (string, error) {
+	if SignatureClient == nil {
+		return "", fmt.Errorf("signature client not initialized")
+	}
+	return SignatureClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// UploadSignatureFile 上传电子签章文件到signature bucket
+func UploadSignatureFile(objectName, filePath string) error {
+	if SignatureClient == nil {
+		return fmt.Errorf("signature client not initialized")
+	}
+	return SignatureClient.UploadFile(objectName, filePath)
+}
+
+// GetSignatureURL 获取电子签章访问URL
+func GetSignatureURL(objectName string) string {
+	if SignatureClient == nil {
+		return ""
+	}
+	return SignatureClient.GeneratePermanentURL(objectName)
+}
+
+// DeleteSignature 删除电子签章
+func DeleteSignature(objectName string) error {
+	if SignatureClient == nil {
+		return fmt.Errorf("signature client not initialized")
+	}
+	return SignatureClient.DeleteObject(objectName)
 }
 
 // DownloadMeeting 从meeting bucket下载会议文件

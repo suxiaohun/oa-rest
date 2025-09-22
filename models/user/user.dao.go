@@ -508,3 +508,27 @@ func getUsOrgChildren(list []*UsOrganization, db *xorm.Engine) error {
 	}
 	return nil
 }
+
+// 更新用户电子签章URL
+func (msg *UsUser) UpdateSignatureURL(db *xorm.Engine, signatureURL string) error {
+	msg.SignUrl = signatureURL
+	_, err := db.Where("user_name=?", msg.UserName).Cols("sign_url").Update(msg)
+	if err != nil {
+		log.Println("UpdateSignatureURL[db.Update]:", err.Error())
+		return err
+	}
+	return nil
+}
+
+// 获取用户电子签章URL
+func (msg *UsUser) GetSignatureURL(db *xorm.Engine) (string, error) {
+	has, err := db.Where("user_name=?", msg.UserName).Cols("sign_url").Get(msg)
+	if err != nil {
+		log.Println("GetSignatureURL[db.Get]:", err.Error())
+		return "", err
+	}
+	if !has {
+		return "", errors.New("用户不存在")
+	}
+	return msg.SignUrl, nil
+}

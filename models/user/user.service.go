@@ -3,15 +3,19 @@ package user
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"path/filepath"
 	"sort"
 	"strings"
+	"time"
+
+	"oa-rest/common"
+	"oa-rest/middleware"
 
 	"github.com/dchest/captcha"
 	"github.com/gin-gonic/gin"
-	"oa-rest/common"
-	"oa-rest/middleware"
 )
 
 func (s *User) LoginHandler(c *gin.Context) {
@@ -567,6 +571,190 @@ func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
 	}
 	r, _ := json.Marshal(prm)
 	c.String(http.StatusOK, string(r))
+}
+
+// UploadSignatureHandler 上传电子签章
+func (s *User) UploadSignatureHandler(c *gin.Context) {
+	// 获取用户名
+	userName := c.PostForm("userName")
+	if userName == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
+		return
+	}
+
+	// 获取上传的文件
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "获取文件失败"})
+		return
+	}
+	defer file.Close()
+
+	// 验证文件类型（只允许图片格式）
+	contentType := header.Header.Get("Content-Type")
+	if contentType != "image/jpeg" && contentType != "image/png" && contentType != "image/gif" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "只允许上传图片文件（JPEG、PNG、GIF）"})
+		return
+	}
+
+	// 验证文件大小（最大5MB）
+	if header.Size > 5*1024*1024 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "文件大小不能超过5MB"})
+		return
+	}
+
+	// 读取文件数据
+	fileData, err := io.ReadAll(file)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "读取文件失败"})
+		return
+	}
+
+	// 生成文件名：用户名_时间戳.扩展名
+	ext := filepath.Ext(header.Filename)
+	if ext == "" {
+		ext = ".png" // 默认扩展名
+	}
+	objectName := fmt.Sprintf("signatures/%s_%d%s", userName, time.Now().Unix(), ext)
+
+	// 上传到MinIO
+	fileURL, err := common.UploadSignature(objectName, fileData, contentType)
+	if err != nil {
+		log.Printf("UploadSignatureHandler[UploadSignature]: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "上传文件失败"})
+		return
+	}
+
+	// 更新用户表中的签章URL
+	user := &UsUser{UserName: userName}
+	err = user.UpdateSignatureURL(s.db, fileURL)
+	if err != nil {
+		log.Printf("UploadSignatureHandler[UpdateSignatureURL]: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "更新用户签章信息失败"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"code":    0,
+		"message": "上传成功",
+		"data": gin.H{
+			"url":        fileURL,
+			"objectName": objectName,
+		},
+	})
+}
+
+// DeleteSignatureHandler 删除用户电子签章
+func (s *User) DeleteSignatureHandler(c *gin.Context) {
+	// 获取用户名
+	userName := c.Query("userName")
+	if userName == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
+		return
+	}
+
+	// 先获取当前的签章URL
+	user := &UsUser{UserName: userName}
+	currentSignatureURL, err := user.GetSignatureURL(s.db)
+	if err != nil {
+		if err.Error() == "用户不存在" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
+			return
+		}
+		log.Printf("DeleteSignatureHandler[GetSignatureURL]: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "获取签章信息失败"})
+		return
+	}
+
+	// 如果没有签章，直接返回成功
+	if currentSignatureURL == "" {
+		c.JSON(http.StatusOK, gin.H{
+			"code":    0,
+			"message": "用户暂无电子签章",
+		})
+		return
+	}
+
+	// 从URL中提取对象名
+	objectName := ""
+	if strings.Contains(currentSignatureURL, "signature/") {
+		// 解析URL获取对象名
+		parts := strings.Split(currentSignatureURL, "signature/")
+		if len(parts) > 1 {
+			objectName = "signature/" + parts[len(parts)-1]
+			// 移除查询参数
+			if idx := strings.Index(objectName, "?"); idx != -1 {
+				objectName = objectName[:idx]
+			}
+		}
+	}
+
+	// 删除MinIO中的文件
+	if objectName != "" {
+		err = common.DeleteSignature(objectName)
+		if err != nil {
+			log.Printf("DeleteSignatureHandler[DeleteSignature]: %v", err)
+			// 继续执行，即使文件删除失败也要清除数据库记录
+		}
+	}
+
+	// 更新用户表，清空签章URL
+	err = user.UpdateSignatureURL(s.db, "")
+	if err != nil {
+		log.Printf("DeleteSignatureHandler[UpdateSignatureURL]: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "更新用户签章信息失败"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"code":    0,
+		"message": "删除成功",
+	})
+}
+
+// GetSignatureHandler 获取用户电子签章
+func (s *User) GetSignatureHandler(c *gin.Context) {
+	// 获取用户名
+	userName := c.Query("userName")
+	if userName == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
+		return
+	}
+
+	// 查询用户签章URL
+	user := &UsUser{UserName: userName}
+	signatureURL, err := user.GetSignatureURL(s.db)
+	if err != nil {
+		if err.Error() == "用户不存在" {
+			c.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
+			return
+		}
+		log.Printf("GetSignatureHandler[GetSignatureURL]: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "获取签章信息失败"})
+		return
+	}
+
+	// 如果签章URL为空，返回空数据
+	if signatureURL == "" {
+		c.JSON(http.StatusOK, gin.H{
+			"code":    0,
+			"message": "用户暂无电子签章",
+			"data": gin.H{
+				"hasSignature": false,
+				"url":          "",
+			},
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"code":    0,
+		"message": "获取成功",
+		"data": gin.H{
+			"hasSignature": true,
+			"url":          signatureURL,
+		},
+	})
 }
 
 func (s *User) GetAllMenuListHandler(c *gin.Context) {
