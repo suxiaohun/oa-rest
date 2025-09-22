@@ -14,6 +14,7 @@ import (
 	"oa-rest/models/message"
 	"oa-rest/models/minio"
 	"oa-rest/models/sharefile"
+	"oa-rest/models/summary"
 	"oa-rest/models/task"
 	"oa-rest/models/user"
 	"oa-rest/ws"
@@ -113,6 +114,10 @@ func main() {
 	user.RegisterRoutes(apiV1)
 
 	apiV1.POST("/share/file", sharefile.ShareFileHandler)
+
+	// 文档总结服务
+	summaryService := summary.NewSummaryService()
+	summaryService.RegisterRoutes(apiV1)
 
 	err = r.Run(":8080")
 	if err != nil {
