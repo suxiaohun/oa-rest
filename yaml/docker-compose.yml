@@ -8,6 +8,7 @@ services:
       POSTGRES_USER: mkx     # 设置默认的超级用户
       POSTGRES_PASSWORD: mxk@2025 # 设置上述用户的密码
       POSTGRES_DB: oa   # 容器启动时创建的默认数据库名
+      PGOPTIONS: "-c idle_in_transaction_session_timeout=1800000 -c tcp_keepalives_idle=1800 -c tcp_keepalives_interval=60 -c tcp_keepalives_count=5"
     ports:
       - "5432:5432" # 将宿主机的5432端口映射到容器的5432端口 (主机端口:容器端口)
     healthcheck:

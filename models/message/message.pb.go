@@ -38,7 +38,7 @@ type Message struct {
 	// 状态，枚举值：1=》未读；2=〉已读
 	// @inject_tag: xorm:"int notnull default 0" form:"status"
 	Status int32 `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 0" form:"status"`
-	// 类型，枚举值：1=》流程提醒；2=〉文件分享通知
+	// 类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束
 	// @inject_tag: xorm:"int notnull default 1" form:"type"
 	Type int32 `protobuf:"varint,7,opt,name=type,proto3" json:"type,omitempty" xorm:"int notnull default 1" form:"type"`
 	// @inject_tag: xorm:"int" form:"ref_id"

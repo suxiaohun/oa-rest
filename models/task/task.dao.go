@@ -80,49 +80,51 @@ func (p *approveParam) saveFlag1() error {
 		}
 		// 2.1.获取该节点是否还有其他未完成的item，没有，则该节点结束；有，就忽略。
 		var count int64
+		gotoNext := false
 		if _, err = session.SQL("select count(1) from task_node_item where node_id = ? and status=1", p.NodeId).Get(&count); err != nil {
 			return nil, err
 		}
-		nodeStatus := 2
 		if count == 0 {
-			nodeStatus = 3
-		}
-		// 2.2.更新node信息
-		if _, err = session.Exec("update task_node set status = ?, end_time=? where id = ?", nodeStatus, currentTime, p.NodeId); err != nil {
-			return nil, err
-		}
-
-		// 3.还需要判定是否存在下一节点，然后判断流程结束还是流转到下一节点
-		count = 0
-		get, err := session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
-		if err != nil {
-			return nil, err
-		}
-
-		if get {
-			// 3.1.找到下一节点，就修改下一节点的状态
-			_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
-			if err != nil {
+			// 2.2.没有，则该node结束
+			if _, err = session.Exec("update task_node set status = 2, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 				return nil, err
 			}
-		} else {
-			// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
-			_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
+			gotoNext = true
+		}
+
+		if gotoNext {
+			// 3.还需要判定是否存在下一节点，然后判断流程结束还是流转到下一节点
+			count = 0
+			get, err := session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
 			if err != nil {
 				return nil, err
 			}
 
-			// 3.3.流程正常结束，给发起人发送重要通知
-			msg := message.Message{
-				Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
-				Receiver: tk.Operator,
-				Status:   1,
-				Type:     1,
-				RefId:    p.TaskId,
-				Priority: 1,
-			}
-			if _, err = session.Insert(&msg); err != nil {
-				return nil, err
+			if get {
+				// 3.1.找到下一节点，就修改下一节点的状态
+				_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
+				if err != nil {
+					return nil, err
+				}
+			} else {
+				// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
+				_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
+				if err != nil {
+					return nil, err
+				}
+
+				// 3.3.流程正常结束，给发起人发送重要通知
+				msg := message.Message{
+					Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
+					Receiver: tk.Operator,
+					Status:   1,
+					Type:     3,
+					RefId:    p.TaskId,
+					Priority: 1,
+				}
+				if _, err = session.Insert(&msg); err != nil {
+					return nil, err
+				}
 			}
 		}
 
