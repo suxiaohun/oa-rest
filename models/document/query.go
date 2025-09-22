@@ -19,7 +19,7 @@ type GetTemplatesResponse struct {
 // GenerateDocumentRequest 生成公文请求
 type GenerateDocumentRequest struct {
 	TemplateType int    `json:"template_type" binding:"required,min=1,max=8"`
-	Title        string `json:"title" binding:"required,min=1,max=200"`
+	Title        string `json:"title"`
 	Content      string `json:"content,omitempty"`
 }
 

@@ -106,9 +106,9 @@ func (s *DocumentService) GenerateDocument(req *GenerateDocumentRequest) (*Gener
 	}
 
 	// 调试日志：输出实际请求的URL
-	logrus.Debugf("AI服务请求URL: %s", config.AIUrl+"/api/generate")
+	logrus.Debugf("AI服务请求URL: %s", config.AIUrl+":30023"+"/api/generate")
 
-	err := s.aiClient.PostJSON("/api/generate", aiReq, &aiResp)
+	err := s.aiClient.PostJSON(":30023/api/generate", aiReq, &aiResp)
 	if err != nil {
 		logrus.Errorf("AI服务调用失败: %v", err)
 		return nil, fmt.Errorf("AI服务调用失败: %w", err)
