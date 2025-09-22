@@ -41,6 +41,7 @@ func newTaskHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
+	res.Data = req.Id
 
 	res.Format(c)
 }
