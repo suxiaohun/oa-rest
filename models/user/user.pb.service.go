@@ -5,10 +5,9 @@ package user
 
 import (
 	json "encoding/json"
-	http "net/http"
-
-	gin "github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
+			gin "github.com/gin-gonic/gin"
+		log "github.com/sirupsen/logrus"
+		http "net/http"
 	xorm "xorm.io/xorm"
 )
 
@@ -933,8 +932,4 @@ func (s *User) InitApi(g *gin.RouterGroup) {
 	g.GET("user/getUserOrganization", s.GetUserOrganizationHandler)
 	g.POST("user/addOrgUsers", s.AddOrgUsersHandler)
 	g.POST("user/delOrgUsers", s.DelOrgUsersHandler)
-	// 电子签章相关接口
-	g.POST("user/uploadSignature", s.UploadSignatureHandler)
-	g.GET("user/getSignature", s.GetSignatureHandler)
-	g.DELETE("user/deleteSignature", s.DeleteSignatureHandler)
 }

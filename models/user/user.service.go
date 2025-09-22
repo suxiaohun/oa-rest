@@ -574,7 +574,7 @@ func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
 }
 
 // UploadSignatureHandler 上传电子签章
-func (s *User) UploadSignatureHandler(c *gin.Context) {
+func UploadSignatureHandler(c *gin.Context) {
 	// 获取用户名
 	userName := c.PostForm("userName")
 	if userName == "" {
@@ -627,7 +627,7 @@ func (s *User) UploadSignatureHandler(c *gin.Context) {
 
 	// 更新用户表中的签章URL
 	user := &UsUser{UserName: userName}
-	err = user.UpdateSignatureURL(s.db, fileURL)
+	err = user.UpdateSignatureURL(common.DB, fileURL)
 	if err != nil {
 		log.Printf("UploadSignatureHandler[UpdateSignatureURL]: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "更新用户签章信息失败"})
@@ -645,7 +645,7 @@ func (s *User) UploadSignatureHandler(c *gin.Context) {
 }
 
 // DeleteSignatureHandler 删除用户电子签章
-func (s *User) DeleteSignatureHandler(c *gin.Context) {
+func DeleteSignatureHandler(c *gin.Context) {
 	// 获取用户名
 	userName := c.Query("userName")
 	if userName == "" {
@@ -655,7 +655,7 @@ func (s *User) DeleteSignatureHandler(c *gin.Context) {
 
 	// 先获取当前的签章URL
 	user := &UsUser{UserName: userName}
-	currentSignatureURL, err := user.GetSignatureURL(s.db)
+	currentSignatureURL, err := user.GetSignatureURL(common.DB)
 	if err != nil {
 		if err.Error() == "用户不存在" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
@@ -699,7 +699,7 @@ func (s *User) DeleteSignatureHandler(c *gin.Context) {
 	}
 
 	// 更新用户表，清空签章URL
-	err = user.UpdateSignatureURL(s.db, "")
+	err = user.UpdateSignatureURL(common.DB, "")
 	if err != nil {
 		log.Printf("DeleteSignatureHandler[UpdateSignatureURL]: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "更新用户签章信息失败"})
@@ -713,7 +713,7 @@ func (s *User) DeleteSignatureHandler(c *gin.Context) {
 }
 
 // GetSignatureHandler 获取用户电子签章
-func (s *User) GetSignatureHandler(c *gin.Context) {
+func GetSignatureHandler(c *gin.Context) {
 	// 获取用户名
 	userName := c.Query("userName")
 	if userName == "" {
@@ -723,7 +723,7 @@ func (s *User) GetSignatureHandler(c *gin.Context) {
 
 	// 查询用户签章URL
 	user := &UsUser{UserName: userName}
-	signatureURL, err := user.GetSignatureURL(s.db)
+	signatureURL, err := user.GetSignatureURL(common.DB)
 	if err != nil {
 		if err.Error() == "用户不存在" {
 			c.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
@@ -978,4 +978,7 @@ func GetUserOrgListHandler(c *gin.Context) {
 
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/user/getUserForSelect", GetUserOrgListHandler)
+	group.POST("/user/uploadSignature", UploadSignatureHandler)
+	group.GET("/user/getSignature", GetSignatureHandler)
+	group.DELETE("/user/deleteSignature", DeleteSignatureHandler)
 }

@@ -84,6 +84,7 @@ func main() {
 	//cti.QuerySearch()
 	//cti.Audio2textByUrl()
 	//testMinio()
+
 	log.Println("============2================")
 
 	// 本地查询服务
