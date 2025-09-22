@@ -20,5 +20,10 @@ message Meeting{
   string startTime = 7 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 8 ;
+  // 状态：1pending 2进行中 3已结束
+  //@inject_tag: xorm:"int" form:"status"
+  int64 status = 9 ;
+  //@inject_tag: xorm:"text" form:"description"
+  string description = 10 ;
 }
 

@@ -16,6 +16,7 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 	}
 
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		m.Status = 1
 		// 1.保存会议
 		_, err := session.Insert(m)
 		if err != nil {
@@ -78,4 +79,38 @@ func (m *Meeting) validateFields() error {
 		}
 	}
 	return nil
+}
+
+func getMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
+	username := c.GetString("username")
+	if username == "" {
+		return nil, errors.New("no auth")
+	}
+
+	var meetings1 []*Meeting
+	if err = common.DB.SQL("select * from meeting where status != 3 order by start_time").Find(&meetings1); err != nil {
+		return
+	}
+
+	for _, meeting := range meetings1 {
+		// 1.获取当前登录用户发起的meeting列表
+		if meeting.Promoter == username {
+			meetings = append(meetings, meeting)
+		} else {
+			// 2.获取需要当前登录用户参加的meeting列表
+			if Contains(meeting.Attendee, username) {
+				meetings = append(meetings, meeting)
+			}
+		}
+	}
+	return
+}
+
+func Contains[T comparable](arr []T, target T) bool {
+	for _, v := range arr {
+		if v == target {
+			return true
+		}
+	}
+	return false
 }

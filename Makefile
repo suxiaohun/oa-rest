@@ -48,6 +48,9 @@ db-task:
 db-user:
 	@go run models/user/syncdb/main.go
 
+db-meeting:
+	@go run models/meeting/syncdb/main.go
+
 db-message:
 	@go run models/message/syncdb/main.go
 db-lnk:
@@ -57,6 +60,9 @@ db-sharefile:
 	@go run models/sharefile/syncdb/main.go
 
 db-all: db-message db-task db-sharefile
+
+
+
 
 run:
 	@go run .

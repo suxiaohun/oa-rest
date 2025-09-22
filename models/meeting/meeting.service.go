@@ -21,6 +21,19 @@ func newMeetingHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+// 获取当前登录人相关的meeting列表
+func meetingListHandler(c *gin.Context) {
+	var res common.Response
+	meetings, err := getMeetingList(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = meetings
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/meeting/newMeeting", newMeetingHandler)
+	group.GET("/meeting/list", meetingListHandler)
 }
