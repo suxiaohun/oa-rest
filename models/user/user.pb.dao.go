@@ -4,17 +4,19 @@
 package user
 
 import (
-	log "github.com/sirupsen/logrus"
+			gin "github.com/gin-gonic/gin"
+		log "github.com/sirupsen/logrus"
+		reflect "reflect"
 	xorm "xorm.io/xorm"
 )
 
 // Reference imports to suppress errors if they are not otherwise used.
 
-func (msg *UsUser) AddUser(db *xorm.Engine) error {
+func (msg *UsUser) AddUser(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.Insert(msg)
+		_, err = db.Before(operatorHook(c)).Insert(msg)
 		if err != nil {
 			return err
 		}
@@ -22,11 +24,11 @@ func (msg *UsUser) AddUser(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) UpdUser(db *xorm.Engine) error {
+func (msg *UsUser) UpdUser(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.ID(msg.Id).Update(msg)
+		_, err = db.Before(operatorHook(c)).ID(msg.Id).Update(msg)
 		if err != nil {
 			return err
 		}
@@ -34,7 +36,7 @@ func (msg *UsUser) UpdUser(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) DelUser(db *xorm.Engine) error {
+func (msg *UsUser) DelUser(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -66,7 +68,7 @@ func (msg *UsUser) DelUser(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) FindUsers(db *xorm.Engine) error {
+func (msg *UsUser) FindUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -155,7 +157,7 @@ func (msg *UsUser) FindUsers(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) Login(db *xorm.Engine) error {
+func (msg *UsUser) Login(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -168,7 +170,7 @@ func (msg *UsUser) Login(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) UpdPassword(db *xorm.Engine) error {
+func (msg *UsUser) UpdPassword(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -180,7 +182,7 @@ func (msg *UsUser) UpdPassword(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) GetUserById(db *xorm.Engine) error {
+func (msg *UsUser) GetUserById(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -200,7 +202,7 @@ func (msg *UsUser) GetUserById(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) GetUsersNotRole(db *xorm.Engine) error {
+func (msg *UsUser) GetUsersNotRole(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -277,7 +279,7 @@ func (msg *UsUser) GetUsersNotRole(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) GetRoleUsers(db *xorm.Engine) error {
+func (msg *UsUser) GetRoleUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -345,13 +347,13 @@ func (msg *UsUser) GetRoleUsers(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUser) ResetPassword(db *xorm.Engine) error {
+func (msg *UsUser) ResetPassword(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	return nil
 }
 
-func (msg *TokenInfo) RefreshToken(db *xorm.Engine) error {
+func (msg *TokenInfo) RefreshToken(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -364,7 +366,7 @@ func (msg *TokenInfo) RefreshToken(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetRoleList(db *xorm.Engine) error {
+func (msg *UsRole) GetRoleList(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -412,11 +414,11 @@ func (msg *UsRole) GetRoleList(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) AddRole(db *xorm.Engine) error {
+func (msg *UsRole) AddRole(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.Insert(msg)
+		_, err = db.Before(operatorHook(c)).Insert(msg)
 		if err != nil {
 			return err
 		}
@@ -424,11 +426,11 @@ func (msg *UsRole) AddRole(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) UpdRole(db *xorm.Engine) error {
+func (msg *UsRole) UpdRole(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.ID(msg.Id).Update(msg)
+		_, err = db.Before(operatorHook(c)).ID(msg.Id).Update(msg)
 		if err != nil {
 			return err
 		}
@@ -436,7 +438,7 @@ func (msg *UsRole) UpdRole(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetRoleById(db *xorm.Engine) error {
+func (msg *UsRole) GetRoleById(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -449,7 +451,7 @@ func (msg *UsRole) GetRoleById(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetAllRoleList(db *xorm.Engine) error {
+func (msg *UsRole) GetAllRoleList(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -462,7 +464,7 @@ func (msg *UsRole) GetAllRoleList(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetRoleByName(db *xorm.Engine) error {
+func (msg *UsRole) GetRoleByName(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -487,7 +489,7 @@ func (msg *UsRole) GetRoleByName(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) AddRoleUsers(db *xorm.Engine) error {
+func (msg *UsRole) AddRoleUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -513,7 +515,7 @@ func (msg *UsRole) AddRoleUsers(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) DelRoleUsers(db *xorm.Engine) error {
+func (msg *UsRole) DelRoleUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -541,7 +543,7 @@ func (msg *UsRole) DelRoleUsers(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) DelRole(db *xorm.Engine) error {
+func (msg *UsRole) DelRole(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -580,7 +582,7 @@ func (msg *UsRole) DelRole(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetRolesNotUser(db *xorm.Engine) error {
+func (msg *UsRole) GetRolesNotUser(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -637,7 +639,7 @@ func (msg *UsRole) GetRolesNotUser(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsRole) GetUserRoles(db *xorm.Engine) error {
+func (msg *UsRole) GetUserRoles(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -693,11 +695,11 @@ func (msg *UsRole) GetUserRoles(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) AddMenu(db *xorm.Engine) error {
+func (msg *UsMenu) AddMenu(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.Insert(msg)
+		_, err = db.Before(operatorHook(c)).Insert(msg)
 		if err != nil {
 			return err
 		}
@@ -705,7 +707,7 @@ func (msg *UsMenu) AddMenu(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) UpdMenu(db *xorm.Engine) error {
+func (msg *UsMenu) UpdMenu(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -717,7 +719,7 @@ func (msg *UsMenu) UpdMenu(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) GetMenuList(db *xorm.Engine) error {
+func (msg *UsMenu) GetMenuList(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -765,7 +767,7 @@ func (msg *UsMenu) GetMenuList(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) GetAllMenuList(db *xorm.Engine) error {
+func (msg *UsMenu) GetAllMenuList(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -778,7 +780,7 @@ func (msg *UsMenu) GetAllMenuList(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) GetAllMenuTree(db *xorm.Engine) error {
+func (msg *UsMenu) GetAllMenuTree(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -791,7 +793,7 @@ func (msg *UsMenu) GetAllMenuTree(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) GetMenuById(db *xorm.Engine) error {
+func (msg *UsMenu) GetMenuById(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -811,7 +813,7 @@ func (msg *UsMenu) GetMenuById(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsMenu) DelMenu(db *xorm.Engine) error {
+func (msg *UsMenu) DelMenu(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -850,7 +852,7 @@ func (msg *UsMenu) DelMenu(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserMenu) AddUserMenu(db *xorm.Engine) error {
+func (msg *UsUserMenu) AddUserMenu(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -886,7 +888,7 @@ func (msg *UsUserMenu) AddUserMenu(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *CaptchaResponse) GetCaptcha(db *xorm.Engine) error {
+func (msg *CaptchaResponse) GetCaptcha(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -899,11 +901,11 @@ func (msg *CaptchaResponse) GetCaptcha(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) AddUsOrganization(db *xorm.Engine) error {
+func (msg *UsOrganization) AddUsOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.Insert(msg)
+		_, err = db.Before(operatorHook(c)).Insert(msg)
 		if err != nil {
 			return err
 		}
@@ -911,7 +913,7 @@ func (msg *UsOrganization) AddUsOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) DelUsOrganization(db *xorm.Engine) error {
+func (msg *UsOrganization) DelUsOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -923,7 +925,7 @@ func (msg *UsOrganization) DelUsOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) UpdUsOrganization(db *xorm.Engine) error {
+func (msg *UsOrganization) UpdUsOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -935,7 +937,7 @@ func (msg *UsOrganization) UpdUsOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) GetUsOrganizationList(db *xorm.Engine) error {
+func (msg *UsOrganization) GetUsOrganizationList(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -1007,7 +1009,7 @@ func (msg *UsOrganization) GetUsOrganizationList(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) GetOrgsNotUser(db *xorm.Engine) error {
+func (msg *UsOrganization) GetOrgsNotUser(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -1064,7 +1066,7 @@ func (msg *UsOrganization) GetOrgsNotUser(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsOrganization) GetUserOrgs(db *xorm.Engine) error {
+func (msg *UsOrganization) GetUserOrgs(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -1120,11 +1122,11 @@ func (msg *UsOrganization) GetUserOrgs(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) AddUserOrganization(db *xorm.Engine) error {
+func (msg *UsUserOrganization) AddUserOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.Insert(msg)
+		_, err = db.Before(operatorHook(c)).Insert(msg)
 		if err != nil {
 			return err
 		}
@@ -1132,11 +1134,11 @@ func (msg *UsUserOrganization) AddUserOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) UpdUserOrganization(db *xorm.Engine) error {
+func (msg *UsUserOrganization) UpdUserOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
-		_, err = db.ID(msg.Id).Update(msg)
+		_, err = db.Before(operatorHook(c)).ID(msg.Id).Update(msg)
 		if err != nil {
 			return err
 		}
@@ -1144,7 +1146,7 @@ func (msg *UsUserOrganization) UpdUserOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) DelUserOrganization(db *xorm.Engine) error {
+func (msg *UsUserOrganization) DelUserOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -1156,7 +1158,7 @@ func (msg *UsUserOrganization) DelUserOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) GetUserOrganization(db *xorm.Engine) error {
+func (msg *UsUserOrganization) GetUserOrganization(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	{
@@ -1248,7 +1250,7 @@ func (msg *UsUserOrganization) GetUserOrganization(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) AddOrgUsers(db *xorm.Engine) error {
+func (msg *UsUserOrganization) AddOrgUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -1274,7 +1276,7 @@ func (msg *UsUserOrganization) AddOrgUsers(db *xorm.Engine) error {
 	return nil
 }
 
-func (msg *UsUserOrganization) DelOrgUsers(db *xorm.Engine) error {
+func (msg *UsUserOrganization) DelOrgUsers(db *xorm.Engine, c *gin.Context) error {
 	var err error
 	_ = err
 	tx := db.NewSession()
@@ -1300,4 +1302,24 @@ func (msg *UsUserOrganization) DelOrgUsers(db *xorm.Engine) error {
 		return err
 	}
 	return nil
+}
+
+func operatorHook(c *gin.Context) func(interface{}) {
+	return func(bean interface{}) {
+		beanValue := reflect.ValueOf(bean)
+		if beanValue.Kind() == reflect.Ptr {
+			beanValue = beanValue.Elem()
+		}
+		if beanValue.Kind() == reflect.Struct {
+			operatorField := beanValue.FieldByName("Operator")
+			if operatorField.IsValid() && operatorField.CanSet() && operatorField.Kind() == reflect.String {
+				operatorField.SetString(c.GetString("Operator"))
+			}
+
+			operatorNameField := beanValue.FieldByName("OperatorName")
+			if operatorNameField.IsValid() && operatorNameField.CanSet() && operatorNameField.Kind() == reflect.String {
+				operatorNameField.SetString(c.GetString("OperatorName"))
+			}
+		}
+	}
 }

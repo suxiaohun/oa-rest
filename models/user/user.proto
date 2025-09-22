@@ -66,9 +66,9 @@ message UsUser {
   // 飞书登陆标识   cli_a6daeb56813f900d  mes生产管理系统应用   cli_a539f21b3d3bd00c 品控填报应用
   //@inject_tag: xorm:"-" form:"-"
   string feishuAppId = 27;
-  // 用户角色：1=会长，2=秘书，3=部门员工
-  //@inject_tag: xorm:"int(2) notnull default 3" form:"userRole"
-  int32 userRole = 28;
+  // 用户签章url
+  //@inject_tag: xorm:"varchar(100)" form:"signUrl"
+  string signUrl = 28;
 
   option (sim.dao) = {
     provide: "root",

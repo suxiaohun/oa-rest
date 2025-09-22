@@ -5,9 +5,9 @@ package user
 
 import (
 	json "encoding/json"
-	gin "github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
-	http "net/http"
+			gin "github.com/gin-gonic/gin"
+		log "github.com/sirupsen/logrus"
+		http "net/http"
 	xorm "xorm.io/xorm"
 )
 
@@ -38,7 +38,7 @@ func (s *_User) AddUserHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddUser(s.db)
+	err = prm.AddUser(s.db, c)
 	if err != nil {
 		log.Println("AddUserHandler[prm.AddUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -58,7 +58,7 @@ func (s *_User) UpdUserHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdUser(s.db)
+	err = prm.UpdUser(s.db, c)
 	if err != nil {
 		log.Println("UpdUserHandler[prm.UpdUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -78,7 +78,7 @@ func (s *_User) DelUserHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelUser(s.db)
+	err = prm.DelUser(s.db, c)
 	if err != nil {
 		log.Println("DelUserHandler[prm.DelUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -98,7 +98,7 @@ func (s *_User) FindUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.FindUsers(s.db)
+	err = prm.FindUsers(s.db, c)
 	if err != nil {
 		log.Println("FindUsersHandler[prm.FindUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -118,7 +118,7 @@ func (s *_User) LoginHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.Login(s.db)
+	err = prm.Login(s.db, c)
 	if err != nil {
 		log.Println("LoginHandler[prm.Login] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -138,7 +138,7 @@ func (s *_User) UpdPasswordHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdPassword(s.db)
+	err = prm.UpdPassword(s.db, c)
 	if err != nil {
 		log.Println("UpdPasswordHandler[prm.UpdPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -158,7 +158,7 @@ func (s *_User) GetUserByIdHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUserById(s.db)
+	err = prm.GetUserById(s.db, c)
 	if err != nil {
 		log.Println("GetUserByIdHandler[prm.GetUserById] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -178,7 +178,7 @@ func (s *_User) GetUsersNotRoleHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUsersNotRole(s.db)
+	err = prm.GetUsersNotRole(s.db, c)
 	if err != nil {
 		log.Println("GetUsersNotRoleHandler[prm.GetUsersNotRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -198,7 +198,7 @@ func (s *_User) GetRoleUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetRoleUsers(s.db)
+	err = prm.GetRoleUsers(s.db, c)
 	if err != nil {
 		log.Println("GetRoleUsersHandler[prm.GetRoleUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -218,7 +218,7 @@ func (s *_User) ResetPasswordHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.ResetPassword(s.db)
+	err = prm.ResetPassword(s.db, c)
 	if err != nil {
 		log.Println("ResetPasswordHandler[prm.ResetPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -238,7 +238,7 @@ func (s *_User) RefreshTokenHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.RefreshToken(s.db)
+	err = prm.RefreshToken(s.db, c)
 	if err != nil {
 		log.Println("RefreshTokenHandler[prm.RefreshToken] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -258,7 +258,7 @@ func (s *_User) GetRoleListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetRoleList(s.db)
+	err = prm.GetRoleList(s.db, c)
 	if err != nil {
 		log.Println("GetRoleListHandler[prm.GetRoleList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -278,7 +278,7 @@ func (s *_User) AddRoleHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddRole(s.db)
+	err = prm.AddRole(s.db, c)
 	if err != nil {
 		log.Println("AddRoleHandler[prm.AddRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -298,7 +298,7 @@ func (s *_User) UpdRoleHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdRole(s.db)
+	err = prm.UpdRole(s.db, c)
 	if err != nil {
 		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -318,7 +318,7 @@ func (s *_User) GetRoleByIdHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetRoleById(s.db)
+	err = prm.GetRoleById(s.db, c)
 	if err != nil {
 		log.Println("GetRoleByIdHandler[prm.GetRoleById] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -338,7 +338,7 @@ func (s *_User) GetAllRoleListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllRoleList(s.db)
+	err = prm.GetAllRoleList(s.db, c)
 	if err != nil {
 		log.Println("GetAllRoleListHandler[prm.GetAllRoleList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -358,7 +358,7 @@ func (s *_User) GetRoleByNameHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetRoleByName(s.db)
+	err = prm.GetRoleByName(s.db, c)
 	if err != nil {
 		log.Println("GetRoleByNameHandler[prm.GetRoleByName] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -378,7 +378,7 @@ func (s *_User) AddRoleUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddRoleUsers(s.db)
+	err = prm.AddRoleUsers(s.db, c)
 	if err != nil {
 		log.Println("AddRoleUsersHandler[prm.AddRoleUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -398,7 +398,7 @@ func (s *_User) DelRoleUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelRoleUsers(s.db)
+	err = prm.DelRoleUsers(s.db, c)
 	if err != nil {
 		log.Println("DelRoleUsersHandler[prm.DelRoleUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -418,7 +418,7 @@ func (s *_User) DelRoleHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelRole(s.db)
+	err = prm.DelRole(s.db, c)
 	if err != nil {
 		log.Println("DelRoleHandler[prm.DelRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -438,7 +438,7 @@ func (s *_User) GetRolesNotUserHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetRolesNotUser(s.db)
+	err = prm.GetRolesNotUser(s.db, c)
 	if err != nil {
 		log.Println("GetRolesNotUserHandler[prm.GetRolesNotUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -458,7 +458,7 @@ func (s *_User) GetUserRolesHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUserRoles(s.db)
+	err = prm.GetUserRoles(s.db, c)
 	if err != nil {
 		log.Println("GetUserRolesHandler[prm.GetUserRoles] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -478,7 +478,7 @@ func (s *_User) AddMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddMenu(s.db)
+	err = prm.AddMenu(s.db, c)
 	if err != nil {
 		log.Println("AddMenuHandler[prm.AddMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -498,7 +498,7 @@ func (s *_User) UpdMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdMenu(s.db)
+	err = prm.UpdMenu(s.db, c)
 	if err != nil {
 		log.Println("UpdMenuHandler[prm.UpdMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -518,7 +518,7 @@ func (s *_User) GetMenuListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetMenuList(s.db)
+	err = prm.GetMenuList(s.db, c)
 	if err != nil {
 		log.Println("GetMenuListHandler[prm.GetMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -538,7 +538,7 @@ func (s *_User) GetAllMenuListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuList(s.db)
+	err = prm.GetAllMenuList(s.db, c)
 	if err != nil {
 		log.Println("GetAllMenuListHandler[prm.GetAllMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -558,7 +558,7 @@ func (s *_User) GetAllMenuTreeHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuTree(s.db)
+	err = prm.GetAllMenuTree(s.db, c)
 	if err != nil {
 		log.Println("GetAllMenuTreeHandler[prm.GetAllMenuTree] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -578,7 +578,7 @@ func (s *_User) GetMenuByIdHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetMenuById(s.db)
+	err = prm.GetMenuById(s.db, c)
 	if err != nil {
 		log.Println("GetMenuByIdHandler[prm.GetMenuById] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -598,7 +598,7 @@ func (s *_User) DelMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelMenu(s.db)
+	err = prm.DelMenu(s.db, c)
 	if err != nil {
 		log.Println("DelMenuHandler[prm.DelMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -618,7 +618,7 @@ func (s *_User) AddUserMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddUserMenu(s.db)
+	err = prm.AddUserMenu(s.db, c)
 	if err != nil {
 		log.Println("AddUserMenuHandler[prm.AddUserMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -638,7 +638,7 @@ func (s *_User) GetCaptchaHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetCaptcha(s.db)
+	err = prm.GetCaptcha(s.db, c)
 	if err != nil {
 		log.Println("GetCaptchaHandler[prm.GetCaptcha] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -658,7 +658,7 @@ func (s *_User) AddUsOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddUsOrganization(s.db)
+	err = prm.AddUsOrganization(s.db, c)
 	if err != nil {
 		log.Println("AddUsOrganizationHandler[prm.AddUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -678,7 +678,7 @@ func (s *_User) DelUsOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelUsOrganization(s.db)
+	err = prm.DelUsOrganization(s.db, c)
 	if err != nil {
 		log.Println("DelUsOrganizationHandler[prm.DelUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -698,7 +698,7 @@ func (s *_User) UpdUsOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdUsOrganization(s.db)
+	err = prm.UpdUsOrganization(s.db, c)
 	if err != nil {
 		log.Println("UpdUsOrganizationHandler[prm.UpdUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -718,7 +718,7 @@ func (s *_User) GetUsOrganizationListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUsOrganizationList(s.db)
+	err = prm.GetUsOrganizationList(s.db, c)
 	if err != nil {
 		log.Println("GetUsOrganizationListHandler[prm.GetUsOrganizationList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -738,7 +738,7 @@ func (s *_User) GetOrgsNotUserHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetOrgsNotUser(s.db)
+	err = prm.GetOrgsNotUser(s.db, c)
 	if err != nil {
 		log.Println("GetOrgsNotUserHandler[prm.GetOrgsNotUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -758,7 +758,7 @@ func (s *_User) GetUserOrgsHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUserOrgs(s.db)
+	err = prm.GetUserOrgs(s.db, c)
 	if err != nil {
 		log.Println("GetUserOrgsHandler[prm.GetUserOrgs] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -778,7 +778,7 @@ func (s *_User) AddUserOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddUserOrganization(s.db)
+	err = prm.AddUserOrganization(s.db, c)
 	if err != nil {
 		log.Println("AddUserOrganizationHandler[prm.AddUserOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -798,7 +798,7 @@ func (s *_User) UpdUserOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.UpdUserOrganization(s.db)
+	err = prm.UpdUserOrganization(s.db, c)
 	if err != nil {
 		log.Println("UpdUserOrganizationHandler[prm.UpdUserOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -818,7 +818,7 @@ func (s *_User) DelUserOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelUserOrganization(s.db)
+	err = prm.DelUserOrganization(s.db, c)
 	if err != nil {
 		log.Println("DelUserOrganizationHandler[prm.DelUserOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -838,7 +838,7 @@ func (s *_User) GetUserOrganizationHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetUserOrganization(s.db)
+	err = prm.GetUserOrganization(s.db, c)
 	if err != nil {
 		log.Println("GetUserOrganizationHandler[prm.GetUserOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -858,7 +858,7 @@ func (s *_User) AddOrgUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.AddOrgUsers(s.db)
+	err = prm.AddOrgUsers(s.db, c)
 	if err != nil {
 		log.Println("AddOrgUsersHandler[prm.AddOrgUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -878,7 +878,7 @@ func (s *_User) DelOrgUsersHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.DelOrgUsers(s.db)
+	err = prm.DelOrgUsers(s.db, c)
 	if err != nil {
 		log.Println("DelOrgUsersHandler[prm.DelOrgUsers] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())

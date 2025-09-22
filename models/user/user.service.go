@@ -82,7 +82,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 
 	if prm.UserName == "admin" {
 		menu := &UsMenu{}
-		err = menu.GetAllMenuList(s.db)
+		err = menu.GetAllMenuList(s.db, c)
 		if err != nil {
 			c.String(http.StatusServiceUnavailable, err.Error())
 			return
@@ -194,7 +194,7 @@ func (s *User) UpdPasswordHandler(c *gin.Context) {
 	}
 	password := common.EncodeMD5(prm.Password)
 	prm.Password = strings.ToUpper(password)
-	err = prm.UpdPassword(s.db)
+	err = prm.UpdPassword(s.db, c)
 	if err != nil {
 		log.Println("UpdPasswordHandler[prm.UpdPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -274,7 +274,7 @@ func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuTree(s.db)
+	err = prm.GetAllMenuTree(s.db, c)
 	if err != nil {
 		log.Println("GetAllMenuTreeHandler[prm.GetAllMenuTree] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -413,7 +413,7 @@ func (s *User) AddRoleHandler(c *gin.Context) {
 		return
 	}
 	queryRole := &UsRole{Name: prm.Name}
-	err = queryRole.GetRoleByName(s.db)
+	err = queryRole.GetRoleByName(s.db, c)
 	if err != nil {
 		c.String(http.StatusBadRequest, err.Error())
 		return
@@ -446,7 +446,7 @@ func (s *User) UpdRoleHandler(c *gin.Context) {
 		return
 	}
 	queryRole := &UsRole{Id: prm.Id, Name: prm.Name}
-	err = queryRole.GetRoleByName(s.db)
+	err = queryRole.GetRoleByName(s.db, c)
 	if err != nil {
 		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -480,7 +480,7 @@ func (s *User) GetRoleByIdHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, "参数异常！")
 		return
 	}
-	err = prm.GetRoleById(s.db)
+	err = prm.GetRoleById(s.db, c)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
@@ -517,7 +517,7 @@ func (s *User) DelMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, "该菜单下面存在子集无法删除！!")
 		return
 	}
-	err = prm.DelMenu(s.db)
+	err = prm.DelMenu(s.db, c)
 	if err != nil {
 		log.Println("DelMenuHandler[prm.DelMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -538,7 +538,7 @@ func (s *User) AddUsOrganizationHandler(c *gin.Context) {
 		return
 	}
 
-	err = prm.AddUsOrganization(s.db)
+	err = prm.AddUsOrganization(s.db, c)
 	if err != nil {
 		log.Println("AddUsOrganizationHandler[prm.AddUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -559,7 +559,7 @@ func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
 		return
 	}
 
-	err = prm.UpdUsOrganization(s.db)
+	err = prm.UpdUsOrganization(s.db, c)
 	if err != nil {
 		log.Println("UpdUsOrganizationHandler[prm.UpdUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -579,7 +579,7 @@ func (s *User) GetAllMenuListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuList(s.db)
+	err = prm.GetAllMenuList(s.db, c)
 	if err != nil {
 		log.Println("GetAllMenuListHandler[prm.GetAllMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -724,7 +724,7 @@ func (s *User) ResetPasswordHandler(c *gin.Context) {
 	}
 	prm.Password = common.EncodeMD5("Gb123456!") //默认初始密码Gb123456!
 	prm.Password = strings.ToUpper(prm.Password)
-	err = prm.UpdPassword(s.db)
+	err = prm.UpdPassword(s.db, c)
 	if err != nil {
 		log.Println("ResetPasswordHandler[prm.UpdPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
