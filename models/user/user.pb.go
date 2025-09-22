@@ -86,8 +86,8 @@ type UsUser struct {
 	//@inject_tag: xorm:"-" form:"-"
 	FeishuAppId string `protobuf:"bytes,27,opt,name=feishuAppId,proto3" json:"feishuAppId,omitempty" xorm:"-" form:"-"`
 	// 用户签章url
-	//@inject_tag: xorm:"varchar(100)" form:"signUrl"
-	SignUrl string `protobuf:"bytes,28,opt,name=signUrl,proto3" json:"signUrl,omitempty" xorm:"varchar(100)" form:"signUrl"`
+	//@inject_tag: xorm:"varchar(255)" form:"signUrl"
+	SignUrl string `protobuf:"bytes,28,opt,name=signUrl,proto3" json:"signUrl,omitempty" xorm:"varchar(255)" form:"signUrl"`
 }
 
 func (m *UsUser) Reset()         { *m = UsUser{} }

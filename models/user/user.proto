@@ -67,7 +67,7 @@ message UsUser {
   //@inject_tag: xorm:"-" form:"-"
   string feishuAppId = 27;
   // 用户签章url
-  //@inject_tag: xorm:"varchar(100)" form:"signUrl"
+  //@inject_tag: xorm:"varchar(255)" form:"signUrl"
   string signUrl = 28;
 
   option (sim.dao) = {
