@@ -67,6 +67,12 @@ func main() {
 	taskTemplateService := task.NewTaskTemplateService(taskTemplateDao)
 	taskTemplateService.RegisterRoutes(apiV1)
 
+	// fileinfo
+	fileInfoDao := document.NewFileInfoDAO(db)
+	fileInfoService := document.NewFileInfoService(fileInfoDao)
+	fileInfoHandler := document.NewFileInfoHandler(fileInfoService)
+	fileInfoHandler.RegisterRoutes(apiV1)
+
 	// message
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)

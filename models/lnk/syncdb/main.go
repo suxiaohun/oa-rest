@@ -43,7 +43,7 @@ func initLnk(db *xorm.Engine) {
 		{Id: 5, Label: "发起公文", IconName: "DocumentAdd", Type: "primary", ClassName: "action-btn-large", Link: "/new-document", Order: 5},
 		{Id: 6, Label: "发起请假", IconName: "Share", Type: "success", ClassName: "action-btn-large", Link: "", Order: 6},
 		{Id: 7, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog", Order: 7},
-		{Id: 8, Label: "文化园地", IconName: "Reading", Type: "info", ClassName: "action-btn-large", Link: "", Order: 8},
+		{Id: 8, Label: "文化园地", IconName: "Reading", Type: "info", ClassName: "action-btn-large", Link: "/culture-garden", Order: 8},
 		{Id: 9, Label: "文件共享", IconName: "UserFilled", Type: "info", ClassName: "action-btn-large", Link: "openFileShareDialog", Order: 88},
 	})
 	if err != nil {

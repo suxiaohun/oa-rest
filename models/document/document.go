@@ -35,6 +35,18 @@ type TextFormat struct {
 	Weight      string `json:"weight,omitempty"`
 }
 
+// FileInfo 文件信息表
+type FileInfo struct {
+	ID              int       `json:"id" xorm:"pk autoincr notnull"`
+	FileName        string    `json:"file_name" xorm:"varchar(255) notnull" form:"file_name"`
+	FileDescription string    `json:"file_description" xorm:"text" form:"file_description"`
+	Remark          string    `json:"remark" xorm:"text" form:"remark"`
+	FileAuthor      string    `json:"file_author" xorm:"varchar(100)" form:"file_author"`
+	S3Links         []string  `json:"s3_links" xorm:"json" form:"s3_links"` // S3文件链接数组
+	CreatedAt       time.Time `json:"created_at" xorm:"created" form:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at" xorm:"updated" form:"updated_at"`
+}
+
 // DocumentType 公文类型常量
 const (
 	DocumentTypeNotice   = 1 // 通知

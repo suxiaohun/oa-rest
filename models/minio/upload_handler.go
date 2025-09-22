@@ -98,6 +98,9 @@ func UploadDocumentHandler(c *gin.Context) {
 		} else {
 			url, uploadErr = common.UploadMeeting(fileName, buffer, contentType)
 		}
+	case "fulture":
+		// 文化园地文件上传到fulture bucket
+		url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
 	}
 
 	if uploadErr != nil {
@@ -387,7 +390,7 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 		"message": "批量上传完成",
 		"data": gin.H{
 			"success": results,
-			"failed": failedFiles,
+			"failed":  failedFiles,
 		},
 	}
 
@@ -397,7 +400,7 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 // 辅助函数
 func isValidBucket(bucketName string) bool {
 	switch bucketName {
-	case "test", "documents", "meeting":
+	case "test", "documents", "meeting", "fulture":
 		return true
 	default:
 		return false

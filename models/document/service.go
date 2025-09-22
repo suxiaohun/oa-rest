@@ -2,6 +2,7 @@ package document
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"time"
 
 	"oa-rest/common"
@@ -297,4 +298,14 @@ func getOpinionFormatRules() FormatRules {
 		Signature:   TextFormat{Font: "仿宋_GB2312", Size: "三号", Align: "right"},
 		Date:        TextFormat{Font: "仿宋_GB2312", Size: "三号", Align: "right"},
 	}
+}
+
+func (s *FileInfoHandler) RegisterRoutes(group *gin.RouterGroup) {
+	fileInfoGroup := group.Group("/fileinfo")
+	fileInfoGroup.POST("/create", s.CreateFileInfo)
+	fileInfoGroup.GET("/get/:id", s.GetFileInfo)
+	fileInfoGroup.PUT("/update", s.UpdateFileInfo)
+	fileInfoGroup.DELETE("/delete/:id", s.DeleteFileInfo)
+	fileInfoGroup.DELETE("/delete-by-name", s.DeleteFileInfoByName)
+	fileInfoGroup.GET("/list", s.ListFileInfos)
 }
