@@ -28,7 +28,19 @@ func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 		return
 	}
 	tasks = append(tasks, tasks1...)
-	tasks = append(tasks, tasks2...)
+	// 遍历 tasks2，如果不在 tasks1 里，就加入
+	for _, t2 := range tasks2 {
+		found := false
+		for _, t1 := range tasks1 {
+			if t1.Id == t2.Id {
+				found = true
+				break
+			}
+		}
+		if !found {
+			tasks = append(tasks, t2)
+		}
+	}
 
 	for _, t := range tasks {
 		// 查询模板节点列表
