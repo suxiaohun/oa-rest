@@ -13,12 +13,12 @@ import (
 
 func ShareFileHandler(c *gin.Context) {
 	// 获取当前用户（发送者）
-	username, exists := c.Get("username")
-	if !exists {
+	username := c.GetString("username")
+	realName := c.GetString("realName")
+	if realName == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
-	sender := username.(string)
 
 	// 解析multipart form
 	err := c.Request.ParseMultipartForm(32 << 20) // 32MB max
@@ -75,7 +75,7 @@ func ShareFileHandler(c *gin.Context) {
 	for _, recipient := range recipients {
 		// 插入sharefile记录
 		sf := &ShareFile{
-			SharerId:    sender,
+			SharerId:    username,
 			RecipientId: recipient,
 			FileUrls:    []string{url},
 			Content:     description,
@@ -88,7 +88,7 @@ func ShareFileHandler(c *gin.Context) {
 
 		// 插入message通知
 		msg := &message.Message{
-			Sender:   sender,
+			Sender:   realName,
 			Receiver: recipient,
 			Content:  description,
 			FileName: header.Filename,
