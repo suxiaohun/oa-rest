@@ -90,9 +90,8 @@ func ShareFileHandler(c *gin.Context) {
 		msg := &message.Message{
 			Sender:   realName,
 			Receiver: recipient,
-			Content:  description,
-			FileName: header.Filename,
-			FileUrl:  url,
+			RefName:  header.Filename,
+			RefUrl:   url,
 			Type:     2, // 2 => 文件分享通知
 			Status:   1,
 			Priority: 1,

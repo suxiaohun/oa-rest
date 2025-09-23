@@ -62,6 +62,7 @@ type approveParam struct {
 }
 type approveNodeItem struct {
 	Id     int64  `json:"id"`
+	Name   string `json:"name"`
 	Reason string `json:"reason"`
 	Remark string `json:"remark"`
 }

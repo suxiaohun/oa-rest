@@ -68,7 +68,7 @@ message TaskNode {
   int64 taskId = 2 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"name"
   string name = 3 ;
-  // 节点状态，枚举值：1=》初始状态；2=〉进行中；3=》已结束
+  // 节点状态，枚举值：1=》pending；2=〉in-process；3=》已结束
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 4 ;
   //@inject_tag: xorm:"notnull" form:"pid"
@@ -100,7 +100,7 @@ message TaskNodeItem {
   string reason = 5 ;
   //@inject_tag: xorm:"text" form:"remark"
   string remark = 6 ;
-  // 节点状态，枚举值：1=》初始状态；2=〉已完成
+  // 节点状态，枚举值：1=》pending；2=〉已完成；3=》已驳回
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 7 ;
   //@inject_tag: xorm:"notnull" form:"taskId"

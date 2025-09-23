@@ -294,7 +294,7 @@ type TaskNode struct {
 	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId"`
 	// @inject_tag: xorm:"varchar(64) notnull" form:"name"
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty" xorm:"varchar(64) notnull" form:"name"`
-	// 节点状态，枚举值：1=》初始状态；2=〉进行中；3=》已结束
+	// 节点状态，枚举值：1=》pending；2=〉in-process；3=》已结束
 	// @inject_tag: xorm:"notnull" form:"status"
 	Status int64 `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status"`
 	// @inject_tag: xorm:"notnull" form:"pid"
@@ -421,7 +421,7 @@ type TaskNodeItem struct {
 	Reason string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty" xorm:"text" form:"reason"`
 	// @inject_tag: xorm:"text" form:"remark"
 	Remark string `protobuf:"bytes,6,opt,name=remark,proto3" json:"remark,omitempty" xorm:"text" form:"remark"`
-	// 节点状态，枚举值：1=》初始状态；2=〉已完成
+	// 节点状态，枚举值：1=》pending；2=〉已完成；3=》已驳回
 	// @inject_tag: xorm:"notnull" form:"status"
 	Status int64 `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status"`
 	// @inject_tag: xorm:"notnull" form:"taskId"

@@ -30,14 +30,13 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 				continue // 跳过空参会人
 			}
 			msg := &message.Message{
-				Content:  fmt.Sprintf("【%s】邀请您参加会议【%s】", m.Promoter, m.Title),
 				Receiver: member,
 				Status:   1,
 				Type:     1,    // 会议消息类型
 				RefId:    m.Id, //会议id
 				Priority: 1,
 				Sender:   m.Promoter,
-				FileName: m.Title,
+				RefName:  m.Title,
 			}
 			msgs = append(msgs, msg)
 		}

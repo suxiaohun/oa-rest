@@ -1,7 +1,6 @@
 package task
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
@@ -115,12 +114,13 @@ func (p *approveParam) saveFlag1() error {
 
 				// 3.3.流程正常结束，给发起人发送重要通知
 				msg := message.Message{
-					Content:  fmt.Sprintf("您发起的流程【%s】已审批完成，自动归档。", tk.Title),
+					RefName:  tk.Title,
 					Receiver: tk.Operator,
 					Status:   1,
 					Type:     3,
 					RefId:    p.TaskId,
 					Priority: 1,
+					Sender:   "系统",
 				}
 				if _, err = session.Insert(&msg); err != nil {
 					return nil, err
@@ -144,7 +144,7 @@ func (p *approveParam) saveFlag2() error {
 		}
 		// 1.保存item的信息（reason+approveTime）
 		// todo 目前先直接覆盖，后期看是否支持（驳回-再批这种全流程都记录的）
-		if _, err := session.Exec("update task_node_item set reason = ?, approveTime=?,status=1 where id = ?", p.Item.Reason, currentTime, p.Item.Id); err != nil {
+		if _, err := session.Exec("update task_node_item set reason = ?, approve_time=?,status=3 where id = ?", p.Item.Reason, currentTime, p.Item.Id); err != nil {
 			return nil, err
 		}
 
@@ -161,17 +161,23 @@ func (p *approveParam) saveFlag2() error {
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
 				}
-				if _, err := session.Exec("update task_node set status = 2 where pid = ?", pid); err != nil {
+				if _, err := session.Exec("update task_node set status = 2 where id = ?", pid); err != nil {
 					return nil, err
 				}
+				//上级节点的item都要重置
+				if _, err := session.Exec("update task_node_item set status = 1,reason='',remark='' where node_id= ?", pid); err != nil {
+					return nil, err
+				}
+
 				// 流程未结束，但被驳回
 				msg := message.Message{
-					Content:  fmt.Sprintf("您发起的流程【%s】已被驳回！", tk.Title),
+					RefName:  tk.Title,
 					Receiver: tk.Operator,
 					Status:   1,
-					Type:     1,
+					Type:     4,
 					RefId:    p.TaskId,
 					Priority: 2,
+					Sender:   p.Item.Name,
 				}
 				if _, err := session.Insert(&msg); err != nil {
 					return nil, err
@@ -187,12 +193,13 @@ func (p *approveParam) saveFlag2() error {
 			}
 			// 3.3.流程异常结束，给发起人发送重要通知
 			msg := message.Message{
-				Content:  fmt.Sprintf("您发起的流程【%s】已被驳回！流程自动结束。", tk.Title),
+				RefName:  tk.Title,
 				Receiver: tk.Operator,
 				Status:   1,
-				Type:     1,
+				Type:     4,
 				RefId:    p.TaskId,
 				Priority: 2,
+				Sender:   "系统",
 			}
 			if _, err := session.Insert(&msg); err != nil {
 				return nil, err
