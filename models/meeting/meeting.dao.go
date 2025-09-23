@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"log"
 	"oa-rest/common"
 	"oa-rest/models/message"
+	"oa-rest/models/user"
 	"xorm.io/xorm"
 )
 
@@ -94,10 +96,14 @@ func getMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
 	for _, meeting := range meetings1 {
 		// 1.获取当前登录用户发起的meeting列表
 		if meeting.Promoter == username {
+			// 填充参会人员真实姓名
+			meeting.RealName = getRealNamesByUsernames(meeting.Attendee)
 			meetings = append(meetings, meeting)
 		} else {
 			// 2.获取需要当前登录用户参加的meeting列表
 			if Contains(meeting.Attendee, username) {
+				// 填充参会人员真实姓名
+				meeting.RealName = getRealNamesByUsernames(meeting.Attendee)
 				meetings = append(meetings, meeting)
 			}
 		}
@@ -112,4 +118,38 @@ func Contains[T comparable](arr []T, target T) bool {
 		}
 	}
 	return false
+}
+
+// getRealNamesByUsernames 根据用户名数组获取对应的真实姓名数组
+func getRealNamesByUsernames(usernames []string) []string {
+	if len(usernames) == 0 {
+		return []string{}
+	}
+	
+	// 批量查询用户真实姓名
+	var users []*user.UsUser
+	err := common.DB.In("user_name", usernames).Find(&users)
+	if err != nil {
+		log.Println("getRealNamesByUsernames查询失败:", err.Error())
+		// 如果查询失败，返回空数组
+		return make([]string, len(usernames))
+	}
+	
+	// 创建用户名到真实姓名的映射
+	nameMap := make(map[string]string)
+	for _, u := range users {
+		nameMap[u.UserName] = u.RealName
+	}
+	
+	// 按原始顺序构建真实姓名数组
+	realNames := make([]string, len(usernames))
+	for i, username := range usernames {
+		if realName, ok := nameMap[username]; ok {
+			realNames[i] = realName
+		} else {
+			realNames[i] = "" // 如果用户不存在，返回空字符串
+		}
+	}
+	
+	return realNames
 }

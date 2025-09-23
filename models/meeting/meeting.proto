@@ -25,5 +25,7 @@ message Meeting{
   int64 status = 9 ;
   //@inject_tag: xorm:"text" form:"description"
   string description = 10 ;
+  //@inject_tag: xorm:"-" form:"realName"
+  repeated string realName = 11 ;
 }
 
