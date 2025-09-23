@@ -3,6 +3,7 @@ package task
 import (
 	"errors"
 	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"strconv"
 )
@@ -99,6 +100,76 @@ func approveTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+// updateTaskHandler - 更新任务信息的处理器
+func updateTaskHandler(c *gin.Context) {
+	var res common.Response
+	var req Task
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, "参数解析失败: "+err.Error())
+		return
+	}
+
+	// 验证必要参数
+	if req.Id == 0 {
+		res.Format(c, "任务ID不能为空")
+		return
+	}
+
+	// 检查任务是否存在
+	var existingTask Task
+	has, err := common.DB.ID(req.Id).Get(&existingTask)
+	if err != nil {
+		res.Format(c, "查询任务失败: "+err.Error())
+		return
+	}
+	if !has {
+		res.Format(c, "任务不存在")
+		return
+	}
+
+	// 只允许修改进行中状态的任务
+	if existingTask.Status != 1 {
+		res.Format(c, "只能修改进行中状态的任务")
+		return
+	}
+
+	// 更新任务信息（只允许修改特定字段）
+	updates := map[string]interface{}{
+		"title":    req.Title,
+		"content":  req.Content,
+		"end_time": req.EndTime,
+	}
+
+	// 添加操作人信息
+	updates["operator"] = c.GetString("username")
+	updates["operator_name"] = c.GetString("realName")
+
+	// 执行更新 - 使用原生SQL
+	log.Printf("正在更新任务 %d，更新内容: %+v", req.Id, updates)
+
+	sql := `UPDATE "task" SET "title" = ?, "content" = ?, "end_time" = ?, "operator" = ?, "operator_name" = ?, "update_time" = NOW() WHERE "id" = ?`
+	result, err := common.DB.Exec(sql, req.Title, req.Content, req.EndTime, c.GetString("username"), c.GetString("realName"), req.Id)
+	if err != nil {
+		res.Format(c, "更新任务失败: "+err.Error())
+		return
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	log.Printf("更新结果: 影响行数 %d", rowsAffected)
+
+	// 返回更新后的任务信息
+	var updatedTask Task
+	_, err = common.DB.ID(req.Id).Get(&updatedTask)
+	if err != nil {
+		res.Format(c, "获取更新后任务信息失败: "+err.Error())
+		return
+	}
+
+	res.Data = updatedTask
+	res.Format(c)
+}
+
 func getTaskTemplateNodeListHandler(c *gin.Context) {
 	var res common.Response
 	// 根据模板id，返回默认的工作流节点
@@ -143,9 +214,94 @@ func getTaskNodeListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+// TaskCenterRequest - task-center 接口请求参数
+type TaskCenterRequest struct {
+	Page     int64  `form:"page" json:"page"`         // 页码，从1开始
+	PageSize int64  `form:"pageSize" json:"pageSize"` // 每页数量
+	Status   int64  `form:"status" json:"status"`     // 任务状态筛选，可选：1=进行中，2=已结束，3=未完成
+	Type     int64  `form:"type" json:"type"`         // 任务类型筛选，可选：1=公文，2=请假，3=提案
+	Title    string `form:"title" json:"title"`       // 标题模糊搜索
+}
+
+// TaskCenterResponse - task-center 接口响应结构
+type TaskCenterResponse struct {
+	Total    int64   `json:"total"`     // 总记录数
+	Page     int64   `json:"page"`      // 当前页码
+	PageSize int64   `json:"pageSize"`  // 每页数量
+	List     []*Task `json:"list"`      // 任务列表
+}
+
+// taskCenterHandler - 获取 task 表数据的处理器
+func taskCenterHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskCenterRequest
+
+	// 绑定查询参数
+	if err := c.ShouldBindQuery(&req); err != nil {
+		res.Format(c, "参数解析失败: "+err.Error())
+		return
+	}
+
+	// 设置默认值
+	if req.Page <= 0 {
+		req.Page = 1
+	}
+	if req.PageSize <= 0 {
+		req.PageSize = 10
+	}
+	if req.PageSize > 100 {
+		req.PageSize = 100 // 限制每页最大数量
+	}
+
+	// 计算分页偏移量
+	offset := (req.Page - 1) * req.PageSize
+
+	// 构建查询
+	session := common.DB.NewSession().Table("task")
+
+	// 添加筛选条件
+	if req.Status > 0 {
+		session = session.Where("status = ?", req.Status)
+	}
+	if req.Type > 0 {
+		session = session.Where("type = ?", req.Type)
+	}
+	if req.Title != "" {
+		session = session.Where("title LIKE ?", "%"+req.Title+"%")
+	}
+
+	// 获取总记录数
+	total, err := session.Count()
+	if err != nil {
+		res.Format(c, "查询总记录数失败: "+err.Error())
+		return
+	}
+
+	// 查询数据列表
+	var tasks []*Task
+	err = session.Asc("id").Limit(int(req.PageSize), int(offset)).Find(&tasks)
+	if err != nil {
+		res.Format(c, "查询任务列表失败: "+err.Error())
+		return
+	}
+
+	// 构建响应
+	response := TaskCenterResponse{
+		Total:    total,
+		Page:     req.Page,
+		PageSize: req.PageSize,
+		List:     tasks,
+	}
+
+	res.Data = response
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
+	group.GET("/taskList", taskCenterHandler)
+	group.POST("/task/updateTask", updateTaskHandler)
 }
