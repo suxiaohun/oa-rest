@@ -26,4 +26,13 @@ message Message{
   // 文件分享的发送人
   //@inject_tag: xorm:"varchar(64) notnull" form:"sender"
   string sender = 10;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+
+
 }
