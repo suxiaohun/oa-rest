@@ -121,14 +121,26 @@ func (s *DocumentService) GenerateDocument(req *GenerateDocumentRequest) (*Gener
 		return nil, fmt.Errorf("AI服务返回错误: %s", aiResp.Error)
 	}
 
-	// 使用raw_content作为原始内容，如果没有则使用content
-	rawContent := aiResp.RawContent
-	if rawContent == "" {
-		rawContent = aiResp.Content
-	}
+	// 优先使用AI服务返回的完整HTML内容（包含完整标题）
+	htmlContent := aiResp.Content
+	var rawContent string
 
-	// 格式化HTML内容
-	htmlContent := s.formatHTMLContent(rawContent, req)
+	// 如果AI服务返回了HTML内容，直接使用它
+	if htmlContent != "" {
+		// rawContent使用AI服务返回的原始内容
+		rawContent = aiResp.RawContent
+		if rawContent == "" {
+			// 如果没有raw_content，从HTML内容中提取文本
+			rawContent = aiResp.Content
+		}
+	} else {
+		// 如果AI服务没有返回HTML内容，则使用原始内容并格式化
+		rawContent = aiResp.RawContent
+		if rawContent == "" {
+			rawContent = aiResp.Content
+		}
+		htmlContent = s.formatHTMLContent(rawContent, req)
+	}
 
 	return &GenerateDocumentResponse{
 		Success:      true,
