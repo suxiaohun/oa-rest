@@ -156,6 +156,79 @@ func (dao *TaskAttachmentsDAO) GetByPage(ctx context.Context, pageNum, pageSize 
 	return records, total, nil
 }
 
+type TaskCommentDAO struct {
+	engine *xorm.Engine
+}
+
+func NewTaskCommentDAO(engine *xorm.Engine) *TaskCommentDAO {
+	return &TaskCommentDAO{engine: engine}
+}
+
+func (dao *TaskCommentDAO) Init() error {
+	return dao.engine.Sync2(new(TaskComment))
+}
+
+func (dao *TaskCommentDAO) Create(ctx context.Context, record *TaskComment) error {
+	_, err := dao.engine.Insert(record)
+	if err != nil {
+		log.Printf("Create %s failed: %%v", "taskcomment", err)
+	}
+	return err
+}
+
+func (dao *TaskCommentDAO) GetByID(ctx context.Context, id int64) (*TaskComment, error) {
+	var record TaskComment
+	has, err := dao.engine.ID(id).Get(&record)
+	if err != nil {
+		log.Printf("Get %s by ID failed: %%v", "taskcomment", err)
+		return nil, err
+	}
+	if !has {
+		return nil, fmt.Errorf("%s not found", "taskcomment")
+	}
+	return &record, nil
+}
+
+func (dao *TaskCommentDAO) GetAll(ctx context.Context) ([]*TaskComment, error) {
+	var records []*TaskComment
+	err := dao.engine.OrderBy("id desc").Find(&records)
+	if err != nil {
+		log.Printf("Get all %s failed: %%v", "taskcomment", err)
+	}
+	return records, err
+}
+
+func (dao *TaskCommentDAO) Update(ctx context.Context, record *TaskComment) error {
+	_, err := dao.engine.ID(record.Id).Update(record)
+	if err != nil {
+		log.Printf("Update %s failed: %%v", "taskcomment", err)
+	}
+	return err
+}
+
+func (dao *TaskCommentDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskComment{})
+	if err != nil {
+		log.Printf("Delete %s failed: %%v", "taskcomment", err)
+	}
+	return err
+}
+
+func (dao *TaskCommentDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskComment, int64, error) {
+	var records []*TaskComment
+	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total, err := dao.engine.Count(&TaskComment{})
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return records, total, nil
+}
+
 type TaskNodeDAO struct {
 	engine *xorm.Engine
 }

@@ -28,6 +28,8 @@ message Task{
   repeated TaskAttachments attachmentList = 20;
   // @inject_tag: xorm:"-" form:"nodeList"
   repeated TaskNode nodeList = 21;
+  // @inject_tag: xorm:"-" form:"commentList"
+  repeated TaskComment commentList = 22;
 
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
@@ -58,6 +60,28 @@ message TaskAttachments {
   string createTime = 81;
   //更新时间
   //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+message TaskComment {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 2 ;
+  //@inject_tag: xorm:"text" form:"comment"
+  string comment = 3 ;
+  //@inject_tag: xorm:"varchar(64)" form:"userName"
+  string userName = 4 ;
+  //@inject_tag: xorm:"varchar(64)" form:"realName"
+  string realName = 5 ;
+  //@inject_tag: xorm:"varchar(64)" form:"signatureUrl"
+  string signatureUrl = 6 ;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
 }
 
@@ -98,8 +122,8 @@ message TaskNodeItem {
   string realName = 4 ;
   //@inject_tag: xorm:"text" form:"reason"
   string reason = 5 ;
-  //@inject_tag: xorm:"text" form:"remark"
-  string remark = 6 ;
+  //@inject_tag: xorm:"text" form:"comment"
+  string comment = 6 ;
   // 节点状态，枚举值：1=》pending；2=〉已完成；3=》已驳回
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 7 ;

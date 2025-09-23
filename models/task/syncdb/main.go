@@ -35,6 +35,7 @@ func main() {
 		new(task.TaskTemplateNode),
 		new(task.TaskTemplateNodeItem),
 		new(task.TaskAttachments),
+		new(task.TaskComment),
 	)
 	if err != nil {
 		log.Fatal(err)

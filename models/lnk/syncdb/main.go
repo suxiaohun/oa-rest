@@ -45,6 +45,7 @@ func initLnk(db *xorm.Engine) {
 		{Id: 7, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog", Order: 7},
 		{Id: 8, Label: "文化园地", IconName: "Reading", Type: "info", ClassName: "action-btn-large", Link: "/culture-garden", Order: 8},
 		{Id: 9, Label: "文件共享", IconName: "UserFilled", Type: "info", ClassName: "action-btn-large", Link: "openFileShareDialog", Order: 88},
+		{Id: 10, Label: "流程中心", IconName: "ChatLineSquare", Type: "warning", ClassName: "action-btn-large", Link: "task-center", Order: 1},
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -65,6 +66,7 @@ func initOrgLnk(db *xorm.Engine) {
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 7})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 8})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 9})
+		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 10})
 	}
 	orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: 1, LnkId: 1})
 

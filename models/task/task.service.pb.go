@@ -263,6 +263,133 @@ func (s *TaskAttachmentsService) getPageHandler(c *gin.Context) {
 	})
 }
 
+type TaskCommentService struct {
+	dao *TaskCommentDAO
+}
+
+func NewTaskCommentService(dao *TaskCommentDAO) *TaskCommentService {
+	return &TaskCommentService{dao: dao}
+}
+
+func (s *TaskCommentService) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTaskComment", s.createHandler)
+	group.POST("/task/updTaskComment", s.updateHandler)
+	group.POST("/task/delTaskComment", s.deleteHandler)
+	group.GET("/task/getTaskComment", s.getAllHandler)
+}
+
+func (s *TaskCommentService) createHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskComment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskCommentService) getHandler(c *gin.Context) {
+	var res common.Response
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+
+	result, err := s.dao.GetByID(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	res.Data = result
+	res.Format(c)
+}
+
+func (s *TaskCommentService) getAllHandler(c *gin.Context) {
+	var res common.Response
+	results, err := s.dao.GetAll(c.Request.Context())
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = results
+	res.Format(c)
+}
+
+func (s *TaskCommentService) updateHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskComment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskCommentService) deleteHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskComment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskCommentService) getPageHandler(c *gin.Context) {
+	var res common.Response
+	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
+	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
+
+	if pageNum <= 0 {
+		pageNum = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 10
+	}
+
+	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":  records,
+		"total": total,
+		"page":  pageNum,
+		"size":  pageSize,
+	})
+}
+
 type TaskNodeService struct {
 	dao *TaskNodeDAO
 }

@@ -6,13 +6,11 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"oa-rest/common"
+	"oa-rest/middleware"
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
-
-	"oa-rest/common"
-	"oa-rest/middleware"
 
 	"github.com/dchest/captcha"
 	"github.com/gin-gonic/gin"
@@ -615,7 +613,7 @@ func UploadSignatureHandler(c *gin.Context) {
 	if ext == "" {
 		ext = ".png" // 默认扩展名
 	}
-	objectName := fmt.Sprintf("signatures/%s_%d%s", userName, time.Now().Unix(), ext)
+	objectName := fmt.Sprintf("signatures/%s%s", userName, ext)
 
 	// 上传到MinIO
 	fileURL, err := common.UploadSignature(objectName, fileData, contentType)

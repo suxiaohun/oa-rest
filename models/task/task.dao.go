@@ -1,10 +1,12 @@
 package task
 
 import (
+	"errors"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"oa-rest/models/message"
+	"oa-rest/models/user"
 	"time"
 	"xorm.io/xorm"
 )
@@ -212,12 +214,43 @@ func (p *approveParam) saveFlag2() error {
 }
 
 // 批注
-func (p *approveParam) saveFlag3() error {
+func (p *approveParam) saveFlag3(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
-		_, err := session.Exec("update task_node_item set remark=? where id=?", p.Item.Remark, p.Item.Id)
-		if err != nil {
-			log.Printf("remark update remark failed: %v", err)
+		userName := c.GetString("username")
+		if userName == "" {
+			return nil, errors.New("no auth")
+		}
+		var currenUser user.UsUser
+
+		get, err := session.SQL("select * from us_user where user_name = ? limit 1", userName).Get(&currenUser)
+		if !get || err != nil {
 			return nil, err
+		}
+
+		var tkComment TaskComment
+		get, err = session.SQL("select * from task_comment where task_id = ? and user_name = ? limit 1", p.TaskId, currenUser.UserName).Get(&tkComment)
+		if err != nil {
+			return nil, err
+		}
+
+		if get { // 2.1.有记录更新
+			tkComment.Comment = p.Item.Comment
+			tkComment.SignatureUrl = currenUser.SignUrl
+			_, err = session.ID(tkComment.Id).Cols("comment", "signature_url").Update(&tkComment)
+			if err != nil {
+				return nil, err
+			}
+		} else { // 2.2.没有记录则新建
+			tkComment.TaskId = p.TaskId
+			tkComment.Comment = p.Item.Comment
+			tkComment.UserName = userName
+			tkComment.RealName = currenUser.RealName
+			tkComment.SignatureUrl = currenUser.SignUrl
+
+			_, err = session.Insert(&tkComment)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return nil, nil
 	})
@@ -267,8 +300,13 @@ func getTaskNodeList(id int64) (*Task, error) {
 		return nil, err
 	}
 
-	// 查询模板节点列表
+	// 查询节点列表
 	if err := common.DB.Where("task_id = ?", id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+
+	// 查询批注列表
+	if err := common.DB.Where("task_id = ?", id).Asc("user_name").Find(&t.CommentList); err != nil {
 		return nil, err
 	}
 

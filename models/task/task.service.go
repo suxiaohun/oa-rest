@@ -61,10 +61,10 @@ type approveParam struct {
 	Item    approveNodeItem `json:"item"`
 }
 type approveNodeItem struct {
-	Id     int64  `json:"id"`
-	Name   string `json:"name"`
-	Reason string `json:"reason"`
-	Remark string `json:"remark"`
+	Id      int64  `json:"id"`
+	Name    string `json:"name"`
+	Reason  string `json:"reason"`
+	Comment string `json:"comment"`
 }
 
 func approveTaskHandler(c *gin.Context) {
@@ -75,7 +75,7 @@ func approveTaskHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.TaskId == 0 || req.NodeId == 0 || req.Flag == 0 || req.SubFlag == 0 || req.Item.Id == 0 || (req.Item.Reason == "" && req.Item.Remark == "") {
+	if req.TaskId == 0 || req.NodeId == 0 || req.Flag == 0 || req.SubFlag == 0 || req.Item.Id == 0 || (req.Item.Reason == "" && req.Item.Comment == "") {
 		res.Format(c, "params error")
 		return
 	}
@@ -86,8 +86,8 @@ func approveTaskHandler(c *gin.Context) {
 		err = req.saveFlag1()
 	case 2: // 驳回
 		err = req.saveFlag2()
-	case 3: // 批注，只更新remark
-		err = req.saveFlag3()
+	case 3: // 批注
+		err = req.saveFlag3(c)
 	default:
 		err = errors.New("不支持的审批类型")
 	}
