@@ -8,6 +8,7 @@ import (
 	"oa-rest/models/dashboard"
 	"oa-rest/models/docqa"
 	"oa-rest/models/document"
+	"oa-rest/models/gendoc"
 	"oa-rest/models/lnk"
 	"oa-rest/models/local"
 	"oa-rest/models/meeting"
@@ -102,6 +103,10 @@ func main() {
 	apiV1.GET("/templates", document.GetTemplatesHandler)
 	apiV1.POST("/generate", document.GenerateDocumentHandler)
 	apiV1.POST("/generateForm", document.GenerateDocumentFormHandler)
+
+	// AI文档生成服务（公开接口，不需要JWT）
+	apiV1.POST("/gendoc", gendoc.GenerateDocHandler)
+	apiV1.POST("/gendocForm", gendoc.GenerateDocFormHandler)
 
 	// 健康检查（公开接口）
 	r.GET("/health", document.HealthHandler)
