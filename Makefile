@@ -51,6 +51,9 @@ db-user:
 db-meeting:
 	@go run models/meeting/syncdb/main.go
 
+db-meeting-audio:
+	@go run models/meeting/syncdb/add_audio_fields.go
+
 db-message:
 	@go run models/message/syncdb/main.go
 db-lnk:

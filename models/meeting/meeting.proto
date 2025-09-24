@@ -25,7 +25,24 @@ message Meeting{
   int64 status = 9 ;
   //@inject_tag: xorm:"text" form:"description"
   string description = 10 ;
-  //@inject_tag: xorm:"string[] 'realName'" form:"realName"
+  //@inject_tag: xorm:"string[] 'real_name'" form:"realName"
   repeated string realName = 11 ;
-}
 
+  //@inject_tag: xorm:"varchar(512)" form:"audio_url"
+  string audio_url = 12 ;
+
+  //@inject_tag: xorm:"text" form:"meeting_minutes"
+  string meeting_minutes = 13 ;
+
+  //@inject_tag: xorm:"text" form:"audio_transcript"
+  string audio_transcript = 14 ;
+
+  //@inject_tag: xorm:"double" form:"audio_processing_time"
+  double audio_processing_time = 15 ;
+
+  //@inject_tag: xorm:"double" form:"audio_duration"
+  double audio_duration = 16 ;
+
+  //@inject_tag: xorm:"varchar(64)" form:"audio_processing_method"
+  string audio_processing_method = 17 ;
+}
