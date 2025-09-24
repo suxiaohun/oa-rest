@@ -3,7 +3,6 @@ package gendoc
 import (
 	"fmt"
 	"oa-rest/common"
-	"oa-rest/config"
 
 	"github.com/sirupsen/logrus"
 )
@@ -15,8 +14,10 @@ type AIDocService struct {
 
 // NewAIDocService 创建AI文档生成服务
 func NewAIDocService() *AIDocService {
+	// 创建专门用于 gendoc 服务的客户端，使用 30031 端口
+	gendocClient := common.NewClient("http://60.208.118.42:30031")
 	return &AIDocService{
-		aiClient: common.AIHttpClient,
+		aiClient: gendocClient,
 	}
 }
 
@@ -27,8 +28,9 @@ type GenerateRequest struct {
 
 // GenerateResponse AI文档生成响应
 type GenerateResponse struct {
-	Content       string `json:"content"`
-	DocumentType  string `json:"document_type"`
+	Content      string `json:"content"`
+	DocumentType string `json:"document_type"`
+	RawContent   string `json:"raw_content"`
 }
 
 // GenerateDoc 调用AI服务生成文档
@@ -42,13 +44,14 @@ func (s *AIDocService) GenerateDoc(req *GenerateRequest) (*GenerateResponse, err
 	var aiResp struct {
 		Content      string `json:"content"`
 		DocumentType string `json:"document_type"`
+		RawContent   string `json:"raw_content"`
 		Error        string `json:"error"`
 	}
 
 	// 调试日志：输出实际请求的URL
-	logrus.Debugf("AI文档生成服务请求URL: %s", config.AIUrl+":30031/gendoc")
+	logrus.Debugf("AI文档生成服务请求URL: %s", s.aiClient.BaseURL+"/gendoc")
 
-	err := s.aiClient.PostJSON(":30031/gendoc", aiReq, &aiResp)
+	err := s.aiClient.PostJSON("/gendoc", aiReq, &aiResp)
 	if err != nil {
 		logrus.Errorf("AI文档生成服务调用失败: %v", err)
 		return nil, fmt.Errorf("AI文档生成服务调用失败: %w", err)
@@ -63,5 +66,6 @@ func (s *AIDocService) GenerateDoc(req *GenerateRequest) (*GenerateResponse, err
 	return &GenerateResponse{
 		Content:      aiResp.Content,
 		DocumentType: aiResp.DocumentType,
+		RawContent:   aiResp.RawContent,
 	}, nil
 }
