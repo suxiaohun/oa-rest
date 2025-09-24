@@ -91,23 +91,26 @@ func (p *approveParam) saveFlag1() error {
 				return nil, err
 			}
 			gotoNext = true
+			log.Warn("=========gotonext---1111")
 		}
 
 		if gotoNext {
 			// 3.还需要判定是否存在下一节点，然后判断流程结束还是流转到下一节点
 			count = 0
-			get, err := session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
+			_, err = session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
 			if err != nil {
 				return nil, err
 			}
 
-			if get {
+			if count > 0 {
+				log.Warn("======111===get===")
 				// 3.1.找到下一节点，就修改下一节点的状态
 				_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
 				if err != nil {
 					return nil, err
 				}
 			} else {
+				log.Warn("=====222====no get===")
 				// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
 				_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
 				if err != nil {
