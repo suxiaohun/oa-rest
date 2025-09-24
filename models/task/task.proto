@@ -152,11 +152,14 @@ message TaskTemplate{
   string upto = 4 ;
   //@inject_tag: xorm:"varchar(255)" form:"remark"
   string remark = 5 ;
+  // 类型：1公文 2提案 3请假
+  //@inject_tag: xorm:"notnull" form:"mode"
+  int64 mode = 6 ;
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
 }
 

@@ -48,14 +48,15 @@ func main() {
 
 func initTemplate(db *xorm.Engine) {
 	_, err := db.Insert([]task.TaskTemplate{
-		{Type: 1, Name: "通知", Upto: "下行文", Remark: "部署工作、印发文件、告知事项"},
-		{Type: 2, Name: "通报", Upto: "下行文", Remark: "表彰先进、批评错误、沟通情况"},
-		{Type: 3, Name: "函", Upto: "平行文", Remark: "与不相隶属单位商洽工作、询问答复"},
-		{Type: 4, Name: "报告", Upto: "上行文", Remark: "向上级单位汇报工作、反映情况"},
-		{Type: 5, Name: "请示", Upto: "上行文", Remark: "向上级单位请求指示和批准"},
-		{Type: 6, Name: "纪要", Upto: "内部/下行文", Remark: "记录和传达会议情况与决议"},
-		{Type: 7, Name: "决定", Upto: "下行文", Remark: "对重要事项作出决策或进行奖惩"},
-		{Type: 8, Name: "意见", Upto: "多向行文", Remark: "对重要问题提出见解和处理办法"},
+		{Type: 1, Mode: 1, Name: "通知", Upto: "下行文", Remark: "部署工作、印发文件、告知事项"},
+		{Type: 2, Mode: 1, Name: "通报", Upto: "下行文", Remark: "表彰先进、批评错误、沟通情况"},
+		{Type: 3, Mode: 1, Name: "函", Upto: "平行文", Remark: "与不相隶属单位商洽工作、询问答复"},
+		{Type: 4, Mode: 1, Name: "报告", Upto: "上行文", Remark: "向上级单位汇报工作、反映情况"},
+		{Type: 5, Mode: 1, Name: "请示", Upto: "上行文", Remark: "向上级单位请求指示和批准"},
+		{Type: 6, Mode: 1, Name: "纪要", Upto: "内部/下行文", Remark: "记录和传达会议情况与决议"},
+		{Type: 7, Mode: 1, Name: "决定", Upto: "下行文", Remark: "对重要事项作出决策或进行奖惩"},
+		{Type: 8, Mode: 1, Name: "意见", Upto: "多向行文", Remark: "对重要问题提出见解和处理办法"},
+		{Type: 101, Mode: 2, Name: "提案", Upto: "自定义", Remark: "自定义提案"},
 	})
 	if err != nil {
 		log.Fatal(err)
