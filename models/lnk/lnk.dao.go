@@ -34,3 +34,40 @@ func queryUserLnk(username string) (lnks []*Lnk, err error) {
 	}
 	return
 }
+
+// 获取所有快捷操作卡片
+func getAllLnk() (lnks []*Lnk, err error) {
+	err = common.DB.SQL("SELECT * FROM lnk ORDER BY \"order\"").Find(&lnks)
+	return
+}
+
+// 更新用户快捷操作排序
+func updateUserLnkOrder(username string, lnkIds []int64) error {
+	// 开启事务
+	session := common.DB.NewSession()
+	defer session.Close()
+	
+	if err := session.Begin(); err != nil {
+		return err
+	}
+	
+	// 删除原有排序
+	if _, err := session.SQL("DELETE FROM user_lnk WHERE username = ?", username).Exec(); err != nil {
+		session.Rollback()
+		return err
+	}
+	
+	// 按新顺序插入
+	for _, lnkId := range lnkIds {
+		userLnk := &UserLnk{
+			Username: username,
+			LnkId:    lnkId,
+		}
+		if _, err := session.Insert(userLnk); err != nil {
+			session.Rollback()
+			return err
+		}
+	}
+	
+	return session.Commit()
+}
