@@ -13,10 +13,12 @@ import (
 
 func (t *Task) SavTask(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		userName := c.GetString("username")
+		realName := c.GetString("realName")
 
 		t.Status = 1
-		t.Operator = c.GetString("username")
-		t.OperatorName = c.GetString("realName")
+		t.Operator = userName
+		t.OperatorName = realName
 
 		if _, err := session.Insert(t); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
@@ -24,8 +26,26 @@ func (t *Task) SavTask(c *gin.Context) error {
 		}
 
 		// 从参数里拆分出node信息和node item信息，保存到数据库
-		pid := int64(0)
+		// 添加第一个node，也就是申请人
+		firstNodeTime := time.Now().Format("2006-01-02 15:04:05")
+		firstNode := &TaskNode{
+			TaskId:  t.Id,
+			Name:    "申请人",
+			Status:  2,
+			Pid:     0,
+			EndTime: firstNodeTime,
+			ItemList: []*TaskNodeItem{{
+				Username:    userName,
+				RealName:    realName,
+				Status:      2,
+				TaskId:      t.Id,
+				ApproveTime: firstNodeTime,
+			}},
+		}
 
+		t.NodeList = append([]*TaskNode{firstNode}, t.NodeList...)
+
+		pid := int64(0)
 		for i, node := range t.NodeList {
 			tempNode := &TaskNode{
 				TaskId: t.Id,
@@ -45,7 +65,7 @@ func (t *Task) SavTask(c *gin.Context) error {
 					NodeId:   tempNode.Id,
 					Username: item.Username,
 					RealName: item.RealName,
-					Status:   1,
+					Status:   getItemStatus(item.Status),
 					TaskId:   t.Id,
 				}
 				items = append(items, tempItem)
@@ -159,7 +179,10 @@ func (p *approveParam) saveFlag2() error {
 			return nil, err
 		}
 
-		if pid == 0 { // 2.1.如果是第一级节点，流程直接结束
+		if pid == 0 { // 2.1.如果是第一级节点，流程直接结束 todo 新需求，需要回退，然后申请人需要修改后，重新提交
+			// todo 1.回退本级
+			// todo 2.将task设置一个状态，表示需要重新修改
+
 			isClose = true
 		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
@@ -170,7 +193,7 @@ func (p *approveParam) saveFlag2() error {
 					return nil, err
 				}
 				//上级节点的item都要重置
-				if _, err := session.Exec("update task_node_item set status = 1,reason='',remark='' where node_id= ?", pid); err != nil {
+				if _, err := session.Exec("update task_node_item set status = 1,reason='',comment='',approve_time='' where node_id= ?", pid); err != nil {
 					return nil, err
 				}
 
@@ -268,11 +291,23 @@ func getNodeStatus(subType int64, index int) int64 {
 	if subType == 2 {
 		return 2
 	}
-	// 有层级，只有第一个node是2
-	if subType == 1 && index == 0 {
-		return 2
+	// 有层级，第1个node是3 ,第2个node是2
+	if subType == 1 {
+		if index == 0 {
+			return 3
+		}
+		if index == 1 {
+			return 2
+		}
 	}
 	return 1
+}
+
+func getItemStatus(status int64) int64 {
+	if status == 0 {
+		return 1
+	}
+	return status
 }
 
 func getTaskTemplateNodeList(templateId int64) ([]*TaskTemplateNode, error) {
