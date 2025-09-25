@@ -63,6 +63,39 @@ message TaskAttachments {
   string updateTime = 82;
 }
 
+// 督办
+message TaskSupervision {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 2 ;
+  //@inject_tag: xorm:"text" form:"request"
+  string request = 3 ;
+  //@inject_tag: xorm:"text" form:"response"
+  string response = 4 ;
+  //@inject_tag: xorm:"varchar(64)" form:"from"
+  string from = 5 ;
+  //@inject_tag: xorm:"varchar(64)" form:"fromName"
+  string fromName = 6 ;
+  //@inject_tag: xorm:"varchar(64)" form:"to"
+  string to = 7 ;
+  //@inject_tag: xorm:"varchar(64)" form:"toName"
+  string toName = 8;
+  //@inject_tag: xorm:"varchar(64)" form:"endTime"
+  string endTime = 9 ;
+  // 1pending 2已确认
+  //@inject_tag: xorm:"notnull" form:"status"
+  int64 status = 10 ;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar notnull updated"
+  string updateTime = 82;
+}
+
+
 message TaskComment {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;

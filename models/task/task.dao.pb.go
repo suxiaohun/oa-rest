@@ -156,6 +156,79 @@ func (dao *TaskAttachmentsDAO) GetByPage(ctx context.Context, pageNum, pageSize 
 	return records, total, nil
 }
 
+type TaskSupervisionDAO struct {
+	engine *xorm.Engine
+}
+
+func NewTaskSupervisionDAO(engine *xorm.Engine) *TaskSupervisionDAO {
+	return &TaskSupervisionDAO{engine: engine}
+}
+
+func (dao *TaskSupervisionDAO) Init() error {
+	return dao.engine.Sync2(new(TaskSupervision))
+}
+
+func (dao *TaskSupervisionDAO) Create(ctx context.Context, record *TaskSupervision) error {
+	_, err := dao.engine.Insert(record)
+	if err != nil {
+		log.Printf("Create %s failed: %%v", "tasksupervision", err)
+	}
+	return err
+}
+
+func (dao *TaskSupervisionDAO) GetByID(ctx context.Context, id int64) (*TaskSupervision, error) {
+	var record TaskSupervision
+	has, err := dao.engine.ID(id).Get(&record)
+	if err != nil {
+		log.Printf("Get %s by ID failed: %%v", "tasksupervision", err)
+		return nil, err
+	}
+	if !has {
+		return nil, fmt.Errorf("%s not found", "tasksupervision")
+	}
+	return &record, nil
+}
+
+func (dao *TaskSupervisionDAO) GetAll(ctx context.Context) ([]*TaskSupervision, error) {
+	var records []*TaskSupervision
+	err := dao.engine.OrderBy("id desc").Find(&records)
+	if err != nil {
+		log.Printf("Get all %s failed: %%v", "tasksupervision", err)
+	}
+	return records, err
+}
+
+func (dao *TaskSupervisionDAO) Update(ctx context.Context, record *TaskSupervision) error {
+	_, err := dao.engine.ID(record.Id).Update(record)
+	if err != nil {
+		log.Printf("Update %s failed: %%v", "tasksupervision", err)
+	}
+	return err
+}
+
+func (dao *TaskSupervisionDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskSupervision{})
+	if err != nil {
+		log.Printf("Delete %s failed: %%v", "tasksupervision", err)
+	}
+	return err
+}
+
+func (dao *TaskSupervisionDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskSupervision, int64, error) {
+	var records []*TaskSupervision
+	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total, err := dao.engine.Count(&TaskSupervision{})
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return records, total, nil
+}
+
 type TaskCommentDAO struct {
 	engine *xorm.Engine
 }
