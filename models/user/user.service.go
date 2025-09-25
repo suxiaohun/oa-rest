@@ -974,9 +974,55 @@ func GetUserOrgListHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"Code": 0, "Data": orgs, "Msg": "成功"})
 }
 
+// ChangePasswordHandler 修改密码处理器（新创建，避免与现有冲突）
+func (s *_User) ChangePasswordHandler(c *gin.Context) {
+	// 定义请求结构体
+	type ChangePasswordRequest struct {
+		NewPassword string `json:"newPassword" binding:"required"`
+	}
+
+	req := &ChangePasswordRequest{}
+	err := c.ShouldBindJSON(req)
+	if err != nil {
+		log.Println("ChangePasswordHandler[c.ShouldBindJSON] :", err.Error())
+		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "参数错误"})
+		return
+	}
+
+	// 从JWT中获取当前用户名
+	username, exists := c.Get("username")
+	if !exists {
+		log.Println("ChangePasswordHandler: 无法获取用户信息")
+		c.JSON(http.StatusUnauthorized, gin.H{"code": 401, "msg": "未授权"})
+		return
+	}
+
+	// 加密新密码
+	encryptedPassword := common.EncodeMD5(req.NewPassword)
+	encryptedPassword = strings.ToUpper(encryptedPassword)
+
+	// 更新数据库
+	user := &UsUser{
+		UserName: username.(string),
+		Password: encryptedPassword,
+	}
+
+	err = user.UpdPassword(s.db, c)
+	if err != nil {
+		log.Println("ChangePasswordHandler[UpdPassword] :", err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"code": 500, "msg": "密码更新失败"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"code": 0, "msg": "密码修改成功"})
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/user/getUserForSelect", GetUserOrgListHandler)
 	group.POST("/user/uploadSignature", UploadSignatureHandler)
 	group.GET("/user/getSignature", GetSignatureHandler)
 	group.DELETE("/user/deleteSignature", DeleteSignatureHandler)
+	// 新添加的密码修改路由
+	userService := NewUser(common.DB)
+	group.POST("/user/changePassword", userService.ChangePasswordHandler)
 }
