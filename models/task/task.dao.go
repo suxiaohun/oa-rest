@@ -116,16 +116,21 @@ func (p *approveParam) saveFlag1() error {
 
 		if gotoNext {
 			// 3.还需要判定是否存在下一节点，然后判断流程结束还是流转到下一节点
-			count = 0
-			_, err = session.SQL("select count(1) from task_node where pid=?", p.NodeId).Get(&count)
+			nextNodeId := 0
+			_, err = session.SQL("select id from task_node where pid=?", p.NodeId).Get(&nextNodeId)
 			if err != nil {
 				return nil, err
 			}
 
-			if count > 0 {
+			if nextNodeId > 0 {
 				log.Warn("======111===get===")
 				// 3.1.找到下一节点，就修改下一节点的状态
 				_, err = session.Exec("update task_node set status = 2 where pid = ?", p.NodeId)
+				if err != nil {
+					return nil, err
+				}
+				// 3.1.1.同时清空item下的所有审批状态（就是二次审批）
+				_, err = session.Exec("update task_node_item set status = 1,reason='',approve_time='' where node_id = ?", nextNodeId)
 				if err != nil {
 					return nil, err
 				}
