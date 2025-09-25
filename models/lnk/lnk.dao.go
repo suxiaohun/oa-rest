@@ -2,6 +2,7 @@ package lnk
 
 import (
 	"oa-rest/common"
+	"xorm.io/xorm"
 )
 
 func queryUserLnk(username string) (lnks []*Lnk, err error) {
@@ -43,31 +44,26 @@ func getAllLnk() (lnks []*Lnk, err error) {
 
 // 更新用户快捷操作排序
 func updateUserLnkOrder(username string, lnkIds []int64) error {
-	// 开启事务
-	session := common.DB.NewSession()
-	defer session.Close()
-	
-	if err := session.Begin(); err != nil {
-		return err
-	}
-	
-	// 删除原有排序
-	if _, err := session.SQL("DELETE FROM user_lnk WHERE username = ?", username).Exec(); err != nil {
-		session.Rollback()
-		return err
-	}
-	
-	// 按新顺序插入
-	for _, lnkId := range lnkIds {
-		userLnk := &UserLnk{
-			Username: username,
-			LnkId:    lnkId,
+
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		// 删除原有排序
+		if _, err := session.Exec("DELETE FROM user_lnk WHERE username = ?", username); err != nil {
+			return err, nil
 		}
-		if _, err := session.Insert(userLnk); err != nil {
-			session.Rollback()
-			return err
+
+		// 按新顺序插入
+		newLnks := make([]*UserLnk, 0)
+		for _, lnkId := range lnkIds {
+			userLnk := &UserLnk{
+				Username: username,
+				LnkId:    lnkId,
+			}
+			newLnks = append(newLnks, userLnk)
 		}
-	}
-	
-	return session.Commit()
+		if _, err := session.Insert(newLnks); err != nil {
+			return err, nil
+		}
+		return nil, nil
+	})
+	return err
 }
