@@ -64,6 +64,14 @@ func main() {
 	userImp := user.NewUser(db)
 	userImp.InitApi(apiV1)
 
+	// 注册 admin 专属用户列表接口
+	adminUserService := user.NewAdminUserService(db)
+	apiV1.GET("/admin/users", adminUserService.GetAllUsersHandler)
+	apiV1.PUT("/admin/users/status", adminUserService.UpdateUserStatusHandler)
+	apiV1.PUT("/admin/users/password", adminUserService.ForceResetPasswordHandler)
+	apiV1.POST("/admin/users", adminUserService.AddUserHandler)
+	apiV1.DELETE("/admin/users", adminUserService.DeleteUserHandler)
+
 	// task
 	taskTemplateDao := task.NewTaskTemplateDAO(db)
 	taskTemplateService := task.NewTaskTemplateService(taskTemplateDao)
