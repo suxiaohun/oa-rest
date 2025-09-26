@@ -36,6 +36,10 @@ gen-sharefile:
 	@buf generate --path models/sharefile
 	@protoc-go-inject-tag -input=./models/sharefile/*.pb.go
 	@mv *.pb.go ./models/sharefile
+gen-incoming:
+	@buf generate --path models/incoming
+	@protoc-go-inject-tag -input=./models/incoming/*.pb.go
+	@mv *.pb.go ./models/incoming
 
 
 gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile

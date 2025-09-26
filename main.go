@@ -9,6 +9,7 @@ import (
 	"oa-rest/models/docqa"
 	"oa-rest/models/document"
 	"oa-rest/models/gendoc"
+	"oa-rest/models/incoming"
 	"oa-rest/models/lnk"
 	"oa-rest/models/local"
 	"oa-rest/models/meeting"
@@ -125,6 +126,7 @@ func main() {
 	meeting.RegisterRoutes(apiV1)
 	lnk.RegisterRoutes(apiV1)
 	user.RegisterRoutes(apiV1)
+	incoming.RegisterRoutes(apiV1)
 
 	apiV1.POST("/share/file", sharefile.ShareFileHandler)
 

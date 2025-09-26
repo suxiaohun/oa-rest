@@ -1,229 +1,108 @@
 package incoming
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
-
+	"github.com/sirupsen/logrus"
+	"io"
+	"mime/multipart"
+	"net/http"
 	"oa-rest/common"
-	"github.com/google/uuid"
+	"time"
 )
 
-// IncomingDocumentDAO 收文管理DAO
-type IncomingDocumentDAO struct{}
+// UploadDocument 上传收文文档，直接返回AI服务输出结果
+func uploadDocument(fileData []byte, fileName string, uploader string, remarks string) (*DocumentInfo, error) {
+	logrus.Infof("开始处理文件上传: %s, 上传人: %s", fileName, uploader)
 
-// NewIncomingDocumentDAO 创建收文管理DAO
-func NewIncomingDocumentDAO() *IncomingDocumentDAO {
-	return &IncomingDocumentDAO{}
+	// 直接调用AI服务解析文档
+	docInfo, err := parseDocument(fileData, fileName)
+	if err != nil {
+		logrus.Errorf("文档解析失败: %v", err)
+		return nil, fmt.Errorf("文档解析失败: %w", err)
+	}
+
+	logrus.Infof("文档解析成功: %s", fileName)
+
+	return docInfo, nil
 }
 
-// Create 创建收文记录
-func (dao *IncomingDocumentDAO) Create(doc *IncomingDocument) error {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	_, err = db.Insert(doc)
-	if err != nil {
-		return fmt.Errorf("创建收文记录失败: %w", err)
-	}
-
-	return nil
+// DocumentInfo 文档信息
+type DocumentInfo struct {
+	FileName         string `json:"file_name"`
+	FileTitle        string `json:"file_title"`
+	FileNumber       string `json:"file_number"`
+	FileOrganization string `json:"file_organization"`
+	FileDate         string `json:"file_date"`
+	UploadTime       string `json:"upload_time"`
 }
 
-// GetByID 根据ID获取收文记录
-func (dao *IncomingDocumentDAO) GetByID(id int64) (*IncomingDocument, error) {
-	db, err := common.ConnectDb()
+// parseDocument 调用AI服务解析文档
+func parseDocument(fileData []byte, fileName string) (*DocumentInfo, error) {
+	// 创建multipart表单数据
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+
+	// 添加文件字段
+	part, err := writer.CreateFormFile("file", fileName)
 	if err != nil {
-		return nil, fmt.Errorf("数据库连接失败: %w", err)
+		return nil, fmt.Errorf("创建表单文件失败: %w", err)
 	}
 
-	doc := &IncomingDocument{}
-	has, err := db.ID(id).Get(doc)
+	_, err = io.Copy(part, bytes.NewReader(fileData))
 	if err != nil {
-		return nil, fmt.Errorf("查询收文记录失败: %w", err)
-	}
-	if !has {
-		return nil, fmt.Errorf("收文记录不存在")
+		return nil, fmt.Errorf("写入文件数据失败: %w", err)
 	}
 
-	return doc, nil
-}
-
-// GetByDocumentID 根据文档ID获取收文记录
-func (dao *IncomingDocumentDAO) GetByDocumentID(documentID string) (*IncomingDocument, error) {
-	db, err := common.ConnectDb()
+	err = writer.Close()
 	if err != nil {
-		return nil, fmt.Errorf("数据库连接失败: %w", err)
+		return nil, fmt.Errorf("关闭表单writer失败: %w", err)
 	}
 
-	doc := &IncomingDocument{}
-	has, err := db.Where("document_id = ?", documentID).Get(doc)
+	// 创建HTTP请求
+	url := fmt.Sprintf("%s:30063/upload", common.AIHttpClient.BaseURL)
+	req, err := http.NewRequest("POST", url, body)
 	if err != nil {
-		return nil, fmt.Errorf("查询收文记录失败: %w", err)
-	}
-	if !has {
-		return nil, fmt.Errorf("收文记录不存在")
+		return nil, fmt.Errorf("创建HTTP请求失败: %w", err)
 	}
 
-	return doc, nil
-}
+	// 设置请求头
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.Header.Set("Accept", "application/json")
 
-// Update 更新收文记录
-func (dao *IncomingDocumentDAO) Update(doc *IncomingDocument) error {
-	db, err := common.ConnectDb()
+	// 发送请求
+	client := &http.Client{
+		Timeout: 120 * time.Second, // 2分钟超时
+	}
+
+	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("数据库连接失败: %w", err)
+		return nil, fmt.Errorf("发送解析请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// 检查响应状态码
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("文档解析服务返回错误状态码: %d, 响应: %s", resp.StatusCode, string(body))
 	}
 
-	_, err = db.ID(doc.ID).Update(doc)
-	if err != nil {
-		return fmt.Errorf("更新收文记录失败: %w", err)
+	// 解析响应
+	var result struct {
+		Success      bool         `json:"success"`
+		Message      string       `json:"message"`
+		DocumentID   string       `json:"document_id"`
+		DocumentInfo DocumentInfo `json:"document_info"`
 	}
 
-	return nil
-}
-
-// UpdateStatus 更新收文状态
-func (dao *IncomingDocumentDAO) UpdateStatus(id int64, status string, processor string) error {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return fmt.Errorf("数据库连接失败: %w", err)
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("解析响应失败: %w", err)
 	}
 
-	doc := &IncomingDocument{
-		Status:    status,
-	}
-	_, err = db.ID(id).Cols("status", "updated_at").Update(doc)
-	if err != nil {
-		return fmt.Errorf("更新收文状态失败: %w", err)
+	if !result.Success {
+		return nil, fmt.Errorf("文档解析失败: %s", result.Message)
 	}
 
-	return nil
-}
-
-// List 获取收文列表
-func (dao *IncomingDocumentDAO) List(req *ListRequest) ([]*IncomingDocument, int64, error) {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return nil, 0, fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	// 构建查询条件
-	session := db.NewSession()
-	defer session.Close()
-
-	if req.Status != "" {
-		session = session.Where("status = ?", req.Status)
-	}
-	if req.Uploader != "" {
-		session = session.Where("uploader = ?", req.Uploader)
-	}
-	if req.Processor != "" {
-		session = session.Where("processor = ?", req.Processor)
-	}
-	if req.StartDate != "" {
-		session = session.Where("upload_time >= ?", req.StartDate)
-	}
-	if req.EndDate != "" {
-		session = session.Where("upload_time <= ?", req.EndDate+" 23:59:59")
-	}
-	if req.Keyword != "" {
-		session = session.Where("title LIKE ? OR document_number LIKE ? OR organization LIKE ?", 
-			"%"+req.Keyword+"%", "%"+req.Keyword+"%", "%"+req.Keyword+"%")
-	}
-
-	// 获取总数
-	total, err := session.Count(&IncomingDocument{})
-	if err != nil {
-		return nil, 0, fmt.Errorf("统计收文数量失败: %w", err)
-	}
-
-	// 分页查询
-	var docs []*IncomingDocument
-	err = session.OrderBy("upload_time DESC").
-		Limit(req.PageSize, (req.Page-1)*req.PageSize).
-		Find(&docs)
-	if err != nil {
-		return nil, 0, fmt.Errorf("查询收文列表失败: %w", err)
-	}
-
-	return docs, total, nil
-}
-
-// Delete 删除收文记录
-func (dao *IncomingDocumentDAO) Delete(id int64) error {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	_, err = db.ID(id).Delete(&IncomingDocument{})
-	if err != nil {
-		return fmt.Errorf("删除收文记录失败: %w", err)
-	}
-
-	return nil
-}
-
-// GenerateDocumentID 生成文档唯一ID
-func GenerateDocumentID() string {
-	return "doc_" + uuid.New().String()
-}
-
-// IncomingProcessDAO 收文处理记录DAO
-type IncomingProcessDAO struct{}
-
-// NewIncomingProcessDAO 创建收文处理记录DAO
-func NewIncomingProcessDAO() *IncomingProcessDAO {
-	return &IncomingProcessDAO{}
-}
-
-// Create 创建处理记录
-func (dao *IncomingProcessDAO) Create(process *IncomingProcess) error {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	_, err = db.Insert(process)
-	if err != nil {
-		return fmt.Errorf("创建处理记录失败: %w", err)
-	}
-
-	return nil
-}
-
-// GetByDocumentID 获取文档的处理记录
-func (dao *IncomingProcessDAO) GetByDocumentID(documentID int64) ([]*IncomingProcess, error) {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return nil, fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	var processes []*IncomingProcess
-	err = db.Where("document_id = ?", documentID).OrderBy("process_time ASC").Find(&processes)
-	if err != nil {
-		return nil, fmt.Errorf("查询处理记录失败: %w", err)
-	}
-
-	return processes, nil
-}
-
-// GetLatestProcess 获取最新的处理记录
-func (dao *IncomingProcessDAO) GetLatestProcess(documentID int64) (*IncomingProcess, error) {
-	db, err := common.ConnectDb()
-	if err != nil {
-		return nil, fmt.Errorf("数据库连接失败: %w", err)
-	}
-
-	process := &IncomingProcess{}
-	has, err := db.Where("document_id = ?", documentID).OrderBy("process_time DESC").Get(process)
-	if err != nil {
-		return nil, fmt.Errorf("查询最新处理记录失败: %w", err)
-	}
-	if !has {
-		return nil, fmt.Errorf("处理记录不存在")
-	}
-
-	return process, nil
+	return &result.DocumentInfo, nil
 }
