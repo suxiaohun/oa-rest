@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package incoming;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "oa-rest/models/incoming";
+
+// 收文管理表
+message IncomingDocument {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  
+  //@inject_tag: xorm:"varchar(255) notnull" form:"document_id"
+  string document_id = 2; // 文档唯一ID
+  
+  //@inject_tag: xorm:"varchar(500) notnull" form:"title"
+  string title = 3; // 文档标题
+  
+  //@inject_tag: xorm:"varchar(255)" form:"document_number"
+  string document_number = 4; // 文档编号
+  
+  //@inject_tag: xorm:"varchar(255)" form:"organization"
+  string organization = 5; // 发文单位
+  
+  //@inject_tag: xorm:"date" form:"document_date"
+  string document_date = 6; // 文档日期
+  
+  //@inject_tag: xorm:"varchar(255) notnull" form:"file_name"
+  string file_name = 7; // 原始文件名
+  
+  //@inject_tag: xorm:"varchar(500) notnull" form:"file_url"
+  string file_url = 8; // 文件存储路径
+  
+  //@inject_tag: xorm:"varchar(100)" form:"file_type"
+  string file_type = 9; // 文件类型
+  
+  //@inject_tag: xorm:"bigint" form:"file_size"
+  int64 file_size = 10; // 文件大小
+  
+  //@inject_tag: xorm:"int notnull default 1" form:"status"
+  int32 status = 11; // 状态：1=未处理，2=已处理，3=已归档
+  
+  //@inject_tag: xorm:"text" form:"content"
+  string content = 12; // 文档内容（解析后的文本）
+  
+  //@inject_tag: xorm:"text" form:"summary"
+  string summary = 13; // 文档摘要
+  
+  //@inject_tag: xorm:"varchar(64)" form:"uploader"
+  string uploader = 14; // 上传人
+  
+  //@inject_tag: xorm:"varchar(64)" form:"processor"
+  string processor = 15; // 处理人
+  
+  //@inject_tag: xorm:"text" form:"remarks"
+  string remarks = 16; // 备注
+  
+  //@inject_tag: xorm:"datetime notnull created" form:"upload_time"
+  string upload_time = 81; // 上传时间
+  
+  //@inject_tag: xorm:"datetime updated" form:"process_time"
+  string process_time = 82; // 处理时间
+}
+
+// 收文处理记录表
+message IncomingProcess {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  
+  //@inject_tag: xorm:"notnull" form:"document_id"
+  int64 document_id = 2; // 收文ID
+  
+  //@inject_tag: xorm:"varchar(64) notnull" form:"processor"
+  string processor = 3; // 处理人
+  
+  //@inject_tag: xorm:"varchar(64)" form:"processor_name"
+  string processor_name = 4; // 处理人姓名
+  
+  //@inject_tag: xorm:"int notnull" form:"action"
+  int32 action = 5; // 操作类型：1=接收，2=转发，3=批注，4=归档，5=退回
+  
+  //@inject_tag: xorm:"text" form:"comment"
+  string comment = 6; // 处理意见
+  
+  //@inject_tag: xorm:"varchar(255)" form:"recipient"
+  string recipient = 7; // 接收人（转发时使用）
+  
+  //@inject_tag: xorm:"datetime notnull created" form:"process_time"
+  string process_time = 81; // 处理时间
+}
