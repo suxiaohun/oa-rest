@@ -134,6 +134,9 @@ func main() {
 	summaryService := summary.NewSummaryService()
 	summaryService.RegisterRoutes(apiV1)
 
+	// 收文管理服务
+	incoming.RegisterRoutes(apiV1)
+
 	err = r.Run(":8080")
 	if err != nil {
 		panic("gin启动失败：" + err.Error())

@@ -74,18 +74,18 @@ func isValidBucketName(bucketName string) bool {
 		return false
 	}
 
-	// 只能包含小写字母、数字、连字符和点
+	// 只能包含小写字母、数字、连字符、下划线和点
 	for _, char := range bucketName {
 		if !((char >= 'a' && char <= 'z') ||
 			(char >= '0' && char <= '9') ||
-			char == '-' || char == '.') {
+			char == '-' || char == '_' || char == '.') {
 			return false
 		}
 	}
 
-	// 不能以连字符或点开头或结尾
-	if bucketName[0] == '-' || bucketName[0] == '.' ||
-		bucketName[len(bucketName)-1] == '-' || bucketName[len(bucketName)-1] == '.' {
+	// 不能以连字符、下划线或点开头或结尾
+	if bucketName[0] == '-' || bucketName[0] == '_' || bucketName[0] == '.' ||
+		bucketName[len(bucketName)-1] == '-' || bucketName[len(bucketName)-1] == '_' || bucketName[len(bucketName)-1] == '.' {
 		return false
 	}
 

@@ -101,6 +101,9 @@ func UploadDocumentHandler(c *gin.Context) {
 	case "fulture":
 		// 文化园地文件上传到fulture bucket
 		url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
+	default:
+		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
+		url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
 	}
 
 	if uploadErr != nil {
@@ -371,6 +374,9 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 			} else {
 				url, uploadErr = common.UploadMeeting(fileName, buffer, contentType)
 			}
+		default:
+			// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
+			url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
 		}
 
 		if uploadErr != nil {
@@ -403,6 +409,24 @@ func isValidBucket(bucketName string) bool {
 	case "test", "documents", "meeting", "fulture":
 		return true
 	default:
+		// 对于动态bucket，检查名称是否符合规范
+		// 这里可以复用 bucket_handler.go 中的 isValidBucketName 函数
+		// 或者简单检查长度和字符
+		if len(bucketName) >= 3 && len(bucketName) <= 63 {
+			for _, char := range bucketName {
+				if !((char >= 'a' && char <= 'z') ||
+					(char >= '0' && char <= '9') ||
+					char == '-' || char == '_' || char == '.') {
+					return false
+				}
+			}
+			// 检查首尾字符
+			if bucketName[0] == '-' || bucketName[0] == '_' || bucketName[0] == '.' ||
+				bucketName[len(bucketName)-1] == '-' || bucketName[len(bucketName)-1] == '_' || bucketName[len(bucketName)-1] == '.' {
+				return false
+			}
+			return true
+		}
 		return false
 	}
 }

@@ -2,6 +2,7 @@ package minio
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"oa-rest/common"
@@ -99,12 +100,8 @@ func GetBucketDocumentsHandler(c *gin.Context) {
 	case "meeting":
 		objects, err = getDocumentsFromBucket(common.MeetingClient, prefix)
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code":    400,
-			"message": "不支持的bucket名称",
-			"data":    nil,
-		})
-		return
+		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
+		objects, err = getDocumentsFromDynamicBucket(bucketName, prefix)
 	}
 
 	if err != nil {
@@ -144,12 +141,9 @@ func DownloadDocumentHandler(c *gin.Context) {
 	case "meeting":
 		data, err = common.DownloadMeeting(objectName)
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code":    400,
-			"message": "不支持的bucket名称",
-			"data":    nil,
-		})
-		return
+		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
+		url := fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
+		data, err = common.MinioClient.DownloadFileBytes(url)
 	}
 
 	if err != nil {
@@ -182,12 +176,8 @@ func GetDocumentURLHandler(c *gin.Context) {
 	case "meeting":
 		url = common.GenerateMeetingURL(objectName)
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code":    400,
-			"message": "不支持的bucket名称",
-			"data":    nil,
-		})
-		return
+		// 对于动态bucket（如user-001, user_001等），生成通用URL
+		url = fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -214,12 +204,8 @@ func DeleteDocumentHandler(c *gin.Context) {
 	case "meeting":
 		err = deleteFromBucket(common.MeetingClient, objectName)
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code":    400,
-			"message": "不支持的bucket名称",
-			"data":    nil,
-		})
-		return
+		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端删除
+		err = common.MinioClient.Client.RemoveObject(context.Background(), bucketName, objectName, minio.RemoveObjectOptions{})
 	}
 
 	if err != nil {
@@ -332,4 +318,45 @@ func getContentTypeFromKey(key string) string {
 	default:
 		return "application/octet-stream"
 	}
+}
+
+// getDocumentsFromDynamicBucket 从动态bucket获取文档列表
+func getDocumentsFromDynamicBucket(bucketName, prefix string) ([]DocumentInfo, error) {
+	if common.MinioClient == nil {
+		return nil, fmt.Errorf("MinIO客户端未初始化")
+	}
+
+	// 检查bucket是否存在
+	ctx := context.Background()
+	exists, err := common.MinioClient.Client.BucketExists(ctx, bucketName)
+	if err != nil {
+		return nil, fmt.Errorf("检查bucket存在失败: %v", err)
+	}
+
+	if !exists {
+		return nil, fmt.Errorf("bucket %s 不存在", bucketName)
+	}
+
+	// 列出bucket中的对象
+	objectsCh := common.MinioClient.Client.ListObjects(ctx, bucketName, minio.ListObjectsOptions{
+		Prefix:    prefix,
+		Recursive: true,
+	})
+
+	var docs []DocumentInfo
+	for object := range objectsCh {
+		if object.Err != nil {
+			return nil, fmt.Errorf("列出对象错误: %v", object.Err)
+		}
+
+		docs = append(docs, DocumentInfo{
+			Name:         object.Key,
+			Size:         object.Size,
+			LastModified: object.LastModified.Format("2006-01-02 15:04:05"),
+			ContentType:  getContentTypeFromKey(object.Key),
+			URL:          fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, object.Key),
+		})
+	}
+
+	return docs, nil
 }

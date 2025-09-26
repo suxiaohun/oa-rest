@@ -26,6 +26,7 @@ var DocumentClient *minioClient  // 文档专用bucket客户端
 var MeetingClient *minioClient   // 会议专用bucket客户端
 var SharefileClient *minioClient // 分享文件专用bucket客户端
 var SignatureClient *minioClient // 电子签章专用bucket客户端
+var IncomingClient *minioClient // 收文专用bucket客户端
 
 // NewminioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
@@ -255,6 +256,13 @@ func InitMinioClient() {
 		log.Fatalf("init signature minio client failed: %v", err)
 	}
 	SignatureClient = signatureClient
+
+	// 初始化收文专用客户端（incoming bucket）
+	incomingClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "incoming", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init incoming minio client failed: %v", err)
+	}
+	IncomingClient = incomingClient
 }
 
 // UploadDocument 上传文档到documents bucket
@@ -374,6 +382,37 @@ func DeleteSignature(objectName string) error {
 		return fmt.Errorf("signature client not initialized")
 	}
 	return SignatureClient.DeleteObject(objectName)
+}
+
+// UploadIncoming 上传收文到incoming bucket
+func UploadIncoming(objectName string, data []byte, contentType string) (string, error) {
+	if IncomingClient == nil {
+		return "", fmt.Errorf("incoming client not initialized")
+	}
+	return IncomingClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// DownloadIncoming 从incoming bucket下载收文
+func DownloadIncoming(objectName string) ([]byte, error) {
+	if IncomingClient == nil {
+		return nil, fmt.Errorf("incoming client not initialized")
+	}
+
+	object, err := IncomingClient.Client.GetObject(context.Background(), "incoming", objectName, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("failed to get incoming file: %w", err)
+	}
+	defer object.Close()
+
+	return io.ReadAll(object)
+}
+
+// GenerateIncomingURL 生成收文访问URL
+func GenerateIncomingURL(objectName string) string {
+	if IncomingClient == nil {
+		return ""
+	}
+	return IncomingClient.GeneratePermanentURL(objectName)
 }
 
 // DownloadMeeting 从meeting bucket下载会议文件
