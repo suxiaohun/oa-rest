@@ -28,7 +28,7 @@ import (
 
 func main() {
 	// 现在所有时间操作都使用设置的时区
-	//initTimeZone()
+	initTimeZone()
 	config.InitEnv()
 	db, err := common.ConnectDb()
 	if err != nil {

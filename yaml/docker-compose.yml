@@ -22,7 +22,7 @@ services:
 
 
   oa-rest:
-    image: 47.92.71.9:5000/biz/oa-rest:v0.0.1-cfa01a95
+    image: 47.92.71.9:5000/biz/oa-rest:v1.0-a41426b
     container_name: oa-rest
     restart: unless-stopped
     ports:
@@ -39,7 +39,7 @@ services:
       - oa-network
 
   oa-web:
-    image: 47.92.71.9:5000/biz/oa-web:v0.0.1-cfa01a95
+    image: 47.92.71.9:5000/biz/oa-web:v0.0.1
     container_name: oa-web
     restart: unless-stopped
     ports:
