@@ -91,6 +91,8 @@ scp: image
 	@docker save -o oa-rest-${TAG}.tar ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 	@scp -P23888 oa-rest-${TAG}.tar root@60.208.118.42:/home/devops/images
 	@ssh -p23888 root@60.208.118.42 "docker load -i /home/devops/images/oa-rest-${TAG}.tar"
+	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: oa-rest:.*|image: ${TAG}|g\" /home/devops/docker-compose.yaml"
+	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d oa-rest --no-deps"
 
 .PHONY: init image build
 db-all: db-message db-task db-sharefile
