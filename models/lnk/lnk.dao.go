@@ -6,7 +6,7 @@ import (
 )
 
 func queryUserLnk(username string) (lnks []*Lnk, err error) {
-	if err = common.DB.SQL("select t2.* from user_lnk t1 left join lnk t2 on t1.lnk_id=t2.id where t1.username = ?", username).Find(&lnks); err != nil {
+	if err = common.DB.SQL("select t2.* from user_lnk t1 left join lnk t2 on t1.lnk_id=t2.id where t1.username = ? order by t1.id asc", username).Find(&lnks); err != nil {
 		return
 	}
 
