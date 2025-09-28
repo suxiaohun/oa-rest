@@ -2,10 +2,14 @@ package task
 
 import (
 	"errors"
+	"fmt"
+	"oa-rest/common"
+	"path/filepath"
+	"strconv"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
-	"oa-rest/common"
-	"strconv"
 )
 
 /*
@@ -297,6 +301,106 @@ func taskCenterHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+// UploadTaskPdfRequest - 上传任务PDF请求
+type UploadTaskPdfRequest struct {
+	TaskId int64 `form:"taskId" json:"taskId" binding:"required"` // 任务ID
+}
+
+// uploadTaskPdfHandler - 上传任务PDF的处理函数
+func uploadTaskPdfHandler(c *gin.Context) {
+	var res common.Response
+
+	// 获取任务ID
+	taskIdStr := c.PostForm("taskId")
+	if taskIdStr == "" {
+		res.Format(c, "任务ID不能为空")
+		return
+	}
+
+	taskId, err := strconv.ParseInt(taskIdStr, 10, 64)
+	if err != nil {
+		res.Format(c, "无效的任务ID")
+		return
+	}
+
+	// 检查任务是否存在
+	var existingTask Task
+	has, err := common.DB.ID(taskId).Get(&existingTask)
+	if err != nil {
+		res.Format(c, "查询任务失败: "+err.Error())
+		return
+	}
+	if !has {
+		res.Format(c, "任务不存在")
+		return
+	}
+
+	// 只允许上传进行中状态的任务的PDF
+	if existingTask.Status != 1 {
+		res.Format(c, "只能为进行中状态的任务上传PDF")
+		return
+	}
+
+	// 获取上传的文件
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		res.Format(c, "获取文件失败: "+err.Error())
+		return
+	}
+	defer file.Close()
+
+	// 验证文件类型
+	if header.Header.Get("Content-Type") != "application/pdf" {
+		res.Format(c, "只能上传PDF文件")
+		return
+	}
+
+	// 验证文件大小（限制为10MB）
+	if header.Size > 10*1024*1024 {
+		res.Format(c, "文件大小不能超过10MB")
+		return
+	}
+
+	// 读取文件内容
+	fileData := make([]byte, header.Size)
+	_, err = file.Read(fileData)
+	if err != nil {
+		res.Format(c, "读取文件失败: "+err.Error())
+		return
+	}
+
+	// 生成文件名：任务ID_时间戳_原文件名
+	fileExt := filepath.Ext(header.Filename)
+	objectName := fmt.Sprintf("task_%d_%d%s", taskId, time.Now().Unix(), fileExt)
+
+	// 上传到officialDocument bucket
+	s3Url, err := common.UploadOfficialDocument(objectName, fileData, "application/pdf")
+	if err != nil {
+		res.Format(c, "上传文件到S3失败: "+err.Error())
+		return
+	}
+
+	// 更新任务的s3_url字段
+	updates := map[string]interface{}{
+		"s3_url":        s3Url,
+		"operator":      c.GetString("username"),
+		"operator_name": c.GetString("realName"),
+	}
+
+	_, err = common.DB.Table("task").Where("id = ?", taskId).Update(updates)
+	if err != nil {
+		res.Format(c, "更新任务S3 URL失败: "+err.Error())
+		return
+	}
+
+	// 返回成功响应
+	res.Data = map[string]interface{}{
+		"taskId": taskId,
+		"s3Url":  s3Url,
+	}
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
@@ -304,4 +408,5 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
 	group.GET("/taskList", taskCenterHandler)
 	group.POST("/task/updateTask", updateTaskHandler)
+	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 }

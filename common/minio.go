@@ -22,11 +22,12 @@ type minioClient struct {
 }
 
 var MinioClient *minioClient
-var DocumentClient *minioClient  // 文档专用bucket客户端
-var MeetingClient *minioClient   // 会议专用bucket客户端
-var SharefileClient *minioClient // 分享文件专用bucket客户端
-var SignatureClient *minioClient // 电子签章专用bucket客户端
-var IncomingClient *minioClient // 收文专用bucket客户端
+var DocumentClient *minioClient         // 文档专用bucket客户端
+var MeetingClient *minioClient          // 会议专用bucket客户端
+var SharefileClient *minioClient        // 分享文件专用bucket客户端
+var SignatureClient *minioClient        // 电子签章专用bucket客户端
+var IncomingClient *minioClient         // 收文专用bucket客户端
+var OfficialDocumentClient *minioClient // 公文专用bucket客户端
 
 // NewminioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
@@ -263,6 +264,21 @@ func InitMinioClient() {
 		log.Fatalf("init incoming minio client failed: %v", err)
 	}
 	IncomingClient = incomingClient
+
+	// 初始化公文专用客户端（official-document bucket）
+	officialDocClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "official-document", config.MinioUseSSL)
+	if err != nil {
+		log.Fatalf("init officialDocument minio client failed: %v", err)
+	}
+	OfficialDocumentClient = officialDocClient
+
+	// 设置official-document存储桶为公开访问
+	err = officialDocClient.SetBucketPublic("official-document")
+	if err != nil {
+		log.Printf("设置official-document存储桶为公开访问失败: %v", err)
+	} else {
+		log.Println("official-document存储桶已设置为公开访问")
+	}
 }
 
 // UploadDocument 上传文档到documents bucket
@@ -413,6 +429,30 @@ func GenerateIncomingURL(objectName string) string {
 		return ""
 	}
 	return IncomingClient.GeneratePermanentURL(objectName)
+}
+
+// UploadOfficialDocument 上传公文到officialDocument bucket
+func UploadOfficialDocument(objectName string, data []byte, contentType string) (string, error) {
+	if OfficialDocumentClient == nil {
+		return "", fmt.Errorf("official document client not initialized")
+	}
+	return OfficialDocumentClient.UploadBytesFromMemory(objectName, data, contentType)
+}
+
+// UploadOfficialDocumentFile 上传公文文件到officialDocument bucket
+func UploadOfficialDocumentFile(objectName, filePath string) error {
+	if OfficialDocumentClient == nil {
+		return fmt.Errorf("official document client not initialized")
+	}
+	return OfficialDocumentClient.UploadFile(objectName, filePath)
+}
+
+// GenerateOfficialDocumentURL 生成公文访问URL
+func GenerateOfficialDocumentURL(objectName string) string {
+	if OfficialDocumentClient == nil {
+		return ""
+	}
+	return OfficialDocumentClient.GeneratePermanentURL(objectName)
 }
 
 // DownloadMeeting 从meeting bucket下载会议文件
