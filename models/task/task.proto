@@ -23,6 +23,8 @@ message Task{
   int64 level = 8 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 9 ;
+  //@inject_tag: xorm:"varchar(255)" form:"s3Url"
+  string s3Url = 10;
 
   // @inject_tag: xorm:"-" form:"attachmentList"
   repeated TaskAttachments attachmentList = 20;
