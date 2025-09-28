@@ -87,5 +87,9 @@ push: image
 	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 
 
+scp: image
+	@docker save -o oa-rest-${TAG}.tar ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
+	@scp -P23888 oa-rest-${TAG}.tar root@60.208.118.42:/home/devops/images
+
 .PHONY: init image build
 db-all: db-message db-task db-sharefile
