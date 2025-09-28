@@ -504,3 +504,41 @@ func CreateBucket(bucketName string, public bool) (*minioClient, error) {
 
 	return newClient, nil
 }
+
+// UploadToDynamicBucket 上传文件到指定的动态bucket
+func UploadToDynamicBucket(bucketName string, objectName string, data []byte, contentType string) (string, error) {
+	// 创建临时客户端用于动态bucket上传
+	tempClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, bucketName, config.MinioUseSSL)
+	if err != nil {
+		return "", fmt.Errorf("failed to create temp client for bucket %s: %w", bucketName, err)
+	}
+	
+	// 确保bucket存在，如果不存在则创建
+	exists, err := tempClient.Client.BucketExists(context.Background(), bucketName)
+	if err != nil {
+		return "", fmt.Errorf("failed to check bucket existence: %w", err)
+	}
+	if !exists {
+		err = tempClient.Client.MakeBucket(context.Background(), bucketName, minio.MakeBucketOptions{})
+		if err != nil {
+			return "", fmt.Errorf("failed to create bucket %s: %w", bucketName, err)
+		}
+		log.Printf("Created new bucket: %s\n", bucketName)
+	}
+	
+	// 直接使用MinIO客户端上传，指定正确的bucket名称
+	reader := bytes.NewReader(data)
+	objectSize := int64(len(data))
+
+	info, err := tempClient.Client.PutObject(context.Background(), bucketName, objectName, reader, objectSize, minio.PutObjectOptions{
+		ContentType: contentType,
+	})
+	if err != nil {
+		return "", fmt.Errorf("failed to upload object to bucket %s: %w", bucketName, err)
+	}
+
+	log.Printf("Successfully uploaded %s to bucket %s, ETag: %s\n", objectName, bucketName, info.ETag)
+	
+	// 根据MinIO配置，返回文件URL
+	return fmt.Sprintf("http://%s/%s/%s", tempClient.Client.EndpointURL().Host, bucketName, objectName), nil
+}

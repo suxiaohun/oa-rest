@@ -100,10 +100,10 @@ func UploadDocumentHandler(c *gin.Context) {
 		}
 	case "fulture":
 		// 文化园地文件上传到fulture bucket
-		url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
+		url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 	default:
-		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
-		url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
+		// 对于动态bucket（如user-001, user_001等），使用动态bucket上传方法
+		url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 	}
 
 	if uploadErr != nil {
@@ -374,9 +374,12 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 			} else {
 				url, uploadErr = common.UploadMeeting(fileName, buffer, contentType)
 			}
+		case "fulture":
+			// 文化园地文件上传到fulture bucket
+			url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 		default:
-			// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
-			url, uploadErr = common.MinioClient.UploadBytesFromMemory(fileName, buffer, contentType)
+			// 对于动态bucket（如user-001, user_001等），使用动态bucket上传方法
+			url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 		}
 
 		if uploadErr != nil {
