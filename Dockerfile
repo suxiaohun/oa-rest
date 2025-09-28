@@ -3,5 +3,5 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 RUN apk add --no-cache tzdata
 ENV TZ=Asia/Shanghai
 ADD oa-rest /
-COPY .env /
+COPY .env.prod /.env
 ENTRYPOINT ["/oa-rest"]
