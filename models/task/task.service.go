@@ -31,10 +31,10 @@ func newTaskHandler(c *gin.Context) {
 	switch req.Type {
 	case 1: // 公文
 		err = req.SavTask(c)
-	case 2: // 请假
-		err = errors.New("该类型还不支持！")
-	case 3: // 提案
+	case 2: // 提案
 		err = req.SavTask(c)
+	case 3: // 请假
+		err = errors.New("该类型还不支持！")
 	default:
 		err = errors.New("该类型还不支持！")
 	}
@@ -225,10 +225,10 @@ type TaskCenterRequest struct {
 
 // TaskCenterResponse - task-center 接口响应结构
 type TaskCenterResponse struct {
-	Total    int64   `json:"total"`     // 总记录数
-	Page     int64   `json:"page"`      // 当前页码
-	PageSize int64   `json:"pageSize"`  // 每页数量
-	List     []*Task `json:"list"`      // 任务列表
+	Total    int64   `json:"total"`    // 总记录数
+	Page     int64   `json:"page"`     // 当前页码
+	PageSize int64   `json:"pageSize"` // 每页数量
+	List     []*Task `json:"list"`     // 任务列表
 }
 
 // taskCenterHandler - 获取 task 表数据的处理器
