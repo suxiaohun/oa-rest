@@ -87,12 +87,22 @@ push: image
 	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 
 
-scp: image
-	@docker save -o oa-rest-${TAG}.tar ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
-	@scp -P23888 oa-rest-${TAG}.tar root@60.208.118.42:/home/devops/images
-	@ssh -p23888 root@60.208.118.42 "docker load -i /home/devops/images/oa-rest-${TAG}.tar"
-	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: 47.92.71.9:5000/biz/oa-rest:v1.0:.*|image: ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
-	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d oa-rest --no-deps"
+image2:
+	@docker build -t ${MODULE}:${TAG} .
+	@echo ${MODULE}:${TAG}
+
+
+scp: image2
+	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
+	@scp -P23888 ${MODULE}-${TAG}.tar root@60.208.118.42:/home/devops/images
+	@ssh -p23888 root@60.208.118.42 "docker load -i /home/devops/images/${MODULE}-${TAG}.tar"
+	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
+	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
+
+deploy:
+	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
+	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
+
 
 .PHONY: init image build
 db-all: db-message db-task db-sharefile
