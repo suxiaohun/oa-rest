@@ -1,6 +1,19 @@
 version: '3.8'
 
 services:
+  minio:
+    image: minio/minio:release.20250723
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: mkx
+      MINIO_ROOT_PASSWORD: mkx@2025
+    volumes:
+      - /data/minio:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
   postgres:
     image: 47.92.71.9:5000/infra/postgres:13.22
     container_name: my_postgres_db
