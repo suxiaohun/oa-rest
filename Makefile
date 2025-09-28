@@ -46,6 +46,8 @@ gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile
 
 
 
+db-document:
+	@go run models/document/syncdb/main.go
 db-task:
 	@go run models/task/syncdb/main.go
 
@@ -88,6 +90,7 @@ push: image
 scp: image
 	@docker save -o oa-rest-${TAG}.tar ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 	@scp -P23888 oa-rest-${TAG}.tar root@60.208.118.42:/home/devops/images
+	@ssh -p23888 root@60.208.118.42 "docker load -i /home/devops/images/oa-rest-${TAG}.tar"
 
 .PHONY: init image build
 db-all: db-message db-task db-sharefile
