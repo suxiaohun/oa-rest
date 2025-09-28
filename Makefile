@@ -66,9 +66,7 @@ db-lnk:
 db-sharefile:
 	@go run models/sharefile/syncdb/main.go
 
-db-all: db-message db-task db-sharefile
-
-
+db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile
 
 
 run:
