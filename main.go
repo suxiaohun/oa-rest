@@ -6,6 +6,7 @@ import (
 	"oa-rest/config"
 	"oa-rest/middleware"
 	"oa-rest/models/dashboard"
+	"oa-rest/models/docindex"
 	"oa-rest/models/docqa"
 	"oa-rest/models/document"
 	"oa-rest/models/gendoc"
@@ -107,6 +108,9 @@ func main() {
 	apiV1.POST("/docqa/ask", docqa.AskHandler)
 	apiV1.POST("/docqa/selectAndAskForm", docqa.SelectAndAskFormHandler)
 	apiV1.POST("/docqa/askForm", docqa.AskFormHandler)
+
+	// 文档索引服务
+	docindex.RegisterRoutes(apiV1)
 
 	// 公文生成服务（公开接口，不需要JWT）
 	apiV1.GET("/templates", document.GetTemplatesHandler)

@@ -31,6 +31,7 @@ var (
 	AIHttpClient          *Client
 	LocalQueryHttpClient *Client
 	DocQAHttpClient      *Client
+	DocIndexHttpClient   *Client
 )
 
 // NewClient 创建新的HTTP客户端
@@ -214,4 +215,10 @@ func InitAIClient() {
 	docQAClient := NewClient(docQAUrl)
 	docQAClient.SetHeader("Accept", "application/json")
 	DocQAHttpClient = docQAClient
+
+	// 初始化文档索引服务客户端
+	docIndexUrl := "http://60.208.118.42:30006"
+	docIndexClient := NewClient(docIndexUrl)
+	docIndexClient.SetHeader("Accept", "application/json")
+	DocIndexHttpClient = docIndexClient
 }
