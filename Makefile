@@ -87,7 +87,8 @@ push: image
 	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 
 
-image2:
+image2: build
+	@rm -rf ${MODULE}-*.tar
 	@docker build -t ${MODULE}:${TAG} .
 	@echo ${MODULE}:${TAG}
 
