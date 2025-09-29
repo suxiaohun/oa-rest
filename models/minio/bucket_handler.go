@@ -37,14 +37,14 @@ func CreateBucketHandler(c *gin.Context) {
 	}
 
 	// 检查是否为系统保留的bucket
-	if isSystemBucket(req.BucketName) {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"code":    400,
-			"message": "不能创建系统保留的bucket名称: " + req.BucketName,
-			"data":    nil,
-		})
-		return
-	}
+	//if isSystemBucket(req.BucketName) {
+	//	c.JSON(http.StatusBadRequest, gin.H{
+	//		"code":    400,
+	//		"message": "不能创建系统保留的bucket名称: " + req.BucketName,
+	//		"data":    nil,
+	//	})
+	//	return
+	//}
 
 	// 创建新的MinIO客户端连接到指定的bucket
 	_, err := common.CreateBucket(req.BucketName, req.Public)
