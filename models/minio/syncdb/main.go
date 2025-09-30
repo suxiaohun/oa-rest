@@ -29,7 +29,7 @@ func main() {
 		"meeting",
 		"sharefile",
 		"documents",
-		"fulture",
+		"culture",
 		"incoming",
 		"official-document",
 		"signature",

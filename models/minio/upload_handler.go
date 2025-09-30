@@ -98,8 +98,8 @@ func UploadDocumentHandler(c *gin.Context) {
 		} else {
 			url, uploadErr = common.UploadMeeting(fileName, buffer, contentType)
 		}
-	case "fulture":
-		// 文化园地文件上传到fulture bucket
+	case "culture":
+		// 文化园地文件上传到culture
 		url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 	default:
 		// 对于动态bucket（如user-001, user_001等），使用动态bucket上传方法
@@ -374,8 +374,8 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 			} else {
 				url, uploadErr = common.UploadMeeting(fileName, buffer, contentType)
 			}
-		case "fulture":
-			// 文化园地文件上传到fulture bucket
+		case "culture":
+			// 文化园地文件上传到culture
 			url, uploadErr = common.UploadToDynamicBucket(bucketName, fileName, buffer, contentType)
 		default:
 			// 对于动态bucket（如user-001, user_001等），使用动态bucket上传方法
@@ -409,7 +409,7 @@ func BatchUploadDocumentsHandler(c *gin.Context) {
 // 辅助函数
 func isValidBucket(bucketName string) bool {
 	switch bucketName {
-	case "test", "documents", "meeting", "fulture":
+	case "test", "documents", "meeting", "culture":
 		return true
 	default:
 		// 对于动态bucket，检查名称是否符合规范
