@@ -78,6 +78,11 @@ func main() {
 	taskTemplateService := task.NewTaskTemplateService(taskTemplateDao)
 	taskTemplateService.RegisterRoutes(apiV1)
 
+	// 注册任务附件服务
+	taskAttachmentsDao := task.NewTaskAttachmentsDAO(db)
+	taskAttachmentsService := task.NewTaskAttachmentsService(taskAttachmentsDao)
+	taskAttachmentsService.RegisterRoutes(apiV1)
+
 	// fileinfo
 	fileInfoDao := document.NewFileInfoDAO(db)
 	fileInfoService := document.NewFileInfoService(fileInfoDao)
