@@ -1,11 +1,13 @@
 package docindex
 
 import (
+	"fmt"
+	"oa-rest/config"
 	"os"
 	"strings"
 
-	"oa-rest/common"
 	"github.com/gin-gonic/gin"
+	"oa-rest/common"
 )
 
 // UploadDocumentHandler 上传文档索引处理器
@@ -44,14 +46,12 @@ func UploadDocumentHandler(c *gin.Context) {
 	}
 
 	// 调用文档索引服务
-	service := NewDocIndexService()
-	result, err := service.UploadAndIndexDocument(file, authToken)
+	err = common.AIHttpClient.PostFile(config.AIUrl+":30006/upload_document", file)
 	if err != nil {
-		res.Format(c, "文档索引失败: "+err.Error())
+		res.Format(c, fmt.Sprintf("调用文档索引服务失败: %v", err))
 		return
 	}
 
-	res.Data = result
 	res.Format(c)
 }
 

@@ -33,6 +33,7 @@ func main() {
 		"incoming",
 		"official-document",
 		"signature",
+		"task-attachments",
 	}
 
 	for _, bucket := range buckets {

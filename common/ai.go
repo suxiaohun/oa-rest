@@ -28,7 +28,7 @@ type Client struct {
 }
 
 var (
-	AIHttpClient          *Client
+	AIHttpClient         *Client
 	LocalQueryHttpClient *Client
 	DocQAHttpClient      *Client
 	DocIndexHttpClient   *Client
@@ -161,6 +161,64 @@ func (c *Client) PostForm(endpoint string, formData map[string]string, files map
 	defer resp.Body.Close()
 
 	return c.parseJSONResponse(resp, result)
+}
+
+func (c *Client) PostFile(endpoint string, file *multipart.FileHeader) error {
+	src, err := file.Open()
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+
+	// 准备请求体
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+
+	// 创建文件部分
+	part, err := writer.CreateFormFile("file", file.Filename)
+	if err != nil {
+		return fmt.Errorf("创建表单文件失败: %v", err)
+	}
+
+	// 拷贝文件内容
+	_, err = io.Copy(part, src)
+	if err != nil {
+		return fmt.Errorf("拷贝文件内容失败: %v", err)
+	}
+
+	// 关闭writer
+	err = writer.Close()
+	if err != nil {
+		return fmt.Errorf("关闭multipart写入器失败: %v", err)
+	}
+
+	// 创建请求
+	req, err := http.NewRequest("POST", endpoint, body)
+	if err != nil {
+		return fmt.Errorf("创建请求失败: %v", err)
+	}
+
+	// 设置Content-Type
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+
+	// 发送请求
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("发送请求失败: %v", err)
+	}
+	defer resp.Body.Close()
+
+	// 读取并打印响应
+	respBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("读取响应失败: %v", err)
+	}
+
+	fmt.Printf("响应状态码: %d\n", resp.StatusCode)
+	fmt.Printf("响应内容: %s\n", respBody)
+
+	return nil
 }
 
 // buildURL 构建完整的URL
