@@ -24,36 +24,20 @@ type minioClient struct {
 var MinioClient *minioClient
 var DocumentClient *minioClient         // 文档专用bucket客户端
 var MeetingClient *minioClient          // 会议专用bucket客户端
-var SharefileClient *minioClient        // 分享文件专用bucket客户端
+var ShareFileClient *minioClient        // 分享文件专用bucket客户端
 var SignatureClient *minioClient        // 电子签章专用bucket客户端
 var IncomingClient *minioClient         // 收文专用bucket客户端
 var OfficialDocumentClient *minioClient // 公文专用bucket客户端
 
-// NewminioClient 创建MinIO客户端
+// newMinioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
 	// 初始化MinIO客户端
 	Client, err := minio.New(endpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
 		Secure: useSSL,
 	})
-	log.Println(endpoint, accessKey, secretKey, bucket, useSSL)
 	if err != nil {
 		return nil, fmt.Errorf("创建MinIO客户端失败: %v", err)
-	}
-
-	// 检查桶是否存在，不存在则创建
-	ctx := context.Background()
-	exists, err := Client.BucketExists(ctx, bucket)
-	if err != nil {
-		return nil, fmt.Errorf("检查桶存在失败: %v", err)
-	}
-
-	if !exists {
-		err = Client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{})
-		if err != nil {
-			return nil, fmt.Errorf("创建桶失败: %v", err)
-		}
-		fmt.Printf("桶 %s 创建成功\n", bucket)
 	}
 
 	return &minioClient{
@@ -73,6 +57,79 @@ func (m *minioClient) UploadFile(objectName, filePath string) error {
 	}
 
 	fmt.Printf("文件上传成功: %s (大小: %d bytes)\n", objectName, info.Size)
+	return nil
+}
+
+// UploadFile 上传文件
+func (m *minioClient) DeleteBucket(bucketName string) error {
+	ctx := context.Background()
+
+	// 1. 检查Bucket是否存在
+	exists, err := m.Client.BucketExists(ctx, bucketName)
+	if err != nil {
+		return fmt.Errorf("检查Bucket存在失败: %v", err)
+	}
+	if !exists {
+		return fmt.Errorf("Bucket '%s' 不存在", bucketName)
+	}
+
+	// 2. 删除所有对象
+	err = deleteAllObjects(m.Client, bucketName)
+	if err != nil {
+		return fmt.Errorf("删除对象失败: %v", err)
+	}
+
+	// 3. 删除所有未完成的分段上传
+	err = deleteAllIncompleteUploads(m.Client, bucketName)
+	if err != nil {
+		return fmt.Errorf("删除未完成上传失败: %v", err)
+	}
+
+	// 4. 删除Bucket
+	err = m.Client.RemoveBucket(ctx, bucketName)
+	if err != nil {
+		return fmt.Errorf("删除Bucket失败: %v", err)
+	}
+
+	return nil
+}
+func deleteAllObjects(client *minio.Client, bucketName string) error {
+	ctx := context.Background()
+
+	// 创建对象通道
+	objectCh := client.ListObjects(ctx, bucketName, minio.ListObjectsOptions{
+		Recursive: true,
+	})
+
+	// 批量删除错误通道
+	errorCh := client.RemoveObjects(ctx, bucketName, objectCh, minio.RemoveObjectsOptions{})
+
+	// 检查删除错误
+	for e := range errorCh {
+		return fmt.Errorf("删除对象失败: %v", e.Err)
+	}
+
+	return nil
+}
+
+func deleteAllIncompleteUploads(client *minio.Client, bucketName string) error {
+	ctx := context.Background()
+
+	// 列出所有未完成的上传
+	uploadCh := client.ListIncompleteUploads(ctx, bucketName, "", true)
+
+	// 删除每个未完成的上传
+	for upload := range uploadCh {
+		if upload.Err != nil {
+			return fmt.Errorf("列出未完成上传失败: %v", upload.Err)
+		}
+
+		err := client.RemoveIncompleteUpload(ctx, bucketName, upload.Key)
+		if err != nil {
+			return fmt.Errorf("删除未完成上传失败: %v", err)
+		}
+	}
+
 	return nil
 }
 
@@ -249,7 +306,7 @@ func InitMinioClient() {
 	if err != nil {
 		log.Fatalf("init sharefile minio client failed: %v", err)
 	}
-	SharefileClient = sharefileClient
+	ShareFileClient = sharefileClient
 
 	// 初始化电子签章专用客户端（signature bucket）
 	signatureClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "signature", config.MinioUseSSL)
@@ -271,14 +328,6 @@ func InitMinioClient() {
 		log.Fatalf("init officialDocument minio client failed: %v", err)
 	}
 	OfficialDocumentClient = officialDocClient
-
-	// 设置official-document存储桶为公开访问
-	err = officialDocClient.SetBucketPublic("official-document")
-	if err != nil {
-		log.Printf("设置official-document存储桶为公开访问失败: %v", err)
-	} else {
-		log.Println("official-document存储桶已设置为公开访问")
-	}
 }
 
 // UploadDocument 上传文档到documents bucket
@@ -354,18 +403,18 @@ func UploadMeetingAudio(objectName, filePath string) error {
 
 // UploadSharefile 上传分享文件到sharefile bucket
 func UploadSharefile(objectName string, data []byte, contentType string) (string, error) {
-	if SharefileClient == nil {
+	if ShareFileClient == nil {
 		return "", fmt.Errorf("sharefile client not initialized")
 	}
-	return SharefileClient.UploadBytesFromMemory(objectName, data, contentType)
+	return ShareFileClient.UploadBytesFromMemory(objectName, data, contentType)
 }
 
 // UploadSharefileFile 上传分享文件到sharefile bucket
 func UploadSharefileFile(objectName, filePath string) error {
-	if SharefileClient == nil {
+	if ShareFileClient == nil {
 		return fmt.Errorf("sharefile client not initialized")
 	}
-	return SharefileClient.UploadFile(objectName, filePath)
+	return ShareFileClient.UploadFile(objectName, filePath)
 }
 
 // UploadSignature 上传电子签章到signature bucket
@@ -487,22 +536,21 @@ func GenerateMeetingURL(objectName string) string {
 }
 
 // CreateBucket 创建新的bucket
-func CreateBucket(bucketName string, public bool) (*minioClient, error) {
-	// 使用现有的配置创建新的客户端
-	newClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, bucketName, config.MinioUseSSL)
+func CreateBucket(bucketName string, public bool) error {
+	err := MinioClient.Client.MakeBucket(context.Background(), bucketName, minio.MakeBucketOptions{})
 	if err != nil {
-		return nil, fmt.Errorf("创建bucket客户端失败: %v", err)
+		return err
 	}
 
 	// 如果需要设置为公开访问
 	if public {
-		err = newClient.SetBucketPublic(bucketName)
+		err = MinioClient.SetBucketPublic(bucketName)
 		if err != nil {
-			return nil, fmt.Errorf("设置bucket为公开访问失败: %v", err)
+			return fmt.Errorf("设置bucket: %s为公开访问失败: %v", bucketName, err)
 		}
 	}
 
-	return newClient, nil
+	return nil
 }
 
 // UploadToDynamicBucket 上传文件到指定的动态bucket
@@ -512,7 +560,7 @@ func UploadToDynamicBucket(bucketName string, objectName string, data []byte, co
 	if err != nil {
 		return "", fmt.Errorf("failed to create temp client for bucket %s: %w", bucketName, err)
 	}
-	
+
 	// 确保bucket存在，如果不存在则创建
 	exists, err := tempClient.Client.BucketExists(context.Background(), bucketName)
 	if err != nil {
@@ -525,7 +573,7 @@ func UploadToDynamicBucket(bucketName string, objectName string, data []byte, co
 		}
 		log.Printf("Created new bucket: %s\n", bucketName)
 	}
-	
+
 	// 直接使用MinIO客户端上传，指定正确的bucket名称
 	reader := bytes.NewReader(data)
 	objectSize := int64(len(data))
@@ -538,7 +586,7 @@ func UploadToDynamicBucket(bucketName string, objectName string, data []byte, co
 	}
 
 	log.Printf("Successfully uploaded %s to bucket %s, ETag: %s\n", objectName, bucketName, info.ETag)
-	
+
 	// 根据MinIO配置，返回文件URL
 	return fmt.Sprintf("http://%s/%s/%s", tempClient.Client.EndpointURL().Host, bucketName, objectName), nil
 }

@@ -56,7 +56,6 @@ func main() {
 	minioService.RegisterRoutes(apiV1)
 
 	if config.JwtEnabled {
-		log.Println(11111)
 		apiV1.Use(middleware.JWT()) // token 验证
 	}
 	// 需要鉴权的写在这里
