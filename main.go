@@ -79,8 +79,8 @@ func main() {
 	taskTemplateService.RegisterRoutes(apiV1)
 
 	// 注册任务附件服务
-	taskAttachmentsDao := task.NewTaskAttachmentsDAO(db)
-	taskAttachmentsService := task.NewTaskAttachmentsService(taskAttachmentsDao)
+	taskAttachmentsDao := task.NewTaskAttachmentDAO(db)
+	taskAttachmentsService := task.NewTaskAttachmentService(taskAttachmentsDao)
 	taskAttachmentsService.RegisterRoutes(apiV1)
 
 	// fileinfo
@@ -92,6 +92,10 @@ func main() {
 	supervisionDao := task.NewTaskSupervisionDAO(db)
 	supervisionService := task.NewTaskSupervisionService(supervisionDao)
 	supervisionService.RegisterRoutes(apiV1)
+
+	incomingDao := incoming.NewIncomingDocumentDAO(db)
+	incomingService := incoming.NewIncomingDocumentService(incomingDao)
+	incomingService.RegisterRoutes(apiV1)
 
 	// message
 	messageDao := message.NewMessageDAO(db)

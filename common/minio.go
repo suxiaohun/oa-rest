@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/url"
 	"oa-rest/config"
 	"strings"
@@ -131,6 +132,40 @@ func deleteAllIncompleteUploads(client *minio.Client, bucketName string) error {
 	}
 
 	return nil
+}
+
+func (m *minioClient) UploadFromFileHeader(ctx context.Context, bucketName string, fileHeader *multipart.FileHeader) (string, error) {
+	// 1. 检查存储桶是否存在，不存在则创建
+	exists, err := m.Client.BucketExists(ctx, bucketName)
+	if err != nil || !exists {
+		return "", fmt.Errorf("检查存储桶失败: %v", err)
+	}
+
+	// 2. 打开上传的文件
+	file, err := fileHeader.Open()
+	if err != nil {
+		return "", fmt.Errorf("打开文件失败: %v", err)
+	}
+	defer file.Close()
+
+	// 3. 上传文件到MinIO
+	//objectName := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+	objectName := fileHeader.Filename
+	contentType := fileHeader.Header.Get("Content-Type")
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+
+	_, err = m.Client.PutObject(ctx, bucketName, objectName, file, fileHeader.Size, minio.PutObjectOptions{
+		ContentType: contentType,
+	})
+	if err != nil {
+		return "", fmt.Errorf("上传文件失败: %v", err)
+	}
+
+	// 4. 返回文件URL（根据你的MinIO配置可能需要调整）
+	fileURL := fmt.Sprintf("http://%s/%s/%s", config.MinioEndpoint, bucketName, objectName)
+	return fileURL, nil
 }
 
 // 上传时设置正确的Content-Type

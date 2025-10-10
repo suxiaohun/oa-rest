@@ -25,9 +25,11 @@ message Task{
   string endTime = 9 ;
   //@inject_tag: xorm:"varchar(255)" form:"s3Url"
   string s3Url = 10;
+  //@inject_tag: xorm:"-" form:"item"
+  TaskItem item=11;
 
   // @inject_tag: xorm:"-" form:"attachmentList"
-  repeated TaskAttachments attachmentList = 20;
+  repeated TaskAttachment attachmentList = 20;
   // @inject_tag: xorm:"-" form:"nodeList"
   repeated TaskNode nodeList = 21;
   // @inject_tag: xorm:"-" form:"commentList"
@@ -47,7 +49,43 @@ message Task{
   string operatorName=84;
 }
 
-message TaskAttachments {
+// 附加表，暂时给收文用
+message TaskItem {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1;
+  // 接收单位的文档编号
+  //@inject_tag: xorm:"varchar" form:"number"
+  string number = 2; //
+  //@inject_tag: xorm:"varchar notnull" form:"fileTitle"
+  string fileTitle = 3; // 来文标题
+  //@inject_tag: xorm:"varchar" form:"fileNumber"
+  string fileNumber = 4; // 来文编号
+  //@inject_tag: xorm:"varchar" form:"fileDept"
+  string fileDept = 5; // 来文单位
+  //@inject_tag: xorm:"varchar(32)" form:"fileDate"
+  string fileDate = 6; // 来文日期
+  // task的id
+  //@inject_tag: xorm:"int notnull" form:"pid"
+  int64 pid = 7;
+  // 状态：1=pending，2=已结束
+  //@inject_tag: xorm:"int notnull default 1" form:"status"
+  int32 status = 11;
+
+  //@inject_tag: xorm:"text" form:"remarks"
+  string remarks = 16; // 备注
+
+  //处理期限
+  //@inject_tag: xorm:"varchar" form:"endTime"
+  string endTime = 17;
+  //创建时间
+  //@inject_tag: xorm:"varchar notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar notnull updated"
+  string updateTime = 82;
+}
+
+message TaskAttachment {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"taskId"
@@ -56,6 +94,9 @@ message TaskAttachments {
   string fileName = 3 ;
   //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
   string fileUrl = 4 ;
+  // 1附件，2主文件（给收文用）
+  //@inject_tag: xorm:"int default 1" form:"type"
+  int64 type = 5 ;
 
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"

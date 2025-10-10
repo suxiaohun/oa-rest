@@ -65,11 +65,26 @@ func uploadHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+/*
+	新增收文接口
+
+1.保存收文信息
+
+	自动生成收文编号
+
+2.保存正文和附件信息
+3.保存task信息
+*/
+func addIncomingDocumentHandler(c *gin.Context) {
+
+}
+
 // RegisterRoutes 注册收文管理路由（简化版，只保留上传接口）
 func RegisterRoutes(router *gin.RouterGroup) {
 	incomingGroup := router.Group("/incoming")
-	{
-		// 文件上传解析接口（唯一接口）
-		incomingGroup.POST("/upload", uploadHandler)
-	}
+
+	// 文件上传解析接口（唯一接口）
+	incomingGroup.POST("/upload", uploadHandler)
+	incomingGroup.POST("/addDocumentAndTask", addIncomingDocumentHandler)
+
 }

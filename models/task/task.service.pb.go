@@ -136,24 +136,24 @@ func (s *TaskService) getPageHandler(c *gin.Context) {
 	})
 }
 
-type TaskAttachmentsService struct {
-	dao *TaskAttachmentsDAO
+type TaskItemService struct {
+	dao *TaskItemDAO
 }
 
-func NewTaskAttachmentsService(dao *TaskAttachmentsDAO) *TaskAttachmentsService {
-	return &TaskAttachmentsService{dao: dao}
+func NewTaskItemService(dao *TaskItemDAO) *TaskItemService {
+	return &TaskItemService{dao: dao}
 }
 
-func (s *TaskAttachmentsService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskAttachments", s.createHandler)
-	group.POST("/task/updTaskAttachments", s.updateHandler)
-	group.POST("/task/delTaskAttachments", s.deleteHandler)
-	group.GET("/task/getTaskAttachments", s.getAllHandler)
+func (s *TaskItemService) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTaskItem", s.createHandler)
+	group.POST("/task/updTaskItem", s.updateHandler)
+	group.POST("/task/delTaskItem", s.deleteHandler)
+	group.GET("/task/getTaskItem", s.getAllHandler)
 }
 
-func (s *TaskAttachmentsService) createHandler(c *gin.Context) {
+func (s *TaskItemService) createHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskAttachments
+	var req TaskItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -167,7 +167,7 @@ func (s *TaskAttachmentsService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentsService) getHandler(c *gin.Context) {
+func (s *TaskItemService) getHandler(c *gin.Context) {
 	var res common.Response
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -185,7 +185,7 @@ func (s *TaskAttachmentsService) getHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentsService) getAllHandler(c *gin.Context) {
+func (s *TaskItemService) getAllHandler(c *gin.Context) {
 	var res common.Response
 	results, err := s.dao.GetAll(c.Request.Context())
 	if err != nil {
@@ -197,9 +197,9 @@ func (s *TaskAttachmentsService) getAllHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentsService) updateHandler(c *gin.Context) {
+func (s *TaskItemService) updateHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskAttachments
+	var req TaskItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -217,9 +217,9 @@ func (s *TaskAttachmentsService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentsService) deleteHandler(c *gin.Context) {
+func (s *TaskItemService) deleteHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskAttachments
+	var req TaskItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		res.Format(c, err.Error())
 		return
@@ -237,7 +237,134 @@ func (s *TaskAttachmentsService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentsService) getPageHandler(c *gin.Context) {
+func (s *TaskItemService) getPageHandler(c *gin.Context) {
+	var res common.Response
+	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
+	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
+
+	if pageNum <= 0 {
+		pageNum = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 10
+	}
+
+	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":  records,
+		"total": total,
+		"page":  pageNum,
+		"size":  pageSize,
+	})
+}
+
+type TaskAttachmentService struct {
+	dao *TaskAttachmentDAO
+}
+
+func NewTaskAttachmentService(dao *TaskAttachmentDAO) *TaskAttachmentService {
+	return &TaskAttachmentService{dao: dao}
+}
+
+func (s *TaskAttachmentService) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTaskAttachment", s.createHandler)
+	group.POST("/task/updTaskAttachment", s.updateHandler)
+	group.POST("/task/delTaskAttachment", s.deleteHandler)
+	group.GET("/task/getTaskAttachment", s.getAllHandler)
+}
+
+func (s *TaskAttachmentService) createHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskAttachment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskAttachmentService) getHandler(c *gin.Context) {
+	var res common.Response
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+
+	result, err := s.dao.GetByID(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	res.Data = result
+	res.Format(c)
+}
+
+func (s *TaskAttachmentService) getAllHandler(c *gin.Context) {
+	var res common.Response
+	results, err := s.dao.GetAll(c.Request.Context())
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = results
+	res.Format(c)
+}
+
+func (s *TaskAttachmentService) updateHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskAttachment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskAttachmentService) deleteHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskAttachment
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskAttachmentService) getPageHandler(c *gin.Context) {
 	var res common.Response
 	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
 	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)

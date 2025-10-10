@@ -83,72 +83,145 @@ func (dao *TaskDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*
 	return records, total, nil
 }
 
-type TaskAttachmentsDAO struct {
+type TaskItemDAO struct {
 	engine *xorm.Engine
 }
 
-func NewTaskAttachmentsDAO(engine *xorm.Engine) *TaskAttachmentsDAO {
-	return &TaskAttachmentsDAO{engine: engine}
+func NewTaskItemDAO(engine *xorm.Engine) *TaskItemDAO {
+	return &TaskItemDAO{engine: engine}
 }
 
-func (dao *TaskAttachmentsDAO) Init() error {
-	return dao.engine.Sync2(new(TaskAttachments))
+func (dao *TaskItemDAO) Init() error {
+	return dao.engine.Sync2(new(TaskItem))
 }
 
-func (dao *TaskAttachmentsDAO) Create(ctx context.Context, record *TaskAttachments) error {
+func (dao *TaskItemDAO) Create(ctx context.Context, record *TaskItem) error {
 	_, err := dao.engine.Insert(record)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "taskattachments", err)
+		log.Printf("Create %s failed: %%v", "taskitem", err)
 	}
 	return err
 }
 
-func (dao *TaskAttachmentsDAO) GetByID(ctx context.Context, id int64) (*TaskAttachments, error) {
-	var record TaskAttachments
+func (dao *TaskItemDAO) GetByID(ctx context.Context, id int64) (*TaskItem, error) {
+	var record TaskItem
 	has, err := dao.engine.ID(id).Get(&record)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "taskattachments", err)
+		log.Printf("Get %s by ID failed: %%v", "taskitem", err)
 		return nil, err
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "taskattachments")
+		return nil, fmt.Errorf("%s not found", "taskitem")
 	}
 	return &record, nil
 }
 
-func (dao *TaskAttachmentsDAO) GetAll(ctx context.Context) ([]*TaskAttachments, error) {
-	var records []*TaskAttachments
+func (dao *TaskItemDAO) GetAll(ctx context.Context) ([]*TaskItem, error) {
+	var records []*TaskItem
 	err := dao.engine.OrderBy("id desc").Find(&records)
 	if err != nil {
-		log.Printf("Get all %s failed: %%v", "taskattachments", err)
+		log.Printf("Get all %s failed: %%v", "taskitem", err)
 	}
 	return records, err
 }
 
-func (dao *TaskAttachmentsDAO) Update(ctx context.Context, record *TaskAttachments) error {
+func (dao *TaskItemDAO) Update(ctx context.Context, record *TaskItem) error {
 	_, err := dao.engine.ID(record.Id).Update(record)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "taskattachments", err)
+		log.Printf("Update %s failed: %%v", "taskitem", err)
 	}
 	return err
 }
 
-func (dao *TaskAttachmentsDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&TaskAttachments{})
+func (dao *TaskItemDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskItem{})
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "taskattachments", err)
+		log.Printf("Delete %s failed: %%v", "taskitem", err)
 	}
 	return err
 }
 
-func (dao *TaskAttachmentsDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskAttachments, int64, error) {
-	var records []*TaskAttachments
+func (dao *TaskItemDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskItem, int64, error) {
+	var records []*TaskItem
 	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	total, err := dao.engine.Count(&TaskAttachments{})
+	total, err := dao.engine.Count(&TaskItem{})
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return records, total, nil
+}
+
+type TaskAttachmentDAO struct {
+	engine *xorm.Engine
+}
+
+func NewTaskAttachmentDAO(engine *xorm.Engine) *TaskAttachmentDAO {
+	return &TaskAttachmentDAO{engine: engine}
+}
+
+func (dao *TaskAttachmentDAO) Init() error {
+	return dao.engine.Sync2(new(TaskAttachment))
+}
+
+func (dao *TaskAttachmentDAO) Create(ctx context.Context, record *TaskAttachment) error {
+	_, err := dao.engine.Insert(record)
+	if err != nil {
+		log.Printf("Create %s failed: %%v", "taskattachment", err)
+	}
+	return err
+}
+
+func (dao *TaskAttachmentDAO) GetByID(ctx context.Context, id int64) (*TaskAttachment, error) {
+	var record TaskAttachment
+	has, err := dao.engine.ID(id).Get(&record)
+	if err != nil {
+		log.Printf("Get %s by ID failed: %%v", "taskattachment", err)
+		return nil, err
+	}
+	if !has {
+		return nil, fmt.Errorf("%s not found", "taskattachment")
+	}
+	return &record, nil
+}
+
+func (dao *TaskAttachmentDAO) GetAll(ctx context.Context) ([]*TaskAttachment, error) {
+	var records []*TaskAttachment
+	err := dao.engine.OrderBy("id desc").Find(&records)
+	if err != nil {
+		log.Printf("Get all %s failed: %%v", "taskattachment", err)
+	}
+	return records, err
+}
+
+func (dao *TaskAttachmentDAO) Update(ctx context.Context, record *TaskAttachment) error {
+	_, err := dao.engine.ID(record.Id).Update(record)
+	if err != nil {
+		log.Printf("Update %s failed: %%v", "taskattachment", err)
+	}
+	return err
+}
+
+func (dao *TaskAttachmentDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskAttachment{})
+	if err != nil {
+		log.Printf("Delete %s failed: %%v", "taskattachment", err)
+	}
+	return err
+}
+
+func (dao *TaskAttachmentDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskAttachment, int64, error) {
+	var records []*TaskAttachment
+	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total, err := dao.engine.Count(&TaskAttachment{})
 	if err != nil {
 		return nil, 0, err
 	}

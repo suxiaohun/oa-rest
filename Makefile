@@ -71,7 +71,10 @@ db-sharefile:
 db-minio:
 	@go run models/minio/syncdb/main.go
 
-db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio
+db-incoming:
+	@go run models/incoming/syncdb/main.go
+
+db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-incoming
 
 
 run:

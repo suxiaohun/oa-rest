@@ -17,6 +17,7 @@ func main() {
 	}
 	defer db.Close()
 	_, err = db.Exec("drop table if exists task")
+	_, err = db.Exec("drop table if exists task_item")
 	_, err = db.Exec("drop table if exists task_node")
 	_, err = db.Exec("drop table if exists task_node_item")
 	_, err = db.Exec("drop table if exists task_attachments")
@@ -31,12 +32,13 @@ func main() {
 
 	err = db.Sync2(
 		new(task.Task),
+		new(task.TaskItem),
 		new(task.TaskNode),
 		new(task.TaskNodeItem),
 		new(task.TaskTemplate),
 		new(task.TaskTemplateNode),
 		new(task.TaskTemplateNodeItem),
-		new(task.TaskAttachments),
+		new(task.TaskAttachment),
 		new(task.TaskComment),
 		new(task.TaskSupervision),
 	)

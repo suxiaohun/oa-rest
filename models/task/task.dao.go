@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
+	"mime/multipart"
 	"oa-rest/common"
 	"oa-rest/models/message"
 	"oa-rest/models/user"
@@ -378,4 +379,120 @@ func getTaskNodeList(id int64) (*Task, error) {
 		}
 	}
 	return t, nil
+}
+
+func (t *Task) savTaskForIncoming(c *gin.Context, file *multipart.FileHeader, files []*multipart.FileHeader) error {
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		userName := c.GetString("username")
+		realName := c.GetString("realName")
+
+		t.Status = 1
+		t.Operator = userName
+		t.OperatorName = realName
+
+		// 1.保存task
+		if _, err := session.Insert(t); err != nil {
+			log.Printf("Create %s failed: %v", "task", err)
+			return nil, err
+		}
+		// 2.保存taskItem
+		t.Item.Pid = t.Id
+		if _, err := session.Insert(t.Item); err != nil {
+			log.Printf("Create %s failed: %v", "task", err)
+			return nil, err
+		}
+
+		// 3.上传文件到对应的bucket，task-attachments
+		fileUrl, err := common.MinioClient.UploadFromFileHeader(c.Request.Context(), "task-attachments", file)
+		if err != nil {
+			return nil, err
+		}
+
+		ta := &TaskAttachment{
+			TaskId:   t.Id,
+			FileName: file.Filename,
+			FileUrl:  fileUrl,
+			Type:     2,
+		}
+		if _, err := session.Insert(ta); err != nil {
+			log.Printf("Create %s failed: %v", "task", err)
+			return nil, err
+		}
+
+		for _, _file := range files {
+			_fileUrl, err := common.MinioClient.UploadFromFileHeader(c.Request.Context(), "task-attachments", file)
+			if err != nil {
+				return nil, err
+			}
+
+			_ta := &TaskAttachment{
+				TaskId:   t.Id,
+				FileName: _file.Filename,
+				FileUrl:  _fileUrl,
+				Type:     1,
+			}
+			if _, err := session.Insert(_ta); err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
+
+		// 4.从参数里拆分出node信息和node item信息，保存到数据库
+		// 添加第一个node，也就是申请人
+		firstNodeTime := time.Now().Format("2006-01-02 15:04:05")
+		firstNode := &TaskNode{
+			TaskId:  t.Id,
+			Name:    "申请人",
+			Status:  2,
+			Pid:     0,
+			EndTime: firstNodeTime,
+			ItemList: []*TaskNodeItem{{
+				Username:    userName,
+				RealName:    realName,
+				Status:      2,
+				TaskId:      t.Id,
+				ApproveTime: firstNodeTime,
+			}},
+		}
+
+		t.NodeList = append([]*TaskNode{firstNode}, t.NodeList...)
+
+		pid := int64(0)
+		for i, node := range t.NodeList {
+			tempNode := &TaskNode{
+				TaskId: t.Id,
+				Name:   node.Name,
+				Status: getNodeStatus(t.SubType, i),
+				Pid:    pid,
+			}
+			_, err := session.Insert(tempNode)
+			if err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+			pid = tempNode.Id
+			items := make([]*TaskNodeItem, 0)
+			for _, item := range node.ItemList {
+				tempItem := &TaskNodeItem{
+					NodeId:   tempNode.Id,
+					Username: item.Username,
+					RealName: item.RealName,
+					Status:   getItemStatus(item.Status),
+					TaskId:   t.Id,
+				}
+				items = append(items, tempItem)
+			}
+			_, err = session.Insert(items)
+			if err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
+		return nil, nil
+	})
+	if err != nil {
+		log.Printf("事务执行失败: %v", err)
+	}
+
+	return err
 }

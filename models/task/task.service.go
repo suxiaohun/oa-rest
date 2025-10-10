@@ -1,6 +1,7 @@
 package task
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"oa-rest/common"
@@ -423,6 +424,53 @@ func toMeSupervisionListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+// 新增收文，目前只有公文
+func newTaskForIncomingHandler(c *gin.Context) {
+	var req Task
+	var res common.Response
+
+	// 1. 解析 multipart 表单
+	if err := c.Request.ParseMultipartForm(10 << 20); err != nil {
+		res.Format(c, fmt.Sprintf("文件过大或表单解析失败: %s", err.Error()))
+		return
+	}
+
+	// 2. 获取并解析复杂JSON参数
+	jsonData := c.PostForm("jsonData")
+	if err := json.Unmarshal([]byte(jsonData), &req); err != nil {
+		res.Format(c, fmt.Sprintf("JSON参数解析失败: %s", err.Error()))
+		return
+	}
+
+	if req.Type == 0 || req.SubType == 0 || req.EndTime == "" || req.Title == "" || req.Content == "" || len(req.NodeList) == 0 {
+		res.Format(c, "params error")
+		return
+	}
+	if req.Item.FileTitle == "" || req.Item.FileNumber == "" || req.Item.FileDept == "" || req.Item.FileDate == "" {
+		res.Format(c, "params error")
+		return
+	}
+
+	// 3. 获取上传的文件
+	file, err := c.FormFile("file")
+	if err != nil {
+		res.Format(c, fmt.Sprintf("主文件不能为空: %s", err.Error()))
+		return
+	}
+
+	form := c.Request.MultipartForm
+	files := form.File["files"]
+
+	err = req.savTaskForIncoming(c, file, files)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = req.Id
+
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
@@ -433,4 +481,5 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
+	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 }
