@@ -89,6 +89,10 @@ func main() {
 	fileInfoHandler := document.NewFileInfoHandler(fileInfoService)
 	fileInfoHandler.RegisterRoutes(apiV1)
 
+	supervisionDao := task.NewTaskSupervisionDAO(db)
+	supervisionService := task.NewTaskSupervisionService(supervisionDao)
+	supervisionService.RegisterRoutes(apiV1)
+
 	// message
 	messageDao := message.NewMessageDAO(db)
 	messageService := message.NewMessageService(messageDao)

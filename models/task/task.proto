@@ -75,12 +75,12 @@ message TaskSupervision {
   string request = 3 ;
   //@inject_tag: xorm:"text" form:"response"
   string response = 4 ;
-  //@inject_tag: xorm:"varchar(64)" form:"from"
-  string from = 5 ;
+  //@inject_tag: xorm:"varchar(64)" form:"fromNo"
+  string fromNo = 5 ;
   //@inject_tag: xorm:"varchar(64)" form:"fromName"
   string fromName = 6 ;
-  //@inject_tag: xorm:"varchar(64)" form:"to"
-  string to = 7 ;
+  //@inject_tag: xorm:"varchar(64)" form:"toNo"
+  string toNo = 7 ;
   //@inject_tag: xorm:"varchar(64)" form:"toName"
   string toName = 8;
   //@inject_tag: xorm:"varchar(64)" form:"endTime"

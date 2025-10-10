@@ -24,6 +24,7 @@ func main() {
 	_, err = db.Exec("drop table if exists task_template_node")
 	_, err = db.Exec("drop table if exists task_template_node_item")
 	_, err = db.Exec("drop table if exists task_comment")
+	_, err = db.Exec("drop table if exists task_supervision")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -37,6 +38,7 @@ func main() {
 		new(task.TaskTemplateNodeItem),
 		new(task.TaskAttachments),
 		new(task.TaskComment),
+		new(task.TaskSupervision),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -66,18 +68,18 @@ func initTemplate(db *xorm.Engine) {
 func initTemplateNode(db *xorm.Engine) {
 	// 1. 通知类公文审批流程
 	_, err := db.Insert([]task.TaskTemplateNode{
-		{TemplateId: 1, Name: "部门主任审核", Pid: 0},   // 第一级，pid为0
-		{TemplateId: 1, Name: "秘书长审批", Pid: 1},     // 第二级，pid为第一级的id
+		{TemplateId: 1, Name: "部门主任审核", Pid: 0},  // 第一级，pid为0
+		{TemplateId: 1, Name: "秘书长审批", Pid: 1},   // 第二级，pid为第一级的id
 		{TemplateId: 1, Name: "专职副会长签发", Pid: 2}, // 第三级，pid为第二级的id
 	})
 
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 部门主任审核节点(节点id=1)的审批人
 		{NodeId: 1, Username: "010", RealName: "孙士磊"}, // 培训部
-		{NodeId: 1, Username: "012", RealName: "相彬"},   // 法律工作部
+		{NodeId: 1, Username: "012", RealName: "相彬"},  // 法律工作部
 		{NodeId: 1, Username: "016", RealName: "徐晓辉"}, // 财险工作部
 		{NodeId: 1, Username: "020", RealName: "袁庆霞"}, // 寿险工作部
-		{NodeId: 1, Username: "023", RealName: "朱睿"},   // 银行工作部
+		{NodeId: 1, Username: "023", RealName: "朱睿"},  // 银行工作部
 
 		// 秘书长审批节点(节点id=2)的审批人
 		{NodeId: 2, Username: "002", RealName: "郑浩"},

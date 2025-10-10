@@ -334,6 +334,23 @@ func getTaskTemplateNodeList(templateId int64) ([]*TaskTemplateNode, error) {
 	return nodes, nil
 }
 
+func fromMeSupervisionList(c *gin.Context) (list []*TaskSupervision, err error) {
+	username := c.GetString("username")
+	if username == "" {
+		return nil, errors.New("no auth")
+	}
+	err = common.DB.SQL("select * from task_supervision where from_no = ?", username).Find(&list)
+	return
+}
+func toMeSupervisionList(c *gin.Context) (list []*TaskSupervision, err error) {
+	username := c.GetString("username")
+	if username == "" {
+		return nil, errors.New("no auth")
+	}
+	err = common.DB.SQL("select * from task_supervision where to_no = ?", username).Find(&list)
+	return
+}
+
 func getTaskNodeList(id int64) (*Task, error) {
 	t := &Task{
 		NodeList: make([]*TaskNode, 0),

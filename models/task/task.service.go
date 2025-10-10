@@ -401,6 +401,28 @@ func uploadTaskPdfHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func fromMeSupervisionListHandler(c *gin.Context) {
+	var res common.Response
+	list, err := fromMeSupervisionList(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = list
+	res.Format(c)
+}
+
+func toMeSupervisionListHandler(c *gin.Context) {
+	var res common.Response
+	list, err := toMeSupervisionList(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = list
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
@@ -409,4 +431,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/taskList", taskCenterHandler)
 	group.POST("/task/updateTask", updateTaskHandler)
 	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
+	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
+	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 }
