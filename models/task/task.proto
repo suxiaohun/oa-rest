@@ -112,23 +112,25 @@ message TaskSupervision {
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"taskId"
   int64 taskId = 2 ;
+  //@inject_tag: xorm:"text" form:"title"
+  string title = 3 ;
   //@inject_tag: xorm:"text" form:"request"
-  string request = 3 ;
+  string request = 4 ;
   //@inject_tag: xorm:"text" form:"response"
-  string response = 4 ;
+  string response = 5 ;
   //@inject_tag: xorm:"varchar(64)" form:"fromNo"
-  string fromNo = 5 ;
+  string fromNo = 6 ;
   //@inject_tag: xorm:"varchar(64)" form:"fromName"
-  string fromName = 6 ;
+  string fromName = 7 ;
   //@inject_tag: xorm:"varchar(64)" form:"toNo"
-  string toNo = 7 ;
+  string toNo = 8 ;
   //@inject_tag: xorm:"varchar(64)" form:"toName"
-  string toName = 8;
+  string toName = 9 ;
   //@inject_tag: xorm:"varchar(64)" form:"endTime"
-  string endTime = 9 ;
+  string endTime = 10 ;
   // 1pending 2已确认
   //@inject_tag: xorm:"notnull" form:"status"
-  int64 status = 10 ;
+  int64 status = 11 ;
 
   //创建时间
   //@inject_tag: xorm:"varchar notnull created"
