@@ -68,14 +68,14 @@ message TaskItem {
   //@inject_tag: xorm:"int notnull" form:"pid"
   int64 pid = 7;
   // 状态：1=pending，2=已结束
-  //@inject_tag: xorm:"int notnull default 1" form:"status"
+  //@inject_tag: xorm:"<-" form:"status"
   int32 status = 11;
 
   //@inject_tag: xorm:"text" form:"remarks"
   string remarks = 16; // 备注
 
   //处理期限
-  //@inject_tag: xorm:"varchar" form:"endTime"
+  //@inject_tag: xorm:"<-" form:"endTime"
   string endTime = 17;
   //创建时间
   //@inject_tag: xorm:"varchar notnull created"

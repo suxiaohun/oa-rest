@@ -240,13 +240,13 @@ type TaskItem struct {
 	// @inject_tag: xorm:"int notnull" form:"pid"
 	Pid int64 `protobuf:"varint,7,opt,name=pid,proto3" json:"pid,omitempty" xorm:"int notnull" form:"pid"`
 	// 状态：1=pending，2=已结束
-	// @inject_tag: xorm:"int notnull default 1" form:"status"
-	Status int32 `protobuf:"varint,11,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 1" form:"status"`
+	// @inject_tag: xorm:"-" form:"status"
+	Status int32 `protobuf:"varint,11,opt,name=status,proto3" json:"status,omitempty" xorm:"-" form:"status"`
 	// @inject_tag: xorm:"text" form:"remarks"
 	Remarks string `protobuf:"bytes,16,opt,name=remarks,proto3" json:"remarks,omitempty" xorm:"text" form:"remarks"` // 备注
 	// 处理期限
-	// @inject_tag: xorm:"varchar" form:"endTime"
-	EndTime string `protobuf:"bytes,17,opt,name=endTime,proto3" json:"endTime,omitempty" xorm:"varchar" form:"endTime"`
+	// @inject_tag: xorm:"-" form:"endTime"
+	EndTime string `protobuf:"bytes,17,opt,name=endTime,proto3" json:"endTime,omitempty" xorm:"-" form:"endTime"`
 	// 创建时间
 	// @inject_tag: xorm:"varchar notnull created"
 	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar notnull created"`
