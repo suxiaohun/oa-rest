@@ -424,6 +424,17 @@ func toMeSupervisionListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func getTaskIncomingListHandler(c *gin.Context) {
+	var res common.Response
+	list, err := getTaskIncomingList(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = list
+	res.Format(c)
+}
+
 // 新增收文，目前只有公文
 func newTaskForIncomingHandler(c *gin.Context) {
 	var req Task
@@ -481,5 +492,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
+	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 }

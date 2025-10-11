@@ -54,8 +54,8 @@ message TaskItem {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1;
   // 接收单位的文档编号
-  //@inject_tag: xorm:"varchar" form:"number"
-  string number = 2; //
+  //@inject_tag: xorm:"int" form:"number"
+  int64 number = 2; //
   //@inject_tag: xorm:"varchar notnull" form:"fileTitle"
   string fileTitle = 3; // 来文标题
   //@inject_tag: xorm:"varchar" form:"fileNumber"

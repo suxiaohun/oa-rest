@@ -351,6 +351,10 @@ func toMeSupervisionList(c *gin.Context) (list []*TaskSupervision, err error) {
 	err = common.DB.SQL("select * from task_supervision where to_no = ?", username).Find(&list)
 	return
 }
+func getTaskIncomingList(c *gin.Context) (list []*TaskItem, err error) {
+	err = common.DB.SQL("select * from task_item").Find(&list)
+	return
+}
 
 func getTaskNodeList(id int64) (*Task, error) {
 	t := &Task{
@@ -397,6 +401,17 @@ func (t *Task) savTaskForIncoming(c *gin.Context, file *multipart.FileHeader, fi
 		}
 		// 2.保存taskItem
 		t.Item.Pid = t.Id
+
+		number := int64(0)
+		_, err := common.DB.SQL("SELECT max(number) + 1 AS number FROM task_item").Get(&number)
+		if err != nil {
+			return nil, err
+		}
+		if number == 0 {
+			number = 1
+		}
+		t.Item.Number = number
+
 		if _, err := session.Insert(t.Item); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
