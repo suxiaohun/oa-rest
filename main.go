@@ -16,6 +16,7 @@ import (
 	"oa-rest/models/meeting"
 	"oa-rest/models/message"
 	"oa-rest/models/minio"
+	"oa-rest/models/setting"
 	"oa-rest/models/sharefile"
 	"oa-rest/models/summary"
 	"oa-rest/models/task"
@@ -82,6 +83,10 @@ func main() {
 	taskAttachmentsDao := task.NewTaskAttachmentDAO(db)
 	taskAttachmentsService := task.NewTaskAttachmentService(taskAttachmentsDao)
 	taskAttachmentsService.RegisterRoutes(apiV1)
+
+	settingUserDao := setting.NewSettingUserDAO(db)
+	settingUserService := setting.NewSettingUserService(settingUserDao)
+	settingUserService.RegisterRoutes(apiV1)
 
 	// fileinfo
 	fileInfoDao := document.NewFileInfoDAO(db)

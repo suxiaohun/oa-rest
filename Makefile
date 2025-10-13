@@ -32,6 +32,10 @@ gen-lnk:
 	@buf generate --path models/lnk
 	@protoc-go-inject-tag -input=./models/lnk/*.pb.go
 	@mv *.pb.go ./models/lnk
+gen-setting:
+	@buf generate --path models/setting
+	@protoc-go-inject-tag -input=./models/setting/*.pb.go
+	@mv *.pb.go ./models/setting
 gen-sharefile:
 	@buf generate --path models/sharefile
 	@protoc-go-inject-tag -input=./models/sharefile/*.pb.go
@@ -53,6 +57,8 @@ db-task:
 
 db-user:
 	@go run models/user/syncdb/main.go
+db-setting:
+	@go run models/setting/syncdb/main.go
 
 db-meeting:
 	@go run models/meeting/syncdb/main.go
