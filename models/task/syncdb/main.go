@@ -46,6 +46,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN status"); err != nil {
+		log.Fatal(err)
+	}
+	if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN end_time"); err != nil {
+		log.Fatal(err)
+	}
+
 	initTemplate(db)
 	initTemplateNode(db)
 }

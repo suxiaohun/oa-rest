@@ -190,7 +190,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -354,6 +354,60 @@ func toMeSupervisionList(c *gin.Context) (list []*TaskSupervision, err error) {
 func getTaskIncomingList(c *gin.Context) (list []*TaskItem, err error) {
 	err = common.DB.SQL("select t1.*,t2.status as status,t2.end_time as end_time from task_item t1 left join task t2 on t1.pid = t2.id").Find(&list)
 	return
+}
+
+func resetNode(t resetParam) (err error) {
+	_, err = common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		// 1.删除当前节点之后的所有item和节点信息
+		_, err = session.Exec("delete from task_node_item where node_id in (select id from task_node where task_id=? and pid >= ?)", t.TaskId, t.CurrentNodeId)
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = session.Exec("delete from task_node where task_id=? and pid >= ?", t.TaskId, t.CurrentNodeId)
+		if err != nil {
+			return nil, err
+		}
+
+		pid := t.CurrentNodeId
+		for _, node := range t.NodeList {
+			// 2.按照新的node list重新保存
+			tempNode := &TaskNode{
+				TaskId: t.TaskId,
+				Name:   node.Name,
+				Status: 1,
+				Pid:    pid,
+			}
+			_, err := session.Insert(tempNode)
+			if err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+			pid = tempNode.Id
+			items := make([]*TaskNodeItem, 0)
+			for _, item := range node.ItemList {
+				tempItem := &TaskNodeItem{
+					NodeId:   tempNode.Id,
+					Username: item.Username,
+					RealName: item.RealName,
+					Status:   1,
+					TaskId:   t.TaskId,
+				}
+				items = append(items, tempItem)
+			}
+			_, err = session.Insert(items)
+			if err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
+		return nil, nil
+	})
+	if err != nil {
+		log.Printf("事务执行失败: %v", err)
+	}
+
+	return err
 }
 
 func getTaskNodeList(id int64) (*Task, error) {

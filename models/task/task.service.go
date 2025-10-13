@@ -482,6 +482,34 @@ func newTaskForIncomingHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+type resetParam struct {
+	TaskId        int64
+	CurrentNodeId int64
+	NodeList      []*TaskNode
+}
+
+// 动态node更新接口
+func resetNodeHandler(c *gin.Context) {
+	var req resetParam
+	var res common.Response
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.TaskId == 0 || req.CurrentNodeId == 0 || len(req.NodeList) == 0 {
+		res.Format(c, "params error")
+		return
+	}
+
+	err := resetNode(req)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
@@ -494,4 +522,5 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
+	group.POST("/task/resetNode", resetNodeHandler)
 }
