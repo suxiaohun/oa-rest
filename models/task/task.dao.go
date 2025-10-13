@@ -190,7 +190,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -437,6 +437,11 @@ func getTaskNodeList(id int64) (*Task, error) {
 		}
 	}
 	return t, nil
+}
+
+func getTaskAttachmentList(taskId int64) (list []*TaskAttachment, err error) {
+	err = common.DB.Where("task_id = ?", taskId).Asc("id").Find(&list)
+	return
 }
 
 func (t *Task) savTaskForIncoming(c *gin.Context, file *multipart.FileHeader, files []*multipart.FileHeader) error {

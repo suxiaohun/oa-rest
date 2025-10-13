@@ -510,17 +510,36 @@ func resetNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func getTaskAttachmentListHandler(c *gin.Context) {
+	var res common.Response
+	taskId, err := common.GetInt64(c.Query("taskId"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	list, err := getTaskAttachmentList(taskId)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = list
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/newTask", newTaskHandler)
-	group.POST("/task/approveTask", approveTaskHandler)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
 	group.GET("/taskList", taskCenterHandler)
-	group.POST("/task/updateTask", updateTaskHandler)
-	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)
+	group.GET("/task/getTaskAttachmentList", getTaskAttachmentListHandler)
+
+	group.POST("/task/newTask", newTaskHandler)
+	group.POST("/task/approveTask", approveTaskHandler)
+	group.POST("/task/updateTask", updateTaskHandler)
+	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 	group.POST("/task/resetNode", resetNodeHandler)
 }
