@@ -199,21 +199,16 @@ func getTaskTemplateNodeListHandler(c *gin.Context) {
 
 func getTaskNodeListHandler(c *gin.Context) {
 	var res common.Response
-	// 根据taskid，返回默认的工作流节点
-	// 获取模板ID参数
-	idStr := c.Query("id")
-	if idStr == "" {
-		res.Format(c, "id参数不能为空")
-		return
-	}
-	id, err := strconv.ParseInt(idStr, 10, 64)
+	// 根据taskId，返回默认的工作流节点
+	id, err := common.GetInt64(c.Query("id"))
 	if err != nil {
-		res.Format(c, "无效的模板ID")
+		res.Format(c, err.Error())
 		return
 	}
 	result, err := getTaskNodeList(id)
 	if err != nil {
 		res.Format(c, err.Error())
+		return
 	}
 	res.Data = result
 	res.Format(c)

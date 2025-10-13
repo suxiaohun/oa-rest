@@ -412,10 +412,16 @@ func resetNode(t resetParam) (err error) {
 
 func getTaskNodeList(id int64) (*Task, error) {
 	t := &Task{
-		NodeList: make([]*TaskNode, 0),
+		NodeList:    make([]*TaskNode, 0),
+		CommentList: make([]*TaskComment, 0),
+		Item:        new(TaskItem),
 	}
 
 	if _, err := common.DB.Where("id = ?", id).Get(t); err != nil {
+		return nil, err
+	}
+	// 查询item信息（给收文用）
+	if _, err := common.DB.SQL("select * from task_item where pid = ?", id).Get(t.Item); err != nil {
 		return nil, err
 	}
 
