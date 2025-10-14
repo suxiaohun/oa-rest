@@ -4,7 +4,6 @@ import (
 	"errors"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
-	"mime/multipart"
 	"oa-rest/common"
 	"oa-rest/models/message"
 	"oa-rest/models/user"
@@ -190,7 +189,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -450,7 +449,7 @@ func getTaskAttachmentList(taskId int64) (list []*TaskAttachment, err error) {
 	return
 }
 
-func (t *Task) savTaskForIncoming(c *gin.Context, file *multipart.FileHeader, files []*multipart.FileHeader) error {
+func (t *Task) savTaskForIncoming(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		userName := c.GetString("username")
 		realName := c.GetString("realName")
@@ -482,36 +481,9 @@ func (t *Task) savTaskForIncoming(c *gin.Context, file *multipart.FileHeader, fi
 			return nil, err
 		}
 
-		// 3.上传文件到对应的bucket，task-attachments
-		fileUrl, err := common.MinioClient.UploadFromFileHeader(c.Request.Context(), "task-attachments", file)
-		if err != nil {
-			return nil, err
-		}
-
-		ta := &TaskAttachment{
-			TaskId:   t.Id,
-			FileName: file.Filename,
-			FileUrl:  fileUrl,
-			Type:     2,
-		}
-		if _, err := session.Insert(ta); err != nil {
-			log.Printf("Create %s failed: %v", "task", err)
-			return nil, err
-		}
-
-		for _, _file := range files {
-			_fileUrl, err := common.MinioClient.UploadFromFileHeader(c.Request.Context(), "task-attachments", file)
-			if err != nil {
-				return nil, err
-			}
-
-			_ta := &TaskAttachment{
-				TaskId:   t.Id,
-				FileName: _file.Filename,
-				FileUrl:  _fileUrl,
-				Type:     1,
-			}
-			if _, err := session.Insert(_ta); err != nil {
+		for _, ta := range t.AttachmentList {
+			ta.TaskId = t.Id
+			if _, err := session.Insert(ta); err != nil {
 				log.Printf("Create %s failed: %v", "task", err)
 				return nil, err
 			}

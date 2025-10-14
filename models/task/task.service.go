@@ -1,7 +1,6 @@
 package task
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"oa-rest/common"
@@ -435,16 +434,8 @@ func newTaskForIncomingHandler(c *gin.Context) {
 	var req Task
 	var res common.Response
 
-	// 1. 解析 multipart 表单
-	if err := c.Request.ParseMultipartForm(10 << 20); err != nil {
-		res.Format(c, fmt.Sprintf("文件过大或表单解析失败: %s", err.Error()))
-		return
-	}
-
-	// 2. 获取并解析复杂JSON参数
-	jsonData := c.PostForm("jsonData")
-	if err := json.Unmarshal([]byte(jsonData), &req); err != nil {
-		res.Format(c, fmt.Sprintf("JSON参数解析失败: %s", err.Error()))
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
 		return
 	}
 
@@ -457,17 +448,7 @@ func newTaskForIncomingHandler(c *gin.Context) {
 		return
 	}
 
-	// 3. 获取上传的文件
-	file, err := c.FormFile("file")
-	if err != nil {
-		res.Format(c, fmt.Sprintf("主文件不能为空: %s", err.Error()))
-		return
-	}
-
-	form := c.Request.MultipartForm
-	files := form.File["files"]
-
-	err = req.savTaskForIncoming(c, file, files)
+	err := req.savTaskForIncoming(c)
 	if err != nil {
 		res.Format(c, err.Error())
 		return
