@@ -16,7 +16,7 @@ message Task{
   //任务子类型：1:有层级；2.无层级；
   //@inject_tag: xorm:"notnull" form:"subType"
   int64 subType = 6 ;
-  // 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）
+  // 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）；4=〉审批流程已完成，但有未完成的督办
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 7 ;
   //@inject_tag: xorm:"notnull" form:"level"
@@ -128,7 +128,7 @@ message TaskSupervision {
   string toName = 9 ;
   //@inject_tag: xorm:"varchar(64)" form:"endTime"
   string endTime = 10 ;
-  // 1pending 2已确认
+  // 1pending 2已回复未确认 3已确认
   //@inject_tag: xorm:"notnull" form:"status"
   int64 status = 11 ;
 

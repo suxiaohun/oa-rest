@@ -136,24 +136,57 @@ func (p *approveParam) saveFlag1() error {
 				}
 			} else {
 				log.Warn("=====222====no get===")
-				// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
-				_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
+				// 需要判定该task是否有未确认的督办
+				ts := make([]*TaskSupervision, 0)
+				err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3", p.TaskId).Find(&ts)
 				if err != nil {
 					return nil, err
 				}
+				if len(ts) > 0 {
+					// 给未回复的人发送消息，提醒他赶紧回复
+					// 给未确认的人发送消息，提醒他赶紧确认
+					for _, t := range ts {
+						msgType := 5
+						if t.Status == 2 {
+							msgType = 6
+						}
+						msg := message.Message{
+							RefName:  tk.Title,
+							Receiver: tk.Operator,
+							Status:   1,
+							Type:     int32(msgType),
+							RefId:    p.TaskId,
+							Priority: 1,
+							Sender:   "系统",
+						}
+						if _, err = session.Insert(&msg); err != nil {
+							return nil, err
+						}
+					}
+					_, err = session.Exec("update task set status = 4 where id = ?", p.TaskId)
+					if err != nil {
+						return nil, err
+					}
+				} else {
+					// 3.2.找不到下一节点，就表示当前节点就是最后一个节点，流程结束，自动归档。
+					_, err = session.Exec("update task set status = 2 where id = ?", p.TaskId)
+					if err != nil {
+						return nil, err
+					}
 
-				// 3.3.流程正常结束，给发起人发送重要通知
-				msg := message.Message{
-					RefName:  tk.Title,
-					Receiver: tk.Operator,
-					Status:   1,
-					Type:     3,
-					RefId:    p.TaskId,
-					Priority: 1,
-					Sender:   "系统",
-				}
-				if _, err = session.Insert(&msg); err != nil {
-					return nil, err
+					// 3.3.流程正常结束，给发起人发送重要通知
+					msg := message.Message{
+						RefName:  tk.Title,
+						Receiver: tk.Operator,
+						Status:   1,
+						Type:     3,
+						RefId:    p.TaskId,
+						Priority: 1,
+						Sender:   "系统",
+					}
+					if _, err = session.Insert(&msg); err != nil {
+						return nil, err
+					}
 				}
 			}
 		}
@@ -447,6 +480,57 @@ func getTaskNodeList(id int64) (*Task, error) {
 func getTaskAttachmentList(taskId int64) (list []*TaskAttachment, err error) {
 	err = common.DB.Where("task_id = ?", taskId).Asc("id").Find(&list)
 	return
+}
+
+func (t *TaskSupervision) updSupervision() error {
+	if t.Status == 2 {
+		// 回复督办
+		_, err := common.DB.Exec("update task_supervision set response = ? where id = ?", t.Response, t.Id)
+		if err != nil {
+			return err
+		}
+	} else if t.Status == 3 {
+		_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+			// 确认督办，同时如果这个督办有关联的task，且该task status=4，且是最后一个督办，则该task结束
+			var temp TaskSupervision
+			get, err := session.SQL("select * from task_supervision where id = ?", t.Id).Get(&temp)
+			if err != nil {
+				return nil, err
+			}
+			if get {
+				if temp.TaskId != 0 {
+					var tempTask Task
+					get, err = session.Where("id = ?", temp.TaskId).Get(&tempTask)
+					if err != nil {
+						return nil, err
+					}
+					if get && tempTask.Status == 4 {
+						tsList := make([]*TaskSupervision, 0)
+						err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3 ", temp.TaskId).Find(&tsList)
+						if err != nil {
+							return nil, err
+						}
+						if len(tsList) == 1 && tsList[0].Id == temp.Id {
+							_, err = session.Exec("update task set status = 4 where id = ?", temp.TaskId)
+							if err != nil {
+								return nil, err
+							}
+						}
+					}
+				}
+			}
+
+			_, err = session.Exec("update task_supervision set status = 3 where id = ?", t.Id)
+			if err != nil {
+				return nil, err
+			}
+			return nil, nil
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (t *Task) savTaskForIncoming(c *gin.Context) error {

@@ -503,6 +503,22 @@ func getTaskAttachmentListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func updSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskSupervision
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := req.updSupervision(); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
@@ -518,4 +534,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 	group.POST("/task/resetNode", resetNodeHandler)
+	group.POST("/task/updSupervision", updSupervisionHandler)
+
 }
