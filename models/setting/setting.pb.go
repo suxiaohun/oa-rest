@@ -115,6 +115,100 @@ func (x *SettingUser) GetUpdateTime() string {
 	return ""
 }
 
+// 批注话术模块
+type SettingComment struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
+	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"userName"
+	UserName string `protobuf:"bytes,2,opt,name=userName,proto3" json:"userName,omitempty" xorm:"varchar(64) notnull" form:"userName"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"realName"
+	RealName string `protobuf:"bytes,3,opt,name=realName,proto3" json:"realName,omitempty" xorm:"varchar(64) notnull" form:"realName"`
+	// @inject_tag: xorm:"text" form:"comment"
+	Comment string `protobuf:"bytes,4,opt,name=comment,proto3" json:"comment,omitempty" xorm:"text" form:"comment"`
+	// 创建时间
+	// @inject_tag: xorm:"varchar(32) notnull created"
+	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created"`
+	// 更新时间
+	// @inject_tag: xorm:"varchar(32) notnull updated"
+	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`
+}
+
+func (x *SettingComment) Reset() {
+	*x = SettingComment{}
+	mi := &file_models_setting_setting_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettingComment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettingComment) ProtoMessage() {}
+
+func (x *SettingComment) ProtoReflect() protoreflect.Message {
+	mi := &file_models_setting_setting_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettingComment.ProtoReflect.Descriptor instead.
+func (*SettingComment) Descriptor() ([]byte, []int) {
+	return file_models_setting_setting_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SettingComment) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *SettingComment) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
+func (x *SettingComment) GetRealName() string {
+	if x != nil {
+		return x.RealName
+	}
+	return ""
+}
+
+func (x *SettingComment) GetComment() string {
+	if x != nil {
+		return x.Comment
+	}
+	return ""
+}
+
+func (x *SettingComment) GetCreateTime() string {
+	if x != nil {
+		return x.CreateTime
+	}
+	return ""
+}
+
+func (x *SettingComment) GetUpdateTime() string {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return ""
+}
+
 var File_models_setting_setting_proto protoreflect.FileDescriptor
 
 var file_models_setting_setting_proto_rawDesc = []byte{
@@ -131,8 +225,19 @@ var file_models_setting_setting_proto_rawDesc = []byte{
 	0x65, 0x18, 0x51, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x63, 0x72, 0x65, 0x61, 0x74, 0x65, 0x54,
 	0x69, 0x6d, 0x65, 0x12, 0x1e, 0x0a, 0x0a, 0x75, 0x70, 0x64, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d,
 	0x65, 0x18, 0x52, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x75, 0x70, 0x64, 0x61, 0x74, 0x65, 0x54,
-	0x69, 0x6d, 0x65, 0x42, 0x0b, 0x5a, 0x09, 0x2e, 0x2f, 0x73, 0x65, 0x74, 0x74, 0x69, 0x6e, 0x67,
-	0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x69, 0x6d, 0x65, 0x22, 0xb2, 0x01, 0x0a, 0x0e, 0x53, 0x65, 0x74, 0x74, 0x69, 0x6e, 0x67, 0x43,
+	0x6f, 0x6d, 0x6d, 0x65, 0x6e, 0x74, 0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01,
+	0x28, 0x03, 0x52, 0x02, 0x69, 0x64, 0x12, 0x1a, 0x0a, 0x08, 0x75, 0x73, 0x65, 0x72, 0x4e, 0x61,
+	0x6d, 0x65, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08, 0x75, 0x73, 0x65, 0x72, 0x4e, 0x61,
+	0x6d, 0x65, 0x12, 0x1a, 0x0a, 0x08, 0x72, 0x65, 0x61, 0x6c, 0x4e, 0x61, 0x6d, 0x65, 0x18, 0x03,
+	0x20, 0x01, 0x28, 0x09, 0x52, 0x08, 0x72, 0x65, 0x61, 0x6c, 0x4e, 0x61, 0x6d, 0x65, 0x12, 0x18,
+	0x0a, 0x07, 0x63, 0x6f, 0x6d, 0x6d, 0x65, 0x6e, 0x74, 0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x52,
+	0x07, 0x63, 0x6f, 0x6d, 0x6d, 0x65, 0x6e, 0x74, 0x12, 0x1e, 0x0a, 0x0a, 0x63, 0x72, 0x65, 0x61,
+	0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x18, 0x51, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x63, 0x72,
+	0x65, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x12, 0x1e, 0x0a, 0x0a, 0x75, 0x70, 0x64, 0x61,
+	0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x18, 0x52, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x75, 0x70,
+	0x64, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x42, 0x0b, 0x5a, 0x09, 0x2e, 0x2f, 0x73, 0x65,
+	0x74, 0x74, 0x69, 0x6e, 0x67, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -147,9 +252,10 @@ func file_models_setting_setting_proto_rawDescGZIP() []byte {
 	return file_models_setting_setting_proto_rawDescData
 }
 
-var file_models_setting_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_models_setting_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_models_setting_setting_proto_goTypes = []any{
-	(*SettingUser)(nil), // 0: setting.SettingUser
+	(*SettingUser)(nil),    // 0: setting.SettingUser
+	(*SettingComment)(nil), // 1: setting.SettingComment
 }
 var file_models_setting_setting_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -170,7 +276,7 @@ func file_models_setting_setting_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_models_setting_setting_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

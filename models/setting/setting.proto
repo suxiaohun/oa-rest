@@ -22,5 +22,25 @@ message SettingUser{
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
-
 }
+
+// 批注话术模块
+message SettingComment{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"userName"
+  string userName = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"realName"
+  string realName = 3 ;
+  //@inject_tag: xorm:"text" form:"comment"
+  string comment = 4 ;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+}
+
+

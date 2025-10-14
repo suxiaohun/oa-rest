@@ -82,3 +82,76 @@ func (dao *SettingUserDAO) GetByPage(ctx context.Context, pageNum, pageSize int6
 
 	return records, total, nil
 }
+
+type SettingCommentDAO struct {
+	engine *xorm.Engine
+}
+
+func NewSettingCommentDAO(engine *xorm.Engine) *SettingCommentDAO {
+	return &SettingCommentDAO{engine: engine}
+}
+
+func (dao *SettingCommentDAO) Init() error {
+	return dao.engine.Sync2(new(SettingComment))
+}
+
+func (dao *SettingCommentDAO) Create(ctx context.Context, record *SettingComment) error {
+	_, err := dao.engine.Insert(record)
+	if err != nil {
+		log.Printf("Create %s failed: %%v", "settingcomment", err)
+	}
+	return err
+}
+
+func (dao *SettingCommentDAO) GetByID(ctx context.Context, id int64) (*SettingComment, error) {
+	var record SettingComment
+	has, err := dao.engine.ID(id).Get(&record)
+	if err != nil {
+		log.Printf("Get %s by ID failed: %%v", "settingcomment", err)
+		return nil, err
+	}
+	if !has {
+		return nil, fmt.Errorf("%s not found", "settingcomment")
+	}
+	return &record, nil
+}
+
+func (dao *SettingCommentDAO) GetAll(ctx context.Context) ([]*SettingComment, error) {
+	var records []*SettingComment
+	err := dao.engine.OrderBy("id desc").Find(&records)
+	if err != nil {
+		log.Printf("Get all %s failed: %%v", "settingcomment", err)
+	}
+	return records, err
+}
+
+func (dao *SettingCommentDAO) Update(ctx context.Context, record *SettingComment) error {
+	_, err := dao.engine.ID(record.Id).Update(record)
+	if err != nil {
+		log.Printf("Update %s failed: %%v", "settingcomment", err)
+	}
+	return err
+}
+
+func (dao *SettingCommentDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&SettingComment{})
+	if err != nil {
+		log.Printf("Delete %s failed: %%v", "settingcomment", err)
+	}
+	return err
+}
+
+func (dao *SettingCommentDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*SettingComment, int64, error) {
+	var records []*SettingComment
+	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total, err := dao.engine.Count(&SettingComment{})
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return records, total, nil
+}

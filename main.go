@@ -88,6 +88,10 @@ func main() {
 	settingUserService := setting.NewSettingUserService(settingUserDao)
 	settingUserService.RegisterRoutes(apiV1)
 
+	settingCommentDao := setting.NewSettingCommentDAO(db)
+	settingCommentService := setting.NewSettingCommentService(settingCommentDao)
+	settingCommentService.RegisterRoutes(apiV1)
+
 	// fileinfo
 	fileInfoDao := document.NewFileInfoDAO(db)
 	fileInfoService := document.NewFileInfoService(fileInfoDao)
@@ -148,6 +152,7 @@ func main() {
 	lnk.RegisterRoutes(apiV1)
 	user.RegisterRoutes(apiV1)
 	incoming.RegisterRoutes(apiV1)
+	setting.RegisterRoutes(apiV1)
 
 	apiV1.POST("/share/file", sharefile.ShareFileHandler)
 
