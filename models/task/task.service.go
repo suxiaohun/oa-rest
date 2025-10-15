@@ -196,7 +196,7 @@ func getTaskTemplateNodeListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func getTaskNodeListHandler(c *gin.Context) {
+func getTaskByIdHandler(c *gin.Context) {
 	var res common.Response
 	// 根据taskId，返回默认的工作流节点
 	id, err := common.GetInt64(c.Query("id"))
@@ -230,7 +230,26 @@ type TaskCenterResponse struct {
 	List     []*Task `json:"list"`     // 任务列表
 }
 
-// taskCenterHandler - 获取 task 表数据的处理器
+// 发文列表
+func docListHandler(c *gin.Context) {
+	var res common.Response
+	var req Task
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, "参数解析失败: "+err.Error())
+		return
+	}
+
+	err := req.docList(c)
+	if err != nil {
+		res.Format(c, "获取列表失败: "+err.Error())
+		return
+	}
+
+	res.Data = &req
+	res.Format(c)
+}
+
 func taskCenterHandler(c *gin.Context) {
 	var res common.Response
 	var req TaskCenterRequest
@@ -521,13 +540,14 @@ func updSupervisionHandler(c *gin.Context) {
 
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
-	group.GET("/task/getTaskNodes", getTaskNodeListHandler)
+	group.GET("/task/getTaskById", getTaskByIdHandler)
 	group.GET("/taskList", taskCenterHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)
 	group.GET("/task/getTaskAttachmentList", getTaskAttachmentListHandler)
 
+	group.POST("/task/docList", docListHandler)
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.POST("/task/updateTask", updateTaskHandler)

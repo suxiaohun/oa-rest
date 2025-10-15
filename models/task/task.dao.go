@@ -62,11 +62,12 @@ func (t *Task) SavTask(c *gin.Context) error {
 			items := make([]*TaskNodeItem, 0)
 			for _, item := range node.ItemList {
 				tempItem := &TaskNodeItem{
-					NodeId:   tempNode.Id,
-					Username: item.Username,
-					RealName: item.RealName,
-					Status:   getItemStatus(item.Status),
-					TaskId:   t.Id,
+					NodeId:      tempNode.Id,
+					Username:    item.Username,
+					RealName:    item.RealName,
+					Status:      getItemStatus(item.Status),
+					TaskId:      t.Id,
+					ApproveTime: item.ApproveTime,
 				}
 				items = append(items, tempItem)
 			}
@@ -539,6 +540,7 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 		realName := c.GetString("realName")
 
 		t.Status = 1
+		t.Type = 2
 		t.Operator = userName
 		t.OperatorName = realName
 
@@ -631,4 +633,39 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 	}
 
 	return err
+}
+
+func (t *Task) docList(c *gin.Context) error {
+	// todo 支持检索
+	// todo 支持分页
+
+	// 获取task列表
+	err := common.DB.Where("type = 1").Find(&t.List)
+	if err != nil {
+		return err
+	}
+
+	// 批量获取关联的TaskItem
+	taskIDs := make([]int64, len(t.List))
+	for i, task := range t.List {
+		taskIDs[i] = task.Id
+	}
+	var items []*TaskItem
+	err = common.DB.Select("*").In("pid", taskIDs).Find(&items)
+	if err != nil {
+		return err
+	}
+
+	itemMap := make(map[int64]*TaskItem)
+	for _, item := range items {
+		itemMap[item.Pid] = item
+	}
+	for _, task := range t.List {
+		if item, exists := itemMap[task.Id]; exists {
+			task.Item = item
+		}
+	}
+	log.Warn(itemMap)
+
+	return nil
 }

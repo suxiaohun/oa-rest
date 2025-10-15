@@ -10,7 +10,7 @@ message Task{
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
-  //任务类型：1.公文；2.请假；3.提案
+  //任务类型：1.发文；2.收文；3.提案 4请假
   //@inject_tag: xorm:"notnull" form:"type"
   int64 type = 5 ;
   //任务子类型：1:有层级；2.无层级；
@@ -34,6 +34,15 @@ message Task{
   repeated TaskNode nodeList = 21;
   // @inject_tag: xorm:"-" form:"commentList"
   repeated TaskComment commentList = 22;
+
+  //@inject_tag: xorm:"-"
+  repeated Task list = 30;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 31;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 32;
+  //@inject_tag: xorm:"-"
+  int64 count = 33;
 
   //创建时间
   //@inject_tag: xorm:"datetime notnull created"
@@ -140,7 +149,7 @@ message TaskSupervision {
   string updateTime = 82;
 }
 
-
+// 针对公文的批注
 message TaskComment {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
