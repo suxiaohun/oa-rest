@@ -38,7 +38,8 @@ type Message struct {
 	// 状态，枚举值：1=》未读；2=〉已读
 	// @inject_tag: xorm:"int notnull default 0" form:"status"
 	Status int32 `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 0" form:"status"`
-	// 类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回
+	// 类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5流程有未回复的督办 6流程有未确认的督办 7制文通知
+	// 8督办有回复
 	// @inject_tag: xorm:"int notnull default 1" form:"type"
 	Type int32 `protobuf:"varint,7,opt,name=type,proto3" json:"type,omitempty" xorm:"int notnull default 1" form:"type"`
 	// 优先级，1=》普通；2=〉重点（警告）

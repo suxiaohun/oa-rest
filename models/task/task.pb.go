@@ -31,7 +31,7 @@ type Task struct {
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(64) notnull" form:"name"`
 	// @inject_tag: xorm:"text" form:"content"
 	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty" xorm:"text" form:"content"`
-	// 任务类型：1.发文；2.收文；3.提案 4请假
+	// 任务类型：1.发文；2.收文；3.其他
 	// @inject_tag: xorm:"notnull" form:"type"
 	Type int64 `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty" xorm:"notnull" form:"type"`
 	// 任务子类型：1:有层级；2.无层级；
@@ -666,6 +666,7 @@ func (x *TaskSupervision) GetUpdateTime() string {
 	return ""
 }
 
+// 针对公文的批注
 type TaskComment struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache

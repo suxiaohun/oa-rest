@@ -46,7 +46,7 @@ gen-incoming:
 	@mv *.pb.go ./models/incoming
 
 
-gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile
+gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile gen-setting
 
 
 
@@ -80,7 +80,7 @@ db-minio:
 db-incoming:
 	@go run models/incoming/syncdb/main.go
 
-db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-incoming
+db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-incoming db-setting
 
 
 run:

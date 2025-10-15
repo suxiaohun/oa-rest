@@ -10,7 +10,7 @@ message Task{
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
-  //任务类型：1.发文；2.收文；3.提案 4请假
+  //任务类型：1.发文；2.收文；3.其他
   //@inject_tag: xorm:"notnull" form:"type"
   int64 type = 5 ;
   //任务子类型：1:有层级；2.无层级；

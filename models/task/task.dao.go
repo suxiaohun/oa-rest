@@ -2,6 +2,7 @@ package task
 
 import (
 	"errors"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
@@ -139,10 +140,11 @@ func (p *approveParam) saveFlag1() error {
 				log.Warn("=====222====no get===")
 				// 需要判定该task是否有未确认的督办
 				ts := make([]*TaskSupervision, 0)
-				err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3", p.TaskId).Find(&ts)
+				err = session.SQL("select * from task_supervision where task_id = ? and status != 3", p.TaskId).Find(&ts)
 				if err != nil {
 					return nil, err
 				}
+				log.Warn(len(ts))
 				if len(ts) > 0 {
 					// 给未回复的人发送消息，提醒他赶紧回复
 					// 给未确认的人发送消息，提醒他赶紧确认
@@ -175,17 +177,44 @@ func (p *approveParam) saveFlag1() error {
 						return nil, err
 					}
 
-					// 3.3.流程正常结束，给发起人发送重要通知
-					msg := message.Message{
-						RefName:  tk.Title,
-						Receiver: tk.Operator,
-						Status:   1,
-						Type:     3,
-						RefId:    p.TaskId,
-						Priority: 1,
-						Sender:   "系统",
+					// 发文需要给制文推送消息
+					if tk.Type == 1 {
+						zhiwenName := ""
+						get, err := session.SQL("select user_name from setting_user where type=1").Get(&zhiwenName)
+						if !get || err != nil || zhiwenName == "" {
+							return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
+						}
+
+						msgs := []*message.Message{
+							{
+								Receiver: zhiwenName, // 需要给制文人推送消息
+								Status:   1,
+								Type:     7,
+								RefId:    p.TaskId,
+								RefName:  tk.Title,
+								Priority: 1,
+								Sender:   "系统",
+							},
+						}
+
+						if _, err = session.Insert(&msgs); err != nil {
+							return nil, err
+						}
 					}
-					if _, err = session.Insert(&msg); err != nil {
+
+					msgs := []*message.Message{
+						{
+							Receiver: tk.Operator,
+							Status:   1,
+							Type:     3,
+							RefId:    p.TaskId,
+							RefName:  tk.Title, // 3.3.流程正常结束，给发起人发送重要通知
+							Priority: 1,
+							Sender:   "系统",
+						},
+					}
+
+					if _, err = session.Insert(&msgs); err != nil {
 						return nil, err
 					}
 				}
@@ -490,6 +519,27 @@ func (t *TaskSupervision) updSupervision() error {
 		if err != nil {
 			return err
 		}
+		var newTs TaskSupervision
+		_, err = common.DB.ID(t.Id).Get(&newTs)
+		if err != nil {
+			return err
+		}
+		// 提醒督办下达人，该督办有回复，赶快确认
+		msgs := []*message.Message{
+			{
+				Receiver: newTs.FromNo, // 需要给制文人推送消息
+				Status:   1,
+				Type:     8,
+				RefId:    newTs.Id,
+				RefName:  newTs.Title,
+				Priority: 1,
+				Sender:   "系统",
+			},
+		}
+
+		if _, err = common.DB.Insert(&msgs); err != nil {
+			return err
+		}
 	} else if t.Status == 3 {
 		_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 			// 确认督办，同时如果这个督办有关联的task，且该task status=4，且是最后一个督办，则该task结束
@@ -512,10 +562,49 @@ func (t *TaskSupervision) updSupervision() error {
 							return nil, err
 						}
 						if len(tsList) == 1 && tsList[0].Id == temp.Id {
-							_, err = session.Exec("update task set status = 4 where id = ?", temp.TaskId)
+							_, err = session.Exec("update task set status = 2 where id = ?", temp.TaskId)
 							if err != nil {
 								return nil, err
 							}
+							if tempTask.Type == 1 {
+								zhiwenName := ""
+								get, err = session.SQL("select user_name from setting_user where type=1").Get(&zhiwenName)
+								if !get || err != nil || zhiwenName == "" {
+									return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
+								}
+								msgs := []*message.Message{
+									{
+										Receiver: zhiwenName, // 需要给制文人推送消息
+										Status:   1,
+										Type:     7,
+										RefId:    tempTask.Id,
+										RefName:  tempTask.Title,
+										Priority: 1,
+										Sender:   "系统",
+									},
+								}
+
+								if _, err = session.Insert(&msgs); err != nil {
+									return nil, err
+								}
+							}
+							// 给发起人发送消息
+							msgs := []*message.Message{
+								{
+									Receiver: tempTask.Operator, // 需要给制文人推送消息
+									Status:   1,
+									Type:     3,
+									RefId:    tempTask.Id,
+									RefName:  tempTask.Title,
+									Priority: 1,
+									Sender:   "系统",
+								},
+							}
+
+							if _, err = session.Insert(&msgs); err != nil {
+								return nil, err
+							}
+
 						}
 					}
 				}

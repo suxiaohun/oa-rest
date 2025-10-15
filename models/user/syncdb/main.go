@@ -17,10 +17,10 @@ func main() {
 	}
 
 	defer db.Close()
-	//_, err = db.Exec("drop table if exists us_user ")
-	//_, err = db.Exec("drop table  us_user if exists us_user")
-	//_, err = db.Exec("drop table  us_organization if exists us_organization")
-	//_, err = db.Exec("drop table  us_user_organization if exists us_user_organization")
+	_, err = db.Exec("drop table if exists us_user ")
+	_, err = db.Exec("drop table if exists us_user")
+	_, err = db.Exec("drop table if exists us_organization")
+	_, err = db.Exec("drop table if exists us_user_organization")
 	if err != nil {
 		log.Fatal(err)
 	}
