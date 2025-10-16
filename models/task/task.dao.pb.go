@@ -739,3 +739,76 @@ func (dao *TaskTemplateNodeItemDAO) GetByPage(ctx context.Context, pageNum, page
 
 	return records, total, nil
 }
+
+type TaskSealRecordDAO struct {
+	engine *xorm.Engine
+}
+
+func NewTaskSealRecordDAO(engine *xorm.Engine) *TaskSealRecordDAO {
+	return &TaskSealRecordDAO{engine: engine}
+}
+
+func (dao *TaskSealRecordDAO) Init() error {
+	return dao.engine.Sync2(new(TaskSealRecord))
+}
+
+func (dao *TaskSealRecordDAO) Create(ctx context.Context, record *TaskSealRecord) error {
+	_, err := dao.engine.Insert(record)
+	if err != nil {
+		log.Printf("Create %s failed: %%v", "tasksealrecord", err)
+	}
+	return err
+}
+
+func (dao *TaskSealRecordDAO) GetByID(ctx context.Context, id int64) (*TaskSealRecord, error) {
+	var record TaskSealRecord
+	has, err := dao.engine.ID(id).Get(&record)
+	if err != nil {
+		log.Printf("Get %s by ID failed: %%v", "tasksealrecord", err)
+		return nil, err
+	}
+	if !has {
+		return nil, fmt.Errorf("%s not found", "tasksealrecord")
+	}
+	return &record, nil
+}
+
+func (dao *TaskSealRecordDAO) GetAll(ctx context.Context) ([]*TaskSealRecord, error) {
+	var records []*TaskSealRecord
+	err := dao.engine.OrderBy("id desc").Find(&records)
+	if err != nil {
+		log.Printf("Get all %s failed: %%v", "tasksealrecord", err)
+	}
+	return records, err
+}
+
+func (dao *TaskSealRecordDAO) Update(ctx context.Context, record *TaskSealRecord) error {
+	_, err := dao.engine.ID(record.Id).Update(record)
+	if err != nil {
+		log.Printf("Update %s failed: %%v", "tasksealrecord", err)
+	}
+	return err
+}
+
+func (dao *TaskSealRecordDAO) Delete(ctx context.Context, id int64) error {
+	_, err := dao.engine.ID(id).Delete(&TaskSealRecord{})
+	if err != nil {
+		log.Printf("Delete %s failed: %%v", "tasksealrecord", err)
+	}
+	return err
+}
+
+func (dao *TaskSealRecordDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*TaskSealRecord, int64, error) {
+	var records []*TaskSealRecord
+	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total, err := dao.engine.Count(&TaskSealRecord{})
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return records, total, nil
+}

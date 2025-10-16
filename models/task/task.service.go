@@ -317,7 +317,8 @@ func taskCenterHandler(c *gin.Context) {
 
 // UploadTaskPdfRequest - 上传任务PDF请求
 type UploadTaskPdfRequest struct {
-	TaskId int64 `form:"taskId" json:"taskId" binding:"required"` // 任务ID
+	TaskId     int64 `form:"taskId" json:"taskId" binding:"required"` // 任务ID
+	FileNumber string
 }
 
 // uploadTaskPdfHandler - 上传任务PDF的处理函数
@@ -325,17 +326,13 @@ func uploadTaskPdfHandler(c *gin.Context) {
 	var res common.Response
 
 	// 获取任务ID
-	taskIdStr := c.PostForm("taskId")
-	if taskIdStr == "" {
-		res.Format(c, "任务ID不能为空")
-		return
-	}
-
-	taskId, err := strconv.ParseInt(taskIdStr, 10, 64)
+	taskId, err := common.GetInt64(c.PostForm("taskId"))
 	if err != nil {
-		res.Format(c, "无效的任务ID")
+		res.Format(c, err.Error())
 		return
 	}
+	// 获取发文编号
+	fileNumber := c.PostForm("fileNumber")
 
 	// 检查任务是否存在
 	var existingTask Task
@@ -346,12 +343,6 @@ func uploadTaskPdfHandler(c *gin.Context) {
 	}
 	if !has {
 		res.Format(c, "任务不存在")
-		return
-	}
-
-	// 只允许上传进行中状态的任务的PDF
-	if existingTask.Status != 1 {
-		res.Format(c, "只能为进行中状态的任务上传PDF")
 		return
 	}
 
@@ -396,9 +387,8 @@ func uploadTaskPdfHandler(c *gin.Context) {
 
 	// 更新任务的s3_url字段
 	updates := map[string]interface{}{
-		"s3_url":        s3Url,
-		"operator":      c.GetString("username"),
-		"operator_name": c.GetString("realName"),
+		"s3_url":      s3Url,
+		"file_number": fileNumber,
 	}
 
 	_, err = common.DB.Table("task").Where("id = ?", taskId).Update(updates)
@@ -538,6 +528,26 @@ func updSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func applySealHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskSealRecord
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.TaskId == 0 || req.SealType == 0 || req.RefTitle == "" {
+		res.Format(c, "params error")
+		return
+	}
+
+	if err := req.applySeal(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskById", getTaskByIdHandler)
@@ -555,5 +565,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 	group.POST("/task/resetNode", resetNodeHandler)
 	group.POST("/task/updSupervision", updSupervisionHandler)
+	group.POST("/task/applySeal", applySealHandler)
 
 }

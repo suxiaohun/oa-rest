@@ -1278,3 +1278,130 @@ func (s *TaskTemplateNodeItemService) getPageHandler(c *gin.Context) {
 		"size":  pageSize,
 	})
 }
+
+type TaskSealRecordService struct {
+	dao *TaskSealRecordDAO
+}
+
+func NewTaskSealRecordService(dao *TaskSealRecordDAO) *TaskSealRecordService {
+	return &TaskSealRecordService{dao: dao}
+}
+
+func (s *TaskSealRecordService) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTaskSealRecord", s.createHandler)
+	group.POST("/task/updTaskSealRecord", s.updateHandler)
+	group.POST("/task/delTaskSealRecord", s.deleteHandler)
+	group.GET("/task/getTaskSealRecord", s.getAllHandler)
+}
+
+func (s *TaskSealRecordService) createHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskSealRecord
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskSealRecordService) getHandler(c *gin.Context) {
+	var res common.Response
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+
+	result, err := s.dao.GetByID(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	res.Data = result
+	res.Format(c)
+}
+
+func (s *TaskSealRecordService) getAllHandler(c *gin.Context) {
+	var res common.Response
+	results, err := s.dao.GetAll(c.Request.Context())
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = results
+	res.Format(c)
+}
+
+func (s *TaskSealRecordService) updateHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskSealRecord
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskSealRecordService) deleteHandler(c *gin.Context) {
+	var res common.Response
+	var req TaskSealRecord
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (s *TaskSealRecordService) getPageHandler(c *gin.Context) {
+	var res common.Response
+	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
+	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
+
+	if pageNum <= 0 {
+		pageNum = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 10
+	}
+
+	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":  records,
+		"total": total,
+		"page":  pageNum,
+		"size":  pageSize,
+	})
+}

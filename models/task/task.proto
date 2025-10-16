@@ -23,10 +23,14 @@ message Task{
   int64 level = 8 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 9 ;
+  // 正式公文pdf的url（支持覆盖，可以下载）
   //@inject_tag: xorm:"varchar(255)" form:"s3Url"
   string s3Url = 10;
+  // 正式公文的发文编号
+  //@inject_tag: xorm:"varchar(255)" form:"fileNumber"
+  string fileNumber = 11;
   //@inject_tag: xorm:"-" form:"item"
-  TaskItem item=11;
+  TaskItem item=19;
 
   // @inject_tag: xorm:"-" form:"attachmentList"
   repeated TaskAttachment attachmentList = 20;
@@ -286,3 +290,40 @@ message TaskTemplateNodeItem {
   //@inject_tag: xorm:"datetime notnull updated"
   string updateTime = 82;
 }
+
+// 用章记录（备份）
+message TaskSealRecord {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskId"
+  int64 taskId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"applyNo"
+  string applyNo = 3 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"applyName"
+  string applyName = 4 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"applyTime"
+  string applyTime = 5 ;
+  //@inject_tag: xorm:"varchar(255)" form:"refTitle"
+  string refTitle = 6 ;
+  //@inject_tag: xorm:"varchar(255)" form:"refFileUrl"
+  string refFileUrl = 7 ;
+  //@inject_tag: xorm:"varchar(64)" form:"operatorNo"
+  string operatorNo = 8 ;
+  //@inject_tag: xorm:"varchar(64)" form:"operatorName"
+  string operatorName = 9 ;
+  //@inject_tag: xorm:"varchar(64)" form:"operateTime"
+  string operateTime = 10 ;
+  // 印章类型：1公司公章、2合同专用章、3财务专用章、4法人章
+  //@inject_tag: xorm:"notnull" form:"sealType"
+  int64 sealType = 11 ;
+
+  //创建时间
+  //@inject_tag: xorm:"datetime notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"datetime notnull updated"
+  string updateTime = 82;
+}
+
+
+

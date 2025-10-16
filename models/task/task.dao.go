@@ -7,6 +7,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 	"oa-rest/models/message"
+	"oa-rest/models/setting"
 	"oa-rest/models/user"
 	"time"
 	"xorm.io/xorm"
@@ -757,4 +758,56 @@ func (t *Task) docList(c *gin.Context) error {
 	log.Warn(itemMap)
 
 	return nil
+}
+
+func (t *TaskSealRecord) applySeal(c *gin.Context) error {
+	username := c.GetString("username")
+	realName := c.GetString("realName")
+
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		// 获取印章管理人员信息
+		var sealUser setting.SettingUser
+		get, err := session.Where("type = 4").Limit(1).Get(&sealUser)
+		if err != nil {
+			return nil, err
+		}
+		if !get {
+			return nil, errors.New("请先设置管理印章的人员")
+		}
+
+		seal := &TaskSealRecord{
+			TaskId:       t.TaskId,
+			ApplyNo:      username,
+			ApplyName:    realName,
+			ApplyTime:    time.Now().Format("2006-01-02 15:04:05"),
+			RefTitle:     t.RefTitle,
+			RefFileUrl:   t.RefFileUrl,
+			OperatorNo:   sealUser.UserName,
+			OperatorName: sealUser.RealName,
+			SealType:     t.SealType,
+		}
+
+		_, err = session.Insert(seal)
+		if err != nil {
+			return nil, err
+		}
+
+		// 同时给其推送控制台消息
+		msg := &message.Message{
+			RefId:    t.TaskId,
+			Receiver: sealUser.UserName,
+			Status:   1,
+			Type:     9,
+			Priority: 1,
+			Sender:   "系统",
+		}
+		_, err = session.Insert(msg)
+		if err != nil {
+			return nil, err
+		}
+
+		return nil, nil
+	})
+
+	return err
 }
