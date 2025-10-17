@@ -27,19 +27,19 @@ type Task struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"name"
-	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(64) notnull" form:"name"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"title" search:"like"
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(64) notnull" form:"title" search:"like"`
 	// @inject_tag: xorm:"text" form:"content"
 	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty" xorm:"text" form:"content"`
 	// 任务类型：1.发文；2.收文；3.其他
-	// @inject_tag: xorm:"notnull" form:"type"
-	Type int64 `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty" xorm:"notnull" form:"type"`
+	// @inject_tag: xorm:"notnull" form:"type" search:"eq"
+	Type int64 `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty" xorm:"notnull" form:"type" search:"eq"`
 	// 任务子类型：1:有层级；2.无层级；
 	// @inject_tag: xorm:"notnull" form:"subType"
 	SubType int64 `protobuf:"varint,6,opt,name=subType,proto3" json:"subType,omitempty" xorm:"notnull" form:"subType"`
 	// 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）；4=〉审批流程已完成，但有未完成的督办
-	// @inject_tag: xorm:"notnull" form:"status"
-	Status int64 `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status"`
+	// @inject_tag: xorm:"notnull" form:"status" search:"eq"
+	Status int64 `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status" search:"eq"`
 	// @inject_tag: xorm:"notnull" form:"level"
 	Level int64 `protobuf:"varint,8,opt,name=level,proto3" json:"level,omitempty" xorm:"notnull" form:"level"`
 	// @inject_tag: xorm:"varchar(64) notnull" form:"endTime"
@@ -48,8 +48,8 @@ type Task struct {
 	// @inject_tag: xorm:"varchar(255)" form:"s3Url"
 	S3Url string `protobuf:"bytes,10,opt,name=s3Url,proto3" json:"s3Url,omitempty" xorm:"varchar(255)" form:"s3Url"`
 	// 正式公文的发文编号
-	// @inject_tag: xorm:"varchar(255)" form:"fileNumber"
-	FileNumber string `protobuf:"bytes,11,opt,name=fileNumber,proto3" json:"fileNumber,omitempty" xorm:"varchar(255)" form:"fileNumber"`
+	// @inject_tag: xorm:"varchar(255)" form:"fileNumber" search:"like"
+	FileNumber string `protobuf:"bytes,11,opt,name=fileNumber,proto3" json:"fileNumber,omitempty" xorm:"varchar(255)" form:"fileNumber" search:"like"`
 	// @inject_tag: xorm:"-" form:"item"
 	Item *TaskItem `protobuf:"bytes,19,opt,name=item,proto3" json:"item,omitempty" xorm:"-" form:"item"`
 	// @inject_tag: xorm:"-" form:"attachmentList"
@@ -73,8 +73,8 @@ type Task struct {
 	// @inject_tag: xorm:"varchar(32) notnull updated"
 	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`
 	// 操作人
-	// @inject_tag: xorm:"varchar(64)"
-	Operator string `protobuf:"bytes,83,opt,name=operator,proto3" json:"operator,omitempty" xorm:"varchar(64)"`
+	// @inject_tag: xorm:"varchar(64)" search:"eq"
+	Operator string `protobuf:"bytes,83,opt,name=operator,proto3" json:"operator,omitempty" xorm:"varchar(64)" search:"eq"`
 	// 操作人名字
 	// @inject_tag: xorm:"varchar(64)"
 	OperatorName string `protobuf:"bytes,84,opt,name=operatorName,proto3" json:"operatorName,omitempty" xorm:"varchar(64)"`

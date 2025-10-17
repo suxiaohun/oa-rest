@@ -23,7 +23,7 @@ func Newtask(engine *xorm.Engine) *task {
 	return &task{}
 }
 
-func (s *_task) addTaskHandler(c *gin.Context) {
+func (x *_task) addTaskHandler(c *gin.Context) {
 	var res common.Response
 	var obj Task
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -39,7 +39,7 @@ func (s *_task) addTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskHandler(c *gin.Context) {
+func (x *_task) getTaskHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -59,7 +59,7 @@ func (s *_task) getTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskHandler(c *gin.Context) {
+func (x *_task) listTaskHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(Task)
 	err := c.ShouldBind(obj)
@@ -77,7 +77,7 @@ func (s *_task) listTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskHandler(c *gin.Context) {
+func (x *_task) updateTaskHandler(c *gin.Context) {
 	var res common.Response
 	var obj Task
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -97,7 +97,7 @@ func (s *_task) updateTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskHandler(c *gin.Context) {
+func (x *_task) deleteTaskHandler(c *gin.Context) {
 	var res common.Response
 	var obj Task
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -117,7 +117,7 @@ func (s *_task) deleteTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskItemHandler(c *gin.Context) {
+func (x *_task) addTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -133,7 +133,7 @@ func (s *_task) addTaskItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskItemHandler(c *gin.Context) {
+func (x *_task) getTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -153,7 +153,7 @@ func (s *_task) getTaskItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskItemHandler(c *gin.Context) {
+func (x *_task) listTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskItem)
 	err := c.ShouldBind(obj)
@@ -171,7 +171,7 @@ func (s *_task) listTaskItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskItemHandler(c *gin.Context) {
+func (x *_task) updateTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -191,7 +191,7 @@ func (s *_task) updateTaskItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskItemHandler(c *gin.Context) {
+func (x *_task) deleteTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -211,7 +211,7 @@ func (s *_task) deleteTaskItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskAttachmentHandler(c *gin.Context) {
+func (x *_task) addTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskAttachment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -227,7 +227,7 @@ func (s *_task) addTaskAttachmentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskAttachmentHandler(c *gin.Context) {
+func (x *_task) getTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -247,7 +247,7 @@ func (s *_task) getTaskAttachmentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskAttachmentHandler(c *gin.Context) {
+func (x *_task) listTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskAttachment)
 	err := c.ShouldBind(obj)
@@ -265,7 +265,7 @@ func (s *_task) listTaskAttachmentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskAttachmentHandler(c *gin.Context) {
+func (x *_task) updateTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskAttachment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -285,7 +285,7 @@ func (s *_task) updateTaskAttachmentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskAttachmentHandler(c *gin.Context) {
+func (x *_task) deleteTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskAttachment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -305,7 +305,7 @@ func (s *_task) deleteTaskAttachmentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskSupervisionHandler(c *gin.Context) {
+func (x *_task) addTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSupervision
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -321,7 +321,7 @@ func (s *_task) addTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskSupervisionHandler(c *gin.Context) {
+func (x *_task) getTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -341,7 +341,7 @@ func (s *_task) getTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskSupervisionHandler(c *gin.Context) {
+func (x *_task) listTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskSupervision)
 	err := c.ShouldBind(obj)
@@ -359,7 +359,7 @@ func (s *_task) listTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskSupervisionHandler(c *gin.Context) {
+func (x *_task) updateTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSupervision
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -379,7 +379,7 @@ func (s *_task) updateTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskSupervisionHandler(c *gin.Context) {
+func (x *_task) deleteTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSupervision
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -399,7 +399,7 @@ func (s *_task) deleteTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskCommentHandler(c *gin.Context) {
+func (x *_task) addTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskComment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -415,7 +415,7 @@ func (s *_task) addTaskCommentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskCommentHandler(c *gin.Context) {
+func (x *_task) getTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -435,7 +435,7 @@ func (s *_task) getTaskCommentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskCommentHandler(c *gin.Context) {
+func (x *_task) listTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskComment)
 	err := c.ShouldBind(obj)
@@ -453,7 +453,7 @@ func (s *_task) listTaskCommentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskCommentHandler(c *gin.Context) {
+func (x *_task) updateTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskComment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -473,7 +473,7 @@ func (s *_task) updateTaskCommentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskCommentHandler(c *gin.Context) {
+func (x *_task) deleteTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskComment
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -493,7 +493,7 @@ func (s *_task) deleteTaskCommentHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskNodeHandler(c *gin.Context) {
+func (x *_task) addTaskNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -509,7 +509,7 @@ func (s *_task) addTaskNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskNodeHandler(c *gin.Context) {
+func (x *_task) getTaskNodeHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -529,7 +529,7 @@ func (s *_task) getTaskNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskNodeHandler(c *gin.Context) {
+func (x *_task) listTaskNodeHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskNode)
 	err := c.ShouldBind(obj)
@@ -547,7 +547,7 @@ func (s *_task) listTaskNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskNodeHandler(c *gin.Context) {
+func (x *_task) updateTaskNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -567,7 +567,7 @@ func (s *_task) updateTaskNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskNodeHandler(c *gin.Context) {
+func (x *_task) deleteTaskNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -587,7 +587,7 @@ func (s *_task) deleteTaskNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskNodeItemHandler(c *gin.Context) {
+func (x *_task) addTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -603,7 +603,7 @@ func (s *_task) addTaskNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskNodeItemHandler(c *gin.Context) {
+func (x *_task) getTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -623,7 +623,7 @@ func (s *_task) getTaskNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskNodeItemHandler(c *gin.Context) {
+func (x *_task) listTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskNodeItem)
 	err := c.ShouldBind(obj)
@@ -641,7 +641,7 @@ func (s *_task) listTaskNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskNodeItemHandler(c *gin.Context) {
+func (x *_task) updateTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -661,7 +661,7 @@ func (s *_task) updateTaskNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskNodeItemHandler(c *gin.Context) {
+func (x *_task) deleteTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -681,7 +681,7 @@ func (s *_task) deleteTaskNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskTemplateHandler(c *gin.Context) {
+func (x *_task) addTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplate
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -697,7 +697,7 @@ func (s *_task) addTaskTemplateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskTemplateHandler(c *gin.Context) {
+func (x *_task) getTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -717,7 +717,7 @@ func (s *_task) getTaskTemplateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskTemplateHandler(c *gin.Context) {
+func (x *_task) listTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskTemplate)
 	err := c.ShouldBind(obj)
@@ -735,7 +735,7 @@ func (s *_task) listTaskTemplateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskTemplateHandler(c *gin.Context) {
+func (x *_task) updateTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplate
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -755,7 +755,7 @@ func (s *_task) updateTaskTemplateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskTemplateHandler(c *gin.Context) {
+func (x *_task) deleteTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplate
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -775,7 +775,7 @@ func (s *_task) deleteTaskTemplateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskTemplateNodeHandler(c *gin.Context) {
+func (x *_task) addTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -791,7 +791,7 @@ func (s *_task) addTaskTemplateNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskTemplateNodeHandler(c *gin.Context) {
+func (x *_task) getTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -811,7 +811,7 @@ func (s *_task) getTaskTemplateNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskTemplateNodeHandler(c *gin.Context) {
+func (x *_task) listTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskTemplateNode)
 	err := c.ShouldBind(obj)
@@ -829,7 +829,7 @@ func (s *_task) listTaskTemplateNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskTemplateNodeHandler(c *gin.Context) {
+func (x *_task) updateTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -849,7 +849,7 @@ func (s *_task) updateTaskTemplateNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskTemplateNodeHandler(c *gin.Context) {
+func (x *_task) deleteTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNode
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -869,7 +869,7 @@ func (s *_task) deleteTaskTemplateNodeHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskTemplateNodeItemHandler(c *gin.Context) {
+func (x *_task) addTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -885,7 +885,7 @@ func (s *_task) addTaskTemplateNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskTemplateNodeItemHandler(c *gin.Context) {
+func (x *_task) getTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -905,7 +905,7 @@ func (s *_task) getTaskTemplateNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskTemplateNodeItemHandler(c *gin.Context) {
+func (x *_task) listTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskTemplateNodeItem)
 	err := c.ShouldBind(obj)
@@ -923,7 +923,7 @@ func (s *_task) listTaskTemplateNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskTemplateNodeItemHandler(c *gin.Context) {
+func (x *_task) updateTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -943,7 +943,7 @@ func (s *_task) updateTaskTemplateNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskTemplateNodeItemHandler(c *gin.Context) {
+func (x *_task) deleteTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskTemplateNodeItem
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -963,7 +963,7 @@ func (s *_task) deleteTaskTemplateNodeItemHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) addTaskSealRecordHandler(c *gin.Context) {
+func (x *_task) addTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSealRecord
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -979,7 +979,7 @@ func (s *_task) addTaskSealRecordHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) getTaskSealRecordHandler(c *gin.Context) {
+func (x *_task) getTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -999,7 +999,7 @@ func (s *_task) getTaskSealRecordHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) listTaskSealRecordHandler(c *gin.Context) {
+func (x *_task) listTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(TaskSealRecord)
 	err := c.ShouldBind(obj)
@@ -1017,7 +1017,7 @@ func (s *_task) listTaskSealRecordHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) updateTaskSealRecordHandler(c *gin.Context) {
+func (x *_task) updateTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSealRecord
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -1037,7 +1037,7 @@ func (s *_task) updateTaskSealRecordHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_task) deleteTaskSealRecordHandler(c *gin.Context) {
+func (x *_task) deleteTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskSealRecord
 	if err := c.ShouldBindJSON(&obj); err != nil {

@@ -567,7 +567,27 @@ func applySealHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *Task) listTaskSendHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Task)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	log.Warn("------", obj)
+	err = obj.listSend(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
+	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskById", getTaskByIdHandler)
 	group.GET("/taskList", taskCenterHandler)
@@ -576,7 +596,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)
 	group.GET("/task/getTaskAttachmentList", getTaskAttachmentListHandler)
 
-	group.POST("/task/docList", docListHandler)
+	group.GET("/task/listTaskSend", t.listTaskSendHandler)
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.POST("/task/updateTask", updateTaskHandler)

@@ -12,16 +12,16 @@ import (
 
 var db *xorm.Engine
 
-func (obj *Task) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *Task) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "Task", err)
 	}
 	return nil
 }
 
-func (obj *Task) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *Task) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "Task", err)
 	}
@@ -31,18 +31,32 @@ func (obj *Task) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *Task) list(c *gin.Context) error {
+func (x *Task) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.Title != "" {
+		cond = cond.And(builder.Like{"title", x.Title})
+	}
+	if x.Type != 0 {
+		cond = cond.And(builder.Eq{"type": x.Type})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"status": x.Status})
+	}
+	if x.FileNumber != "" {
+		cond = cond.And(builder.Like{"file_number", x.FileNumber})
+	}
+	if x.Operator != "" {
+		cond = cond.And(builder.Eq{"operator": x.Operator})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""
@@ -54,17 +68,17 @@ func (obj *Task) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "Task", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "Task", err)
 	}
@@ -72,32 +86,32 @@ func (obj *Task) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *Task) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *Task) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "Task", err)
 	}
 	return nil
 }
 
-func (obj *Task) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *Task) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "Task", err)
 	}
 	return nil
 }
 
-func (obj *TaskItem) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskItem) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskItem) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskItem) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskItem", err)
 	}
@@ -107,28 +121,28 @@ func (obj *TaskItem) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskItem) list(c *gin.Context) error {
+func (x *TaskItem) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-	if obj.FileTitle != "" {
-		cond = cond.And(builder.Like{"file_title", obj.FileTitle})
+	if x.FileTitle != "" {
+		cond = cond.And(builder.Like{"file_title", x.FileTitle})
 	}
-	if obj.FileNumber != "" {
-		cond = cond.And(builder.Like{"file_number", obj.FileNumber})
+	if x.FileNumber != "" {
+		cond = cond.And(builder.Like{"file_number", x.FileNumber})
 	}
-	if obj.FileDept != "" {
-		cond = cond.And(builder.Like{"file_dept", obj.FileDept})
+	if x.FileDept != "" {
+		cond = cond.And(builder.Like{"file_dept", x.FileDept})
 	}
-	if obj.FileDate != "" {
-		cond = cond.And(builder.Eq{"file_date": obj.FileDate})
+	if x.FileDate != "" {
+		cond = cond.And(builder.Eq{"file_date": x.FileDate})
 	}
 	whereClause := ""
 	args := make([]interface{}, 0)
@@ -141,17 +155,17 @@ func (obj *TaskItem) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_item"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_item"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskItem", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_item"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_item"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskItem", err)
 	}
@@ -159,32 +173,32 @@ func (obj *TaskItem) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskItem) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskItem) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskItem) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskItem) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskAttachment) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskAttachment) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskAttachment", err)
 	}
 	return nil
 }
 
-func (obj *TaskAttachment) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskAttachment) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskAttachment", err)
 	}
@@ -194,15 +208,15 @@ func (obj *TaskAttachment) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskAttachment) list(c *gin.Context) error {
+func (x *TaskAttachment) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -217,17 +231,17 @@ func (obj *TaskAttachment) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_attachment"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_attachment"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskAttachment", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_attachment"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_attachment"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskAttachment", err)
 	}
@@ -235,32 +249,32 @@ func (obj *TaskAttachment) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskAttachment) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskAttachment) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskAttachment", err)
 	}
 	return nil
 }
 
-func (obj *TaskAttachment) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskAttachment) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskAttachment", err)
 	}
 	return nil
 }
 
-func (obj *TaskSupervision) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskSupervision) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskSupervision", err)
 	}
 	return nil
 }
 
-func (obj *TaskSupervision) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskSupervision) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskSupervision", err)
 	}
@@ -270,15 +284,15 @@ func (obj *TaskSupervision) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskSupervision) list(c *gin.Context) error {
+func (x *TaskSupervision) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -293,17 +307,17 @@ func (obj *TaskSupervision) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_supervision"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_supervision"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskSupervision", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_supervision"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_supervision"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskSupervision", err)
 	}
@@ -311,32 +325,32 @@ func (obj *TaskSupervision) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskSupervision) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskSupervision) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskSupervision", err)
 	}
 	return nil
 }
 
-func (obj *TaskSupervision) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskSupervision) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskSupervision", err)
 	}
 	return nil
 }
 
-func (obj *TaskComment) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskComment) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskComment", err)
 	}
 	return nil
 }
 
-func (obj *TaskComment) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskComment) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskComment", err)
 	}
@@ -346,15 +360,15 @@ func (obj *TaskComment) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskComment) list(c *gin.Context) error {
+func (x *TaskComment) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -369,17 +383,17 @@ func (obj *TaskComment) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_comment"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_comment"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskComment", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_comment"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_comment"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskComment", err)
 	}
@@ -387,32 +401,32 @@ func (obj *TaskComment) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskComment) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskComment) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskComment", err)
 	}
 	return nil
 }
 
-func (obj *TaskComment) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskComment) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskComment", err)
 	}
 	return nil
 }
 
-func (obj *TaskNode) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskNode) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskNode) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskNode) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskNode", err)
 	}
@@ -422,15 +436,15 @@ func (obj *TaskNode) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskNode) list(c *gin.Context) error {
+func (x *TaskNode) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -445,17 +459,17 @@ func (obj *TaskNode) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_node"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_node"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskNode", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_node"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_node"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskNode", err)
 	}
@@ -463,32 +477,32 @@ func (obj *TaskNode) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskNode) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskNode) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskNode) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskNode) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskNodeItem) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskNodeItem) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskNodeItem) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskNodeItem) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskNodeItem", err)
 	}
@@ -498,15 +512,15 @@ func (obj *TaskNodeItem) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskNodeItem) list(c *gin.Context) error {
+func (x *TaskNodeItem) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -521,17 +535,17 @@ func (obj *TaskNodeItem) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_node_item"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_node_item"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskNodeItem", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_node_item"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_node_item"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskNodeItem", err)
 	}
@@ -539,32 +553,32 @@ func (obj *TaskNodeItem) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskNodeItem) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskNodeItem) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskNodeItem) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskNodeItem) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplate) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskTemplate) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskTemplate", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplate) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskTemplate) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskTemplate", err)
 	}
@@ -574,15 +588,15 @@ func (obj *TaskTemplate) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplate) list(c *gin.Context) error {
+func (x *TaskTemplate) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -597,17 +611,17 @@ func (obj *TaskTemplate) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_template"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_template"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskTemplate", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_template"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_template"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskTemplate", err)
 	}
@@ -615,32 +629,32 @@ func (obj *TaskTemplate) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplate) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskTemplate) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskTemplate", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplate) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskTemplate) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskTemplate", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNode) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskTemplateNode) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskTemplateNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNode) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskTemplateNode) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskTemplateNode", err)
 	}
@@ -650,15 +664,15 @@ func (obj *TaskTemplateNode) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplateNode) list(c *gin.Context) error {
+func (x *TaskTemplateNode) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -673,17 +687,17 @@ func (obj *TaskTemplateNode) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_template_node"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_template_node"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskTemplateNode", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_template_node"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_template_node"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskTemplateNode", err)
 	}
@@ -691,32 +705,32 @@ func (obj *TaskTemplateNode) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplateNode) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskTemplateNode) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskTemplateNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNode) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskTemplateNode) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskTemplateNode", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNodeItem) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskTemplateNodeItem) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskTemplateNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNodeItem) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskTemplateNodeItem) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskTemplateNodeItem", err)
 	}
@@ -726,15 +740,15 @@ func (obj *TaskTemplateNodeItem) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplateNodeItem) list(c *gin.Context) error {
+func (x *TaskTemplateNodeItem) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -749,17 +763,17 @@ func (obj *TaskTemplateNodeItem) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_template_node_item"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_template_node_item"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskTemplateNodeItem", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_template_node_item"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_template_node_item"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskTemplateNodeItem", err)
 	}
@@ -767,32 +781,32 @@ func (obj *TaskTemplateNodeItem) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskTemplateNodeItem) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskTemplateNodeItem) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskTemplateNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskTemplateNodeItem) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskTemplateNodeItem) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskTemplateNodeItem", err)
 	}
 	return nil
 }
 
-func (obj *TaskSealRecord) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *TaskSealRecord) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "TaskSealRecord", err)
 	}
 	return nil
 }
 
-func (obj *TaskSealRecord) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *TaskSealRecord) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "TaskSealRecord", err)
 	}
@@ -802,15 +816,15 @@ func (obj *TaskSealRecord) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskSealRecord) list(c *gin.Context) error {
+func (x *TaskSealRecord) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -825,17 +839,17 @@ func (obj *TaskSealRecord) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_seal_record"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_seal_record"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskSealRecord", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from task_seal_record"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from task_seal_record"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "TaskSealRecord", err)
 	}
@@ -843,16 +857,16 @@ func (obj *TaskSealRecord) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *TaskSealRecord) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *TaskSealRecord) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "TaskSealRecord", err)
 	}
 	return nil
 }
 
-func (obj *TaskSealRecord) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *TaskSealRecord) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskSealRecord", err)
 	}

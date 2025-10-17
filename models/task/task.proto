@@ -6,18 +6,18 @@ option go_package = "./task";
 message Task{
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"title" search:"like"
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
   //任务类型：1.发文；2.收文；3.其他
-  //@inject_tag: xorm:"notnull" form:"type"
+  //@inject_tag: xorm:"notnull" form:"type" search:"eq"
   int64 type = 5 ;
   //任务子类型：1:有层级；2.无层级；
   //@inject_tag: xorm:"notnull" form:"subType"
   int64 subType = 6 ;
   // 状态枚举值：1=》进行中；2=〉已结束；3=》未完成（驳回终止等）；4=〉审批流程已完成，但有未完成的督办
-  //@inject_tag: xorm:"notnull" form:"status"
+  //@inject_tag: xorm:"notnull" form:"status" search:"eq"
   int64 status = 7 ;
   //@inject_tag: xorm:"notnull" form:"level"
   int64 level = 8 ;
@@ -27,7 +27,7 @@ message Task{
   //@inject_tag: xorm:"varchar(255)" form:"s3Url"
   string s3Url = 10;
   // 正式公文的发文编号
-  //@inject_tag: xorm:"varchar(255)" form:"fileNumber"
+  //@inject_tag: xorm:"varchar(255)" form:"fileNumber" search:"like"
   string fileNumber = 11;
   //@inject_tag: xorm:"-" form:"item"
   TaskItem item=19;
@@ -55,7 +55,7 @@ message Task{
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
   //操作人
-  // @inject_tag: xorm:"varchar(64)"
+  // @inject_tag: xorm:"varchar(64)" search:"eq"
   string operator=83;
   //操作人名字
   // @inject_tag: xorm:"varchar(64)"
