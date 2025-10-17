@@ -2,37 +2,36 @@
 package message
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type MessageService struct {
-	dao *MessageDAO
+type _message struct{}
+
+type message struct {
+	_message
 }
 
-func NewMessageService(dao *MessageDAO) *MessageService {
-	return &MessageService{dao: dao}
+func Newmessage(engine *xorm.Engine) *message {
+	db = engine
+	return &message{}
 }
 
-func (s *MessageService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/message/addMessage", s.createHandler)
-	group.POST("/message/updMessage", s.updateHandler)
-	group.POST("/message/delMessage", s.deleteHandler)
-	group.GET("/message/getMessage", s.getAllHandler)
-}
-
-func (s *MessageService) createHandler(c *gin.Context) {
+func (x *_message) addMessageHandler(c *gin.Context) {
 	var res common.Response
-	var req Message
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Message
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *MessageService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MessageService) getHandler(c *gin.Context) {
+func (x *_message) getMessageHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *MessageService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *MessageService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req Message
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(Message)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_message) listMessageHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Message)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_message) updateMessageHandler(c *gin.Context) {
+	var res common.Response
+	var obj Message
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *MessageService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MessageService) deleteHandler(c *gin.Context) {
+func (x *_message) deleteMessageHandler(c *gin.Context) {
 	var res common.Response
-	var req Message
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Message
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,28 +117,26 @@ func (s *MessageService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MessageService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *message) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/message/addMessage", s.addMessageHandler)
+	group.POST("/message/updMessage", s.updateMessageHandler)
+	group.POST("/message/delMessage", s.deleteMessageHandler)
+	group.GET("/message/listMessage", s.listMessageHandler)
+	group.GET("/message/getMessage/:id", s.getMessageHandler)
+
 }

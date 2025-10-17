@@ -91,18 +91,14 @@ func main() {
 	incomingService := incoming.NewIncomingDocumentService(incomingDao)
 	incomingService.RegisterRoutes(apiV1)
 
-	// message
-	messageDao := message.NewMessageDAO(db)
-	messageService := message.NewMessageService(messageDao)
-	messageService.RegisterRoutes(apiV1)
-	// 注册机器人文档相关路由
-	messageService.RegisterRobotDocsRoutes(apiV1)
-
 	// lnk
 	lnk.Newlnk(db).RegisterRoutes(apiV1)
 
 	// task
 	task.Newtask(db).RegisterRoutes(apiV1)
+
+	// message
+	message.Newmessage(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)

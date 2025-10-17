@@ -590,7 +590,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskById", getTaskByIdHandler)
-	group.GET("/taskList", taskCenterHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)

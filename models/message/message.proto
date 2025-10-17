@@ -17,8 +17,8 @@ message Message{
   //状态，枚举值：1=》未读；2=〉已读
   //@inject_tag: xorm:"int notnull default 0" form:"status"
   int32 status = 6;
-  //类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5流程有未回复的督办 6流程有未确认的督办 7制文通知
-  // 8督办有回复
+  //类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5新的督办 6督办有回复 7制文通知
+  // 8流程有未回复的督办  9流程有未确认的督办
   //@inject_tag: xorm:"int notnull default 1" form:"type"
   int32 type = 7;
   //优先级，1=》普通；2=〉重点（警告）
@@ -34,6 +34,16 @@ message Message{
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated Message list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
 
 
 }

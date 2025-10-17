@@ -2,83 +2,88 @@
 package message
 
 import (
-	"context"
 	"fmt"
-	"log"
 
+	"xorm.io/builder"
 	"xorm.io/xorm"
 	_ "github.com/lib/pq"
+	"github.com/gin-gonic/gin"
 )
 
-type MessageDAO struct {
-	engine *xorm.Engine
-}
+var db *xorm.Engine
 
-func NewMessageDAO(engine *xorm.Engine) *MessageDAO {
-	return &MessageDAO{engine: engine}
-}
-
-func (dao *MessageDAO) Init() error {
-	return dao.engine.Sync2(new(Message))
-}
-
-func (dao *MessageDAO) Create(ctx context.Context, record *Message) error {
-	_, err := dao.engine.Insert(record)
+func (x *Message) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "message", err)
+		return fmt.Errorf("Create %s failed: %v", "Message", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *MessageDAO) GetByID(ctx context.Context, id int64) (*Message, error) {
-	var record Message
-	has, err := dao.engine.ID(id).Get(&record)
+func (x *Message) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "message", err)
-		return nil, err
+		return fmt.Errorf("Get %s by ID failed: %v", "Message", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "message")
+		return fmt.Errorf("%s not found", "Message")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *MessageDAO) GetAll(ctx context.Context) ([]*Message, error) {
-	var records []*Message
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "message", err)
+func (x *Message) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	return records, err
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "Message", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from message"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "Message", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from message"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "Message", err)
+	}
+
+	return nil
 }
 
-func (dao *MessageDAO) Update(ctx context.Context, record *Message) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
+func (x *Message) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "message", err)
+		return fmt.Errorf("Update %s failed: %v", "Message", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *MessageDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&Message{})
+func (x *Message) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "message", err)
+		return fmt.Errorf("Delete %s failed: %v", "Message", err)
 	}
-	return err
-}
-
-func (dao *MessageDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*Message, int64, error) {
-	var records []*Message
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	total, err := dao.engine.Count(&Message{})
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return records, total, nil
+	return nil
 }
