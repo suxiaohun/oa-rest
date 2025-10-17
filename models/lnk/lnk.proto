@@ -8,9 +8,9 @@ message Lnk{
   int64 id = 1 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"label"
   string label = 2 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"iconName"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"iconName" search:"like"
   string iconName = 3 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"type"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"type" search:"eq"
   string type = 5 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"className"
   string className = 6 ;
@@ -18,6 +18,15 @@ message Lnk{
   string link = 7 ;
   //@inject_tag: xorm:"int" form:"order"
   int64 order = 8 ;
+
+  //@inject_tag: xorm:"-"
+  repeated Lnk list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 
@@ -28,6 +37,15 @@ message UserLnk{
   string username = 2 ;
   //@inject_tag: xorm:"int" form:"lnkId"
   int64 lnkId = 3 ;
+
+  //@inject_tag: xorm:"-"
+  repeated UserLnk list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message OrgLnk{
@@ -37,5 +55,14 @@ message OrgLnk{
   int64 orgId = 2 ;
   //@inject_tag: xorm:"int" form:"lnkId"
   int64 lnkId = 3 ;
+
+  //@inject_tag: xorm:"-"
+  repeated OrgLnk list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 

@@ -2,229 +2,218 @@
 package lnk
 
 import (
-	"context"
 	"fmt"
-	"log"
 
 	"xorm.io/xorm"
 	_ "github.com/lib/pq"
+	"github.com/gin-gonic/gin"
 )
 
-type LnkDAO struct {
-	engine *xorm.Engine
-}
+var db *xorm.Engine
 
-func NewLnkDAO(engine *xorm.Engine) *LnkDAO {
-	return &LnkDAO{engine: engine}
-}
-
-func (dao *LnkDAO) Init() error {
-	return dao.engine.Sync2(new(Lnk))
-}
-
-func (dao *LnkDAO) Create(ctx context.Context, record *Lnk) error {
-	_, err := dao.engine.Insert(record)
+func (obj *Lnk) add(c *gin.Context) error {
+	_, err := db.Insert(obj)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "lnk", err)
+		return fmt.Errorf("Create %s failed: %v", "Lnk", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *LnkDAO) GetByID(ctx context.Context, id int64) (*Lnk, error) {
-	var record Lnk
-	has, err := dao.engine.ID(id).Get(&record)
+func (obj *Lnk) get(c *gin.Context) error {
+	has, err := db.ID(obj.Id).Get(obj)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "lnk", err)
-		return nil, err
+		return fmt.Errorf("Get %s by ID failed: %v", "Lnk", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "lnk")
+		return fmt.Errorf("%s not found", "Lnk")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *LnkDAO) GetAll(ctx context.Context) ([]*Lnk, error) {
-	var records []*Lnk
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "lnk", err)
+func (obj *Lnk) list(c *gin.Context) error {
+	var err error
+	if obj.PageNum < 0 {
+		obj.PageNum = 1
 	}
-	return records, err
-}
-
-func (dao *LnkDAO) Update(ctx context.Context, record *Lnk) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
-	if err != nil {
-		log.Printf("Update %s failed: %%v", "lnk", err)
+	if obj.PageSize < 0 {
+		obj.PageSize = 10
 	}
-	return err
-}
+	offset := (obj.PageNum - 1) * obj.PageSize
 
-func (dao *LnkDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&Lnk{})
-	if err != nil {
-		log.Printf("Delete %s failed: %%v", "lnk", err)
+	countSess := db.NewSession()
+	defer countSess.Close()
+	sess := db.NewSession()
+	defer sess.Close()
+
+	if obj.IconName != "" {
+		countSess = countSess.Where("icon_name like ?", "%"+obj.IconName+"%")
+		sess = sess.Where("icon_name like ?", "%"+obj.IconName+"%")
 	}
-	return err
-}
-
-func (dao *LnkDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*Lnk, int64, error) {
-	var records []*Lnk
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
+	if obj.Type != "" {
+		countSess = countSess.Where("type = ?", obj.Type)
+		sess = sess.Where("type = ?", obj.Type)
 	}
 
-	total, err := dao.engine.Count(&Lnk{})
+	obj.Count, err = countSess.Table("lnk").Count()
 	if err != nil {
-		return nil, 0, err
+		return fmt.Errorf("Count %s failed: %v", "Lnk", err)
 	}
 
-	return records, total, nil
-}
-
-type UserLnkDAO struct {
-	engine *xorm.Engine
-}
-
-func NewUserLnkDAO(engine *xorm.Engine) *UserLnkDAO {
-	return &UserLnkDAO{engine: engine}
-}
-
-func (dao *UserLnkDAO) Init() error {
-	return dao.engine.Sync2(new(UserLnk))
-}
-
-func (dao *UserLnkDAO) Create(ctx context.Context, record *UserLnk) error {
-	_, err := dao.engine.Insert(record)
-	if err != nil {
-		log.Printf("Create %s failed: %%v", "userlnk", err)
+	if obj.PageNum > 0 && obj.PageSize > 0 {
+		sess = sess.Limit(int(obj.PageSize), int(offset))
 	}
-	return err
+	err = sess.OrderBy("id desc").Find(&obj.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "Lnk", err)
+	}
+
+	return nil
 }
 
-func (dao *UserLnkDAO) GetByID(ctx context.Context, id int64) (*UserLnk, error) {
-	var record UserLnk
-	has, err := dao.engine.ID(id).Get(&record)
+func (obj *Lnk) update(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Update(obj)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "userlnk", err)
-		return nil, err
+		return fmt.Errorf("Update %s failed: %v", "Lnk", err)
+	}
+	return nil
+}
+
+func (obj *Lnk) delete(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Delete(obj)
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "Lnk", err)
+	}
+	return nil
+}
+
+func (obj *UserLnk) add(c *gin.Context) error {
+	_, err := db.Insert(obj)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "UserLnk", err)
+	}
+	return nil
+}
+
+func (obj *UserLnk) get(c *gin.Context) error {
+	has, err := db.ID(obj.Id).Get(obj)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "UserLnk", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "userlnk")
+		return fmt.Errorf("%s not found", "UserLnk")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *UserLnkDAO) GetAll(ctx context.Context) ([]*UserLnk, error) {
-	var records []*UserLnk
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "userlnk", err)
+func (obj *UserLnk) list(c *gin.Context) error {
+	var err error
+	if obj.PageNum < 0 {
+		obj.PageNum = 1
 	}
-	return records, err
-}
-
-func (dao *UserLnkDAO) Update(ctx context.Context, record *UserLnk) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
-	if err != nil {
-		log.Printf("Update %s failed: %%v", "userlnk", err)
+	if obj.PageSize < 0 {
+		obj.PageSize = 10
 	}
-	return err
-}
+	offset := (obj.PageNum - 1) * obj.PageSize
 
-func (dao *UserLnkDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&UserLnk{})
-	if err != nil {
-		log.Printf("Delete %s failed: %%v", "userlnk", err)
-	}
-	return err
-}
+	countSess := db.NewSession()
+	defer countSess.Close()
+	sess := db.NewSession()
+	defer sess.Close()
 
-func (dao *UserLnkDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*UserLnk, int64, error) {
-	var records []*UserLnk
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
+	obj.Count, err = countSess.Table("user_lnk").Count()
 	if err != nil {
-		return nil, 0, err
+		return fmt.Errorf("Count %s failed: %v", "UserLnk", err)
 	}
 
-	total, err := dao.engine.Count(&UserLnk{})
+	if obj.PageNum > 0 && obj.PageSize > 0 {
+		sess = sess.Limit(int(obj.PageSize), int(offset))
+	}
+	err = sess.OrderBy("id desc").Find(&obj.List)
 	if err != nil {
-		return nil, 0, err
+		return fmt.Errorf("Get all %s failed: %v", "UserLnk", err)
 	}
 
-	return records, total, nil
+	return nil
 }
 
-type OrgLnkDAO struct {
-	engine *xorm.Engine
-}
-
-func NewOrgLnkDAO(engine *xorm.Engine) *OrgLnkDAO {
-	return &OrgLnkDAO{engine: engine}
-}
-
-func (dao *OrgLnkDAO) Init() error {
-	return dao.engine.Sync2(new(OrgLnk))
-}
-
-func (dao *OrgLnkDAO) Create(ctx context.Context, record *OrgLnk) error {
-	_, err := dao.engine.Insert(record)
+func (obj *UserLnk) update(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Update(obj)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "orglnk", err)
+		return fmt.Errorf("Update %s failed: %v", "UserLnk", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *OrgLnkDAO) GetByID(ctx context.Context, id int64) (*OrgLnk, error) {
-	var record OrgLnk
-	has, err := dao.engine.ID(id).Get(&record)
+func (obj *UserLnk) delete(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Delete(obj)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "orglnk", err)
-		return nil, err
+		return fmt.Errorf("Delete %s failed: %v", "UserLnk", err)
+	}
+	return nil
+}
+
+func (obj *OrgLnk) add(c *gin.Context) error {
+	_, err := db.Insert(obj)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "OrgLnk", err)
+	}
+	return nil
+}
+
+func (obj *OrgLnk) get(c *gin.Context) error {
+	has, err := db.ID(obj.Id).Get(obj)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "OrgLnk", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "orglnk")
+		return fmt.Errorf("%s not found", "OrgLnk")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *OrgLnkDAO) GetAll(ctx context.Context) ([]*OrgLnk, error) {
-	var records []*OrgLnk
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "orglnk", err)
+func (obj *OrgLnk) list(c *gin.Context) error {
+	var err error
+	if obj.PageNum < 0 {
+		obj.PageNum = 1
 	}
-	return records, err
+	if obj.PageSize < 0 {
+		obj.PageSize = 10
+	}
+	offset := (obj.PageNum - 1) * obj.PageSize
+
+	countSess := db.NewSession()
+	defer countSess.Close()
+	sess := db.NewSession()
+	defer sess.Close()
+
+	obj.Count, err = countSess.Table("org_lnk").Count()
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "OrgLnk", err)
+	}
+
+	if obj.PageNum > 0 && obj.PageSize > 0 {
+		sess = sess.Limit(int(obj.PageSize), int(offset))
+	}
+	err = sess.OrderBy("id desc").Find(&obj.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "OrgLnk", err)
+	}
+
+	return nil
 }
 
-func (dao *OrgLnkDAO) Update(ctx context.Context, record *OrgLnk) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
+func (obj *OrgLnk) update(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Update(obj)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "orglnk", err)
+		return fmt.Errorf("Update %s failed: %v", "OrgLnk", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *OrgLnkDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&OrgLnk{})
+func (obj *OrgLnk) delete(c *gin.Context) error {
+	_, err := db.ID(obj.Id).Delete(obj)
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "orglnk", err)
+		return fmt.Errorf("Delete %s failed: %v", "OrgLnk", err)
 	}
-	return err
-}
-
-func (dao *OrgLnkDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*OrgLnk, int64, error) {
-	var records []*OrgLnk
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	total, err := dao.engine.Count(&OrgLnk{})
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return records, total, nil
+	return nil
 }

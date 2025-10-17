@@ -26,7 +26,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
 )
 
 func main() {
@@ -113,12 +112,8 @@ func main() {
 	// 注册机器人文档相关路由
 	messageService.RegisterRobotDocsRoutes(apiV1)
 
-	log.Println("============1================")
-	//cti.QuerySearch()
-	//cti.Audio2textByUrl()
-	//testMinio()
-
-	log.Println("============2================")
+	// lnk
+	lnk.Newlnk(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
@@ -145,7 +140,7 @@ func main() {
 	// 健康检查（公开接口）
 	r.GET("/health", document.HealthHandler)
 
-	// 任务路由注册
+	// 自定义路由注册
 	task.RegisterRoutes(apiV1)
 	dashboard.RegisterRoutes(apiV1)
 	meeting.RegisterRoutes(apiV1)

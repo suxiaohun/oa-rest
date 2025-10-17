@@ -2,37 +2,36 @@
 package lnk
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type LnkService struct {
-	dao *LnkDAO
+type _lnk struct{}
+
+type lnk struct {
+	_lnk
 }
 
-func NewLnkService(dao *LnkDAO) *LnkService {
-	return &LnkService{dao: dao}
+func Newlnk(engine *xorm.Engine) *lnk {
+	db = engine
+	return &lnk{}
 }
 
-func (s *LnkService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/lnk/addLnk", s.createHandler)
-	group.POST("/lnk/updLnk", s.updateHandler)
-	group.POST("/lnk/delLnk", s.deleteHandler)
-	group.GET("/lnk/getLnk", s.getAllHandler)
-}
-
-func (s *LnkService) createHandler(c *gin.Context) {
+func (s *_lnk) addLnkHandler(c *gin.Context) {
 	var res common.Response
-	var req Lnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Lnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *LnkService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *LnkService) getHandler(c *gin.Context) {
+func (s *_lnk) getLnkHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *LnkService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *LnkService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req Lnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(Lnk)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) listLnkHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Lnk)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) updateLnkHandler(c *gin.Context) {
+	var res common.Response
+	var obj Lnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *LnkService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *LnkService) deleteHandler(c *gin.Context) {
+func (s *_lnk) deleteLnkHandler(c *gin.Context) {
 	var res common.Response
-	var req Lnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Lnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,56 +117,15 @@ func (s *LnkService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *LnkService) getPageHandler(c *gin.Context) {
+func (s *_lnk) addUserLnkHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj UserLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type UserLnkService struct {
-	dao *UserLnkDAO
-}
-
-func NewUserLnkService(dao *UserLnkDAO) *UserLnkService {
-	return &UserLnkService{dao: dao}
-}
-
-func (s *UserLnkService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/lnk/addUserLnk", s.createHandler)
-	group.POST("/lnk/updUserLnk", s.updateHandler)
-	group.POST("/lnk/delUserLnk", s.deleteHandler)
-	group.GET("/lnk/getUserLnk", s.getAllHandler)
-}
-
-func (s *UserLnkService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req UserLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -167,49 +133,57 @@ func (s *UserLnkService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *UserLnkService) getHandler(c *gin.Context) {
+func (s *_lnk) getUserLnkHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *UserLnkService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *UserLnkService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req UserLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(UserLnk)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) listUserLnkHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(UserLnk)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) updateUserLnkHandler(c *gin.Context) {
+	var res common.Response
+	var obj UserLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -217,19 +191,19 @@ func (s *UserLnkService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *UserLnkService) deleteHandler(c *gin.Context) {
+func (s *_lnk) deleteUserLnkHandler(c *gin.Context) {
 	var res common.Response
-	var req UserLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj UserLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -237,56 +211,15 @@ func (s *UserLnkService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *UserLnkService) getPageHandler(c *gin.Context) {
+func (s *_lnk) addOrgLnkHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj OrgLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type OrgLnkService struct {
-	dao *OrgLnkDAO
-}
-
-func NewOrgLnkService(dao *OrgLnkDAO) *OrgLnkService {
-	return &OrgLnkService{dao: dao}
-}
-
-func (s *OrgLnkService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/lnk/addOrgLnk", s.createHandler)
-	group.POST("/lnk/updOrgLnk", s.updateHandler)
-	group.POST("/lnk/delOrgLnk", s.deleteHandler)
-	group.GET("/lnk/getOrgLnk", s.getAllHandler)
-}
-
-func (s *OrgLnkService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req OrgLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -294,49 +227,57 @@ func (s *OrgLnkService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *OrgLnkService) getHandler(c *gin.Context) {
+func (s *_lnk) getOrgLnkHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *OrgLnkService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *OrgLnkService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req OrgLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(OrgLnk)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) listOrgLnkHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(OrgLnk)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_lnk) updateOrgLnkHandler(c *gin.Context) {
+	var res common.Response
+	var obj OrgLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -344,19 +285,19 @@ func (s *OrgLnkService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *OrgLnkService) deleteHandler(c *gin.Context) {
+func (s *_lnk) deleteOrgLnkHandler(c *gin.Context) {
 	var res common.Response
-	var req OrgLnk
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj OrgLnk
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -364,28 +305,38 @@ func (s *OrgLnkService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *OrgLnkService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *lnk) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/lnk/addLnk", s.addLnkHandler)
+	group.POST("/lnk/updLnk", s.updateLnkHandler)
+	group.POST("/lnk/delLnk", s.deleteLnkHandler)
+	group.GET("/lnk/listLnk", s.listLnkHandler)
+	group.GET("/lnk/getLnk/:id", s.getLnkHandler)
+
+	group.POST("/lnk/addUserLnk", s.addUserLnkHandler)
+	group.POST("/lnk/updUserLnk", s.updateUserLnkHandler)
+	group.POST("/lnk/delUserLnk", s.deleteUserLnkHandler)
+	group.GET("/lnk/listUserLnk", s.listUserLnkHandler)
+	group.GET("/lnk/getUserLnk/:id", s.getUserLnkHandler)
+
+	group.POST("/lnk/addOrgLnk", s.addOrgLnkHandler)
+	group.POST("/lnk/updOrgLnk", s.updateOrgLnkHandler)
+	group.POST("/lnk/delOrgLnk", s.deleteOrgLnkHandler)
+	group.GET("/lnk/listOrgLnk", s.listOrgLnkHandler)
+	group.GET("/lnk/getOrgLnk/:id", s.getOrgLnkHandler)
+
 }
