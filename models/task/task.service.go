@@ -429,12 +429,31 @@ func toMeSupervisionListHandler(c *gin.Context) {
 
 func getTaskIncomingListHandler(c *gin.Context) {
 	var res common.Response
-	list, err := getTaskIncomingList(c)
+	obj := new(TaskItem)
+	err := obj.getTaskIncomingList(c)
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	res.Data = list
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *task) listTaskItemHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskItem)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
 	res.Format(c)
 }
 

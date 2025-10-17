@@ -4,6 +4,7 @@ package lnk
 import (
 	"fmt"
 
+	"xorm.io/builder"
 	"xorm.io/xorm"
 	_ "github.com/lib/pq"
 	"github.com/gin-gonic/gin"
@@ -40,29 +41,35 @@ func (obj *Lnk) list(c *gin.Context) error {
 	}
 	offset := (obj.PageNum - 1) * obj.PageSize
 
-	countSess := db.NewSession()
-	defer countSess.Close()
-	sess := db.NewSession()
-	defer sess.Close()
-
+	cond := builder.NewCond()
 	if obj.IconName != "" {
-		countSess = countSess.Where("icon_name like ?", "%"+obj.IconName+"%")
-		sess = sess.Where("icon_name like ?", "%"+obj.IconName+"%")
+		cond = cond.And(builder.Like{"icon_name", obj.IconName})
 	}
 	if obj.Type != "" {
-		countSess = countSess.Where("type = ?", obj.Type)
-		sess = sess.Where("type = ?", obj.Type)
+		cond = cond.And(builder.Eq{"type": obj.Type})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "Lnk", err)
+		}
+		whereClause = " where " + _sql
 	}
 
-	obj.Count, err = countSess.Table("lnk").Count()
+	_, err = db.SQL("select count(1) from lnk"+whereClause, args...).Get(&obj.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "Lnk", err)
 	}
 
+	pageSql := ""
 	if obj.PageNum > 0 && obj.PageSize > 0 {
-		sess = sess.Limit(int(obj.PageSize), int(offset))
+		pageSql = " limit ? offset ?"
+		args = append(args, obj.PageSize, offset)
 	}
-	err = sess.OrderBy("id desc").Find(&obj.List)
+	err = db.SQL("select * from lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "Lnk", err)
 	}
@@ -115,20 +122,30 @@ func (obj *UserLnk) list(c *gin.Context) error {
 	}
 	offset := (obj.PageNum - 1) * obj.PageSize
 
-	countSess := db.NewSession()
-	defer countSess.Close()
-	sess := db.NewSession()
-	defer sess.Close()
+	cond := builder.NewCond()
 
-	obj.Count, err = countSess.Table("user_lnk").Count()
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "UserLnk", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from user_lnk"+whereClause, args...).Get(&obj.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "UserLnk", err)
 	}
 
+	pageSql := ""
 	if obj.PageNum > 0 && obj.PageSize > 0 {
-		sess = sess.Limit(int(obj.PageSize), int(offset))
+		pageSql = " limit ? offset ?"
+		args = append(args, obj.PageSize, offset)
 	}
-	err = sess.OrderBy("id desc").Find(&obj.List)
+	err = db.SQL("select * from user_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "UserLnk", err)
 	}
@@ -181,20 +198,30 @@ func (obj *OrgLnk) list(c *gin.Context) error {
 	}
 	offset := (obj.PageNum - 1) * obj.PageSize
 
-	countSess := db.NewSession()
-	defer countSess.Close()
-	sess := db.NewSession()
-	defer sess.Close()
+	cond := builder.NewCond()
 
-	obj.Count, err = countSess.Table("org_lnk").Count()
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "OrgLnk", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from org_lnk"+whereClause, args...).Get(&obj.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "OrgLnk", err)
 	}
 
+	pageSql := ""
 	if obj.PageNum > 0 && obj.PageSize > 0 {
-		sess = sess.Limit(int(obj.PageSize), int(offset))
+		pageSql = " limit ? offset ?"
+		args = append(args, obj.PageSize, offset)
 	}
-	err = sess.OrderBy("id desc").Find(&obj.List)
+	err = db.SQL("select * from org_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "OrgLnk", err)
 	}

@@ -16,16 +16,16 @@ func main() {
 		println(err)
 	}
 	defer db.Close()
-	//_, err = db.Exec("drop table if exists task")
-	//_, err = db.Exec("drop table if exists task_item")
-	//_, err = db.Exec("drop table if exists task_node")
-	//_, err = db.Exec("drop table if exists task_node_item")
-	//_, err = db.Exec("drop table if exists task_attachments")
-	//_, err = db.Exec("drop table if exists task_template")
-	//_, err = db.Exec("drop table if exists task_template_node")
-	//_, err = db.Exec("drop table if exists task_template_node_item")
-	//_, err = db.Exec("drop table if exists task_comment")
-	//_, err = db.Exec("drop table if exists task_supervision")
+	_, err = db.Exec("drop table if exists task")
+	_, err = db.Exec("drop table if exists task_item")
+	_, err = db.Exec("drop table if exists task_node")
+	_, err = db.Exec("drop table if exists task_node_item")
+	_, err = db.Exec("drop table if exists task_attachments")
+	_, err = db.Exec("drop table if exists task_template")
+	_, err = db.Exec("drop table if exists task_template_node")
+	_, err = db.Exec("drop table if exists task_template_node_item")
+	_, err = db.Exec("drop table if exists task_comment")
+	_, err = db.Exec("drop table if exists task_supervision")
 	_, err = db.Exec("drop table if exists task_seal_record")
 	if err != nil {
 		log.Fatal(err)
@@ -55,8 +55,8 @@ func main() {
 		log.Fatal(err)
 	}
 
-	//initTemplate(db)
-	//initTemplateNode(db)
+	initTemplate(db)
+	initTemplateNode(db)
 }
 
 func initTemplate(db *xorm.Engine) {
@@ -109,14 +109,8 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 相关部门主任审核节点(节点id=4)的审批人
 		{NodeId: 4, Username: "010", RealName: "孙士磊"},
-		{NodeId: 4, Username: "012", RealName: "相彬"},
-		{NodeId: 4, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 4, Username: "020", RealName: "袁庆霞"},
-		{NodeId: 4, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审批节点(节点id=5)的审批人
-		{NodeId: 5, Username: "003", RealName: "邢业久"},
-		{NodeId: 5, Username: "004", RealName: "任海军"},
 		{NodeId: 5, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长签发节点(节点id=6)的审批人
@@ -132,15 +126,9 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 相关部门主任审核节点(节点id=7)的审批人
 		{NodeId: 7, Username: "010", RealName: "孙士磊"},
-		{NodeId: 7, Username: "012", RealName: "相彬"},
-		{NodeId: 7, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 7, Username: "020", RealName: "袁庆霞"},
-		{NodeId: 7, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审批节点(节点id=8)的审批人
 		{NodeId: 8, Username: "003", RealName: "邢业久"},
-		{NodeId: 8, Username: "004", RealName: "任海军"},
-		{NodeId: 8, Username: "005", RealName: "董晓燕"},
 	})
 
 	// 4. 报告类公文审批流程
@@ -152,16 +140,10 @@ func initTemplateNode(db *xorm.Engine) {
 
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 部门主任审核节点(节点id=9)的审批人
-		{NodeId: 9, Username: "010", RealName: "孙士磊"},
-		{NodeId: 9, Username: "012", RealName: "相彬"},
-		{NodeId: 9, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 9, Username: "020", RealName: "袁庆霞"},
 		{NodeId: 9, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审批节点(节点id=10)的审批人
 		{NodeId: 10, Username: "003", RealName: "邢业久"},
-		{NodeId: 10, Username: "004", RealName: "任海军"},
-		{NodeId: 10, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长审签节点(节点id=11)的审批人
 		{NodeId: 11, Username: "002", RealName: "郑浩"},
@@ -178,15 +160,9 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 部门主任审核节点(节点id=12)的审批人
 		{NodeId: 12, Username: "010", RealName: "孙士磊"},
-		{NodeId: 12, Username: "012", RealName: "相彬"},
-		{NodeId: 12, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 12, Username: "020", RealName: "袁庆霞"},
-		{NodeId: 12, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审核节点(节点id=13)的审批人
 		{NodeId: 13, Username: "003", RealName: "邢业久"},
-		{NodeId: 13, Username: "004", RealName: "任海军"},
-		{NodeId: 13, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长审核节点(节点id=14)的审批人
 		{NodeId: 14, Username: "002", RealName: "郑浩"},
@@ -205,15 +181,9 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 记录人整理节点(节点id=16)的审批人
 		{NodeId: 16, Username: "006", RealName: "苏丹"},
-		{NodeId: 16, Username: "007", RealName: "孙鹏然"},
-		{NodeId: 16, Username: "008", RealName: "李叶子"},
 
 		// 会议主持人审核节点(节点id=17)的审批人
-		{NodeId: 17, Username: "001", RealName: "张夫贵"},
 		{NodeId: 17, Username: "002", RealName: "郑浩"},
-		{NodeId: 17, Username: "003", RealName: "邢业久"},
-		{NodeId: 17, Username: "004", RealName: "任海军"},
-		{NodeId: 17, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长签发节点(节点id=18)的审批人
 		{NodeId: 18, Username: "002", RealName: "郑浩"},
@@ -230,15 +200,9 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 相关部门主任审核节点(节点id=19)的审批人
 		{NodeId: 19, Username: "010", RealName: "孙士磊"},
-		{NodeId: 19, Username: "012", RealName: "相彬"},
-		{NodeId: 19, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 19, Username: "020", RealName: "袁庆霞"},
-		{NodeId: 19, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审核节点(节点id=20)的审批人
 		{NodeId: 20, Username: "003", RealName: "邢业久"},
-		{NodeId: 20, Username: "004", RealName: "任海军"},
-		{NodeId: 20, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长审核节点(节点id=21)的审批人
 		{NodeId: 21, Username: "002", RealName: "郑浩"},
@@ -258,15 +222,9 @@ func initTemplateNode(db *xorm.Engine) {
 	_, err = db.Insert([]task.TaskTemplateNodeItem{
 		// 部门主任审核节点(节点id=23)的审批人
 		{NodeId: 23, Username: "010", RealName: "孙士磊"},
-		{NodeId: 23, Username: "012", RealName: "相彬"},
-		{NodeId: 23, Username: "016", RealName: "徐晓辉"},
-		{NodeId: 23, Username: "020", RealName: "袁庆霞"},
-		{NodeId: 23, Username: "023", RealName: "朱睿"},
 
 		// 分管副秘书长审核节点(节点id=24)的审批人
 		{NodeId: 24, Username: "003", RealName: "邢业久"},
-		{NodeId: 24, Username: "004", RealName: "任海军"},
-		{NodeId: 24, Username: "005", RealName: "董晓燕"},
 
 		// 秘书长审核节点(节点id=25)的审批人
 		{NodeId: 25, Username: "002", RealName: "郑浩"},

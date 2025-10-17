@@ -73,16 +73,6 @@ func main() {
 	apiV1.POST("/admin/users", adminUserService.AddUserHandler)
 	apiV1.DELETE("/admin/users", adminUserService.DeleteUserHandler)
 
-	// task
-	taskTemplateDao := task.NewTaskTemplateDAO(db)
-	taskTemplateService := task.NewTaskTemplateService(taskTemplateDao)
-	taskTemplateService.RegisterRoutes(apiV1)
-
-	// 注册任务附件服务
-	taskAttachmentsDao := task.NewTaskAttachmentDAO(db)
-	taskAttachmentsService := task.NewTaskAttachmentService(taskAttachmentsDao)
-	taskAttachmentsService.RegisterRoutes(apiV1)
-
 	settingUserDao := setting.NewSettingUserDAO(db)
 	settingUserService := setting.NewSettingUserService(settingUserDao)
 	settingUserService.RegisterRoutes(apiV1)
@@ -97,10 +87,6 @@ func main() {
 	fileInfoHandler := document.NewFileInfoHandler(fileInfoService)
 	fileInfoHandler.RegisterRoutes(apiV1)
 
-	supervisionDao := task.NewTaskSupervisionDAO(db)
-	supervisionService := task.NewTaskSupervisionService(supervisionDao)
-	supervisionService.RegisterRoutes(apiV1)
-
 	incomingDao := incoming.NewIncomingDocumentDAO(db)
 	incomingService := incoming.NewIncomingDocumentService(incomingDao)
 	incomingService.RegisterRoutes(apiV1)
@@ -114,6 +100,9 @@ func main() {
 
 	// lnk
 	lnk.Newlnk(db).RegisterRoutes(apiV1)
+
+	// task
+	task.Newtask(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)

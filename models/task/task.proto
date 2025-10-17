@@ -40,19 +40,19 @@ message Task{
   repeated TaskComment commentList = 22;
 
   //@inject_tag: xorm:"-"
-  repeated Task list = 30;
+  repeated Task list = 90;
   //@inject_tag: xorm:"-" form:"pageNum"
-  int64 pageNum = 31;
+  int64 pageNum = 91;
   //@inject_tag: xorm:"-" form:"pageSize"
-  int64 pageSize = 32;
+  int64 pageSize = 92;
   //@inject_tag: xorm:"-"
-  int64 count = 33;
+  int64 count = 93;
 
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
   //操作人
   // @inject_tag: xorm:"varchar(64)"
@@ -69,13 +69,13 @@ message TaskItem {
   // 接收单位的文档编号
   //@inject_tag: xorm:"int" form:"number"
   int64 number = 2; //
-  //@inject_tag: xorm:"varchar notnull" form:"fileTitle"
+  //@inject_tag: xorm:"varchar notnull" form:"fileTitle" search:"like"
   string fileTitle = 3; // 来文标题
-  //@inject_tag: xorm:"varchar" form:"fileNumber"
+  //@inject_tag: xorm:"varchar" form:"fileNumber" search:"like"
   string fileNumber = 4; // 来文编号
-  //@inject_tag: xorm:"varchar" form:"fileDept"
+  //@inject_tag: xorm:"varchar" form:"fileDept" search:"like"
   string fileDept = 5; // 来文单位
-  //@inject_tag: xorm:"varchar(32)" form:"fileDate"
+  //@inject_tag: xorm:"varchar(32)" form:"fileDate" search:"eq"
   string fileDate = 6; // 来文日期
   // task的id
   //@inject_tag: xorm:"int notnull" form:"pid"
@@ -96,6 +96,16 @@ message TaskItem {
   //更新时间
   //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
+
+
+  //@inject_tag: xorm:"-"
+  repeated TaskItem list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskAttachment {
@@ -112,11 +122,21 @@ message TaskAttachment {
   int64 type = 5 ;
 
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskAttachment list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
 }
 
 // 督办
@@ -151,6 +171,15 @@ message TaskSupervision {
   //更新时间
   //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskSupervision list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 // 针对公文的批注
@@ -174,6 +203,15 @@ message TaskComment {
   //更新时间
   //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskComment list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskNode {
@@ -195,11 +233,20 @@ message TaskNode {
   // @inject_tag: xorm:"-" form:"itemList"
   repeated TaskNodeItem itemList = 22;
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskNode list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskNodeItem {
@@ -224,11 +271,20 @@ message TaskNodeItem {
   string approveTime = 9 ;
 
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskNodeItem list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskTemplate{
@@ -252,6 +308,15 @@ message TaskTemplate{
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskTemplate list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskTemplateNode {
@@ -266,11 +331,20 @@ message TaskTemplateNode {
   // @inject_tag: xorm:"-" form:"itemList"
   repeated TaskTemplateNodeItem itemList = 22;
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskTemplateNode list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 message TaskTemplateNodeItem {
@@ -284,11 +358,20 @@ message TaskTemplateNodeItem {
   string realName = 4 ;
 
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskTemplateNodeItem list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 // 用章记录（备份）
@@ -318,11 +401,20 @@ message TaskSealRecord {
   int64 sealType = 11 ;
 
   //创建时间
-  //@inject_tag: xorm:"datetime notnull created"
+  //@inject_tag: xorm:"varchar(32) notnull created"
   string createTime = 81;
   //更新时间
-  //@inject_tag: xorm:"datetime notnull updated"
+  //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskSealRecord list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 

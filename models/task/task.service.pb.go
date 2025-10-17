@@ -2,37 +2,36 @@
 package task
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type TaskService struct {
-	dao *TaskDAO
+type _task struct{}
+
+type task struct {
+	_task
 }
 
-func NewTaskService(dao *TaskDAO) *TaskService {
-	return &TaskService{dao: dao}
+func Newtask(engine *xorm.Engine) *task {
+	db = engine
+	return &task{}
 }
 
-func (s *TaskService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTask", s.createHandler)
-	group.POST("/task/updTask", s.updateHandler)
-	group.POST("/task/delTask", s.deleteHandler)
-	group.GET("/task/getTask", s.getAllHandler)
-}
-
-func (s *TaskService) createHandler(c *gin.Context) {
+func (s *_task) addTaskHandler(c *gin.Context) {
 	var res common.Response
-	var req Task
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Task
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *TaskService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskService) getHandler(c *gin.Context) {
+func (s *_task) getTaskHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req Task
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(Task)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Task)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskHandler(c *gin.Context) {
+	var res common.Response
+	var obj Task
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *TaskService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskHandler(c *gin.Context) {
 	var res common.Response
-	var req Task
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Task
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,56 +117,15 @@ func (s *TaskService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskItemHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskItemService struct {
-	dao *TaskItemDAO
-}
-
-func NewTaskItemService(dao *TaskItemDAO) *TaskItemService {
-	return &TaskItemService{dao: dao}
-}
-
-func (s *TaskItemService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskItem", s.createHandler)
-	group.POST("/task/updTaskItem", s.updateHandler)
-	group.POST("/task/delTaskItem", s.deleteHandler)
-	group.GET("/task/getTaskItem", s.getAllHandler)
-}
-
-func (s *TaskItemService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskItem
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -167,49 +133,57 @@ func (s *TaskItemService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskItemService) getHandler(c *gin.Context) {
+func (s *_task) getTaskItemHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskItemService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskItemService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskItem)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskItemHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskItem)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskItemHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -217,19 +191,19 @@ func (s *TaskItemService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskItemService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskItemHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -237,56 +211,15 @@ func (s *TaskItemService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskItemService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskAttachmentService struct {
-	dao *TaskAttachmentDAO
-}
-
-func NewTaskAttachmentService(dao *TaskAttachmentDAO) *TaskAttachmentService {
-	return &TaskAttachmentService{dao: dao}
-}
-
-func (s *TaskAttachmentService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskAttachment", s.createHandler)
-	group.POST("/task/updTaskAttachment", s.updateHandler)
-	group.POST("/task/delTaskAttachment", s.deleteHandler)
-	group.GET("/task/getTaskAttachment", s.getAllHandler)
-}
-
-func (s *TaskAttachmentService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskAttachment
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -294,49 +227,57 @@ func (s *TaskAttachmentService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentService) getHandler(c *gin.Context) {
+func (s *_task) getTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskAttachmentService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskAttachmentService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskAttachment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskAttachment)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskAttachment)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -344,19 +285,19 @@ func (s *TaskAttachmentService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskAttachmentHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskAttachment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -364,56 +305,15 @@ func (s *TaskAttachmentService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskAttachmentService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskSupervision
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskSupervisionService struct {
-	dao *TaskSupervisionDAO
-}
-
-func NewTaskSupervisionService(dao *TaskSupervisionDAO) *TaskSupervisionService {
-	return &TaskSupervisionService{dao: dao}
-}
-
-func (s *TaskSupervisionService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskSupervision", s.createHandler)
-	group.POST("/task/updTaskSupervision", s.updateHandler)
-	group.POST("/task/delTaskSupervision", s.deleteHandler)
-	group.GET("/task/getTaskSupervision", s.getAllHandler)
-}
-
-func (s *TaskSupervisionService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskSupervision
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -421,49 +321,57 @@ func (s *TaskSupervisionService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSupervisionService) getHandler(c *gin.Context) {
+func (s *_task) getTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskSupervisionService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskSupervisionService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskSupervision
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskSupervision)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskSupervision)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervision
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -471,19 +379,19 @@ func (s *TaskSupervisionService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSupervisionService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskSupervision
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskSupervision
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -491,56 +399,15 @@ func (s *TaskSupervisionService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSupervisionService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskCommentHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskCommentService struct {
-	dao *TaskCommentDAO
-}
-
-func NewTaskCommentService(dao *TaskCommentDAO) *TaskCommentService {
-	return &TaskCommentService{dao: dao}
-}
-
-func (s *TaskCommentService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskComment", s.createHandler)
-	group.POST("/task/updTaskComment", s.updateHandler)
-	group.POST("/task/delTaskComment", s.deleteHandler)
-	group.GET("/task/getTaskComment", s.getAllHandler)
-}
-
-func (s *TaskCommentService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskComment
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -548,49 +415,57 @@ func (s *TaskCommentService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskCommentService) getHandler(c *gin.Context) {
+func (s *_task) getTaskCommentHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskCommentService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskCommentService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskComment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskComment)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskCommentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskComment)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskCommentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -598,19 +473,19 @@ func (s *TaskCommentService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskCommentService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskCommentHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskComment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -618,56 +493,15 @@ func (s *TaskCommentService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskCommentService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskNodeHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskNodeService struct {
-	dao *TaskNodeDAO
-}
-
-func NewTaskNodeService(dao *TaskNodeDAO) *TaskNodeService {
-	return &TaskNodeService{dao: dao}
-}
-
-func (s *TaskNodeService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskNode", s.createHandler)
-	group.POST("/task/updTaskNode", s.updateHandler)
-	group.POST("/task/delTaskNode", s.deleteHandler)
-	group.GET("/task/getTaskNode", s.getAllHandler)
-}
-
-func (s *TaskNodeService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskNode
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -675,49 +509,57 @@ func (s *TaskNodeService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeService) getHandler(c *gin.Context) {
+func (s *_task) getTaskNodeHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskNodeService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskNodeService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskNode
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskNode)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskNodeHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskNode)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskNodeHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -725,19 +567,19 @@ func (s *TaskNodeService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskNodeHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskNode
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -745,56 +587,15 @@ func (s *TaskNodeService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskNodeItemService struct {
-	dao *TaskNodeItemDAO
-}
-
-func NewTaskNodeItemService(dao *TaskNodeItemDAO) *TaskNodeItemService {
-	return &TaskNodeItemService{dao: dao}
-}
-
-func (s *TaskNodeItemService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskNodeItem", s.createHandler)
-	group.POST("/task/updTaskNodeItem", s.updateHandler)
-	group.POST("/task/delTaskNodeItem", s.deleteHandler)
-	group.GET("/task/getTaskNodeItem", s.getAllHandler)
-}
-
-func (s *TaskNodeItemService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -802,49 +603,57 @@ func (s *TaskNodeItemService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeItemService) getHandler(c *gin.Context) {
+func (s *_task) getTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskNodeItemService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskNodeItemService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskNodeItem)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskNodeItemHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskNodeItem)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskNodeItemHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -852,19 +661,19 @@ func (s *TaskNodeItemService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeItemService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -872,56 +681,15 @@ func (s *TaskNodeItemService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskNodeItemService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskTemplate
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskTemplateService struct {
-	dao *TaskTemplateDAO
-}
-
-func NewTaskTemplateService(dao *TaskTemplateDAO) *TaskTemplateService {
-	return &TaskTemplateService{dao: dao}
-}
-
-func (s *TaskTemplateService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskTemplate", s.createHandler)
-	group.POST("/task/updTaskTemplate", s.updateHandler)
-	group.POST("/task/delTaskTemplate", s.deleteHandler)
-	group.GET("/task/getTaskTemplate", s.getAllHandler)
-}
-
-func (s *TaskTemplateService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplate
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -929,49 +697,57 @@ func (s *TaskTemplateService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateService) getHandler(c *gin.Context) {
+func (s *_task) getTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskTemplateService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskTemplateService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplate
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskTemplate)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskTemplateHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskTemplate)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskTemplateHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskTemplate
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -979,19 +755,19 @@ func (s *TaskTemplateService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskTemplateHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplate
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskTemplate
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -999,56 +775,15 @@ func (s *TaskTemplateService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskTemplateNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskTemplateNodeService struct {
-	dao *TaskTemplateNodeDAO
-}
-
-func NewTaskTemplateNodeService(dao *TaskTemplateNodeDAO) *TaskTemplateNodeService {
-	return &TaskTemplateNodeService{dao: dao}
-}
-
-func (s *TaskTemplateNodeService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskTemplateNode", s.createHandler)
-	group.POST("/task/updTaskTemplateNode", s.updateHandler)
-	group.POST("/task/delTaskTemplateNode", s.deleteHandler)
-	group.GET("/task/getTaskTemplateNode", s.getAllHandler)
-}
-
-func (s *TaskTemplateNodeService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplateNode
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1056,49 +791,57 @@ func (s *TaskTemplateNodeService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeService) getHandler(c *gin.Context) {
+func (s *_task) getTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskTemplateNodeService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskTemplateNodeService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplateNode
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskTemplateNode)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskTemplateNodeHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskTemplateNode)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskTemplateNodeHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskTemplateNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1106,19 +849,19 @@ func (s *TaskTemplateNodeService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskTemplateNodeHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplateNode
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskTemplateNode
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1126,56 +869,15 @@ func (s *TaskTemplateNodeService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskTemplateNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskTemplateNodeItemService struct {
-	dao *TaskTemplateNodeItemDAO
-}
-
-func NewTaskTemplateNodeItemService(dao *TaskTemplateNodeItemDAO) *TaskTemplateNodeItemService {
-	return &TaskTemplateNodeItemService{dao: dao}
-}
-
-func (s *TaskTemplateNodeItemService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskTemplateNodeItem", s.createHandler)
-	group.POST("/task/updTaskTemplateNodeItem", s.updateHandler)
-	group.POST("/task/delTaskTemplateNodeItem", s.deleteHandler)
-	group.GET("/task/getTaskTemplateNodeItem", s.getAllHandler)
-}
-
-func (s *TaskTemplateNodeItemService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplateNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1183,49 +885,57 @@ func (s *TaskTemplateNodeItemService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeItemService) getHandler(c *gin.Context) {
+func (s *_task) getTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskTemplateNodeItemService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskTemplateNodeItemService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskTemplateNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskTemplateNodeItem)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskTemplateNodeItemHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskTemplateNodeItem)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskTemplateNodeItemHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskTemplateNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1233,19 +943,19 @@ func (s *TaskTemplateNodeItemService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeItemService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskTemplateNodeItemHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskTemplateNodeItem
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskTemplateNodeItem
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1253,56 +963,15 @@ func (s *TaskTemplateNodeItemService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskTemplateNodeItemService) getPageHandler(c *gin.Context) {
+func (s *_task) addTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj TaskSealRecord
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type TaskSealRecordService struct {
-	dao *TaskSealRecordDAO
-}
-
-func NewTaskSealRecordService(dao *TaskSealRecordDAO) *TaskSealRecordService {
-	return &TaskSealRecordService{dao: dao}
-}
-
-func (s *TaskSealRecordService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/task/addTaskSealRecord", s.createHandler)
-	group.POST("/task/updTaskSealRecord", s.updateHandler)
-	group.POST("/task/delTaskSealRecord", s.deleteHandler)
-	group.GET("/task/getTaskSealRecord", s.getAllHandler)
-}
-
-func (s *TaskSealRecordService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskSealRecord
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1310,49 +979,57 @@ func (s *TaskSealRecordService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSealRecordService) getHandler(c *gin.Context) {
+func (s *_task) getTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *TaskSealRecordService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *TaskSealRecordService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskSealRecord
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(TaskSealRecord)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) listTaskSealRecordHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskSealRecord)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (s *_task) updateTaskSealRecordHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSealRecord
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1360,19 +1037,19 @@ func (s *TaskSealRecordService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSealRecordService) deleteHandler(c *gin.Context) {
+func (s *_task) deleteTaskSealRecordHandler(c *gin.Context) {
 	var res common.Response
-	var req TaskSealRecord
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj TaskSealRecord
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -1380,28 +1057,86 @@ func (s *TaskSealRecordService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *TaskSealRecordService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *task) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/task/addTask", s.addTaskHandler)
+	group.POST("/task/updTask", s.updateTaskHandler)
+	group.POST("/task/delTask", s.deleteTaskHandler)
+	group.GET("/task/listTask", s.listTaskHandler)
+	group.GET("/task/getTask/:id", s.getTaskHandler)
+
+	group.POST("/task/addTaskItem", s.addTaskItemHandler)
+	group.POST("/task/updTaskItem", s.updateTaskItemHandler)
+	group.POST("/task/delTaskItem", s.deleteTaskItemHandler)
+	group.GET("/task/listTaskItem", s.listTaskItemHandler)
+	group.GET("/task/getTaskItem/:id", s.getTaskItemHandler)
+
+	group.POST("/task/addTaskAttachment", s.addTaskAttachmentHandler)
+	group.POST("/task/updTaskAttachment", s.updateTaskAttachmentHandler)
+	group.POST("/task/delTaskAttachment", s.deleteTaskAttachmentHandler)
+	group.GET("/task/listTaskAttachment", s.listTaskAttachmentHandler)
+	group.GET("/task/getTaskAttachment/:id", s.getTaskAttachmentHandler)
+
+	group.POST("/task/addTaskSupervision", s.addTaskSupervisionHandler)
+	group.POST("/task/updTaskSupervision", s.updateTaskSupervisionHandler)
+	group.POST("/task/delTaskSupervision", s.deleteTaskSupervisionHandler)
+	group.GET("/task/listTaskSupervision", s.listTaskSupervisionHandler)
+	group.GET("/task/getTaskSupervision/:id", s.getTaskSupervisionHandler)
+
+	group.POST("/task/addTaskComment", s.addTaskCommentHandler)
+	group.POST("/task/updTaskComment", s.updateTaskCommentHandler)
+	group.POST("/task/delTaskComment", s.deleteTaskCommentHandler)
+	group.GET("/task/listTaskComment", s.listTaskCommentHandler)
+	group.GET("/task/getTaskComment/:id", s.getTaskCommentHandler)
+
+	group.POST("/task/addTaskNode", s.addTaskNodeHandler)
+	group.POST("/task/updTaskNode", s.updateTaskNodeHandler)
+	group.POST("/task/delTaskNode", s.deleteTaskNodeHandler)
+	group.GET("/task/listTaskNode", s.listTaskNodeHandler)
+	group.GET("/task/getTaskNode/:id", s.getTaskNodeHandler)
+
+	group.POST("/task/addTaskNodeItem", s.addTaskNodeItemHandler)
+	group.POST("/task/updTaskNodeItem", s.updateTaskNodeItemHandler)
+	group.POST("/task/delTaskNodeItem", s.deleteTaskNodeItemHandler)
+	group.GET("/task/listTaskNodeItem", s.listTaskNodeItemHandler)
+	group.GET("/task/getTaskNodeItem/:id", s.getTaskNodeItemHandler)
+
+	group.POST("/task/addTaskTemplate", s.addTaskTemplateHandler)
+	group.POST("/task/updTaskTemplate", s.updateTaskTemplateHandler)
+	group.POST("/task/delTaskTemplate", s.deleteTaskTemplateHandler)
+	group.GET("/task/listTaskTemplate", s.listTaskTemplateHandler)
+	group.GET("/task/getTaskTemplate/:id", s.getTaskTemplateHandler)
+
+	group.POST("/task/addTaskTemplateNode", s.addTaskTemplateNodeHandler)
+	group.POST("/task/updTaskTemplateNode", s.updateTaskTemplateNodeHandler)
+	group.POST("/task/delTaskTemplateNode", s.deleteTaskTemplateNodeHandler)
+	group.GET("/task/listTaskTemplateNode", s.listTaskTemplateNodeHandler)
+	group.GET("/task/getTaskTemplateNode/:id", s.getTaskTemplateNodeHandler)
+
+	group.POST("/task/addTaskTemplateNodeItem", s.addTaskTemplateNodeItemHandler)
+	group.POST("/task/updTaskTemplateNodeItem", s.updateTaskTemplateNodeItemHandler)
+	group.POST("/task/delTaskTemplateNodeItem", s.deleteTaskTemplateNodeItemHandler)
+	group.GET("/task/listTaskTemplateNodeItem", s.listTaskTemplateNodeItemHandler)
+	group.GET("/task/getTaskTemplateNodeItem/:id", s.getTaskTemplateNodeItemHandler)
+
+	group.POST("/task/addTaskSealRecord", s.addTaskSealRecordHandler)
+	group.POST("/task/updTaskSealRecord", s.updateTaskSealRecordHandler)
+	group.POST("/task/delTaskSealRecord", s.deleteTaskSealRecordHandler)
+	group.GET("/task/listTaskSealRecord", s.listTaskSealRecordHandler)
+	group.GET("/task/getTaskSealRecord/:id", s.getTaskSealRecordHandler)
+
 }

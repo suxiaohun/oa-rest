@@ -10,6 +10,7 @@ import (
 	"oa-rest/models/setting"
 	"oa-rest/models/user"
 	"time"
+	"xorm.io/builder"
 	"xorm.io/xorm"
 )
 
@@ -253,7 +254,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -414,8 +415,8 @@ func toMeSupervisionList(c *gin.Context) (list []*TaskSupervision, err error) {
 	err = common.DB.SQL("select * from task_supervision where to_no = ?", username).Find(&list)
 	return
 }
-func getTaskIncomingList(c *gin.Context) (list []*TaskItem, err error) {
-	err = common.DB.SQL("select t1.*,t2.status as status,t2.end_time as end_time from task_item t1 left join task t2 on t1.pid = t2.id").Find(&list)
+func (t *TaskItem) getTaskIncomingList(c *gin.Context) (err error) {
+	err = common.DB.SQL("select t1.*,t2.status as status,t2.end_time as end_time from task_item t1 left join task t2 on t1.pid = t2.id").Find(&t.List)
 	return
 }
 
@@ -810,4 +811,55 @@ func (t *TaskSealRecord) applySeal(c *gin.Context) error {
 	})
 
 	return err
+}
+func (obj *TaskItem) listNew(c *gin.Context) error {
+	var err error
+	if obj.PageNum < 0 {
+		obj.PageNum = 1
+	}
+	if obj.PageSize < 0 {
+		obj.PageSize = 10
+	}
+	offset := (obj.PageNum - 1) * obj.PageSize
+
+	cond := builder.NewCond()
+	if obj.FileTitle != "" {
+		cond = cond.And(builder.Like{"t1.file_title", obj.FileTitle})
+	}
+	if obj.FileNumber != "" {
+		cond = cond.And(builder.Like{"t1.file_number", obj.FileNumber})
+	}
+	if obj.FileDept != "" {
+		cond = cond.And(builder.Like{"t1.file_dept", obj.FileDept})
+	}
+	if obj.FileDate != "" {
+		cond = cond.And(builder.Eq{"t1.file_date": obj.FileDate})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "TaskItem", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from task_item t1"+whereClause, args...).Get(&obj.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "TaskItem", err)
+	}
+
+	pageSql := ""
+	if obj.PageNum > 0 && obj.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, obj.PageSize, offset)
+	}
+	err = db.SQL("select t1.*,t2.status as status,t2.end_time as end_time from task_item t1 left join task t2 on t1.pid = t2.id"+whereClause+" order by t1.id desc"+pageSql, args...).Find(&obj.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "TaskItem", err)
+	}
+
+	return nil
 }
