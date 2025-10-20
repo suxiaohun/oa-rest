@@ -33,12 +33,14 @@ func newTaskHandler(c *gin.Context) {
 	// todo 后续看这里是否需要合并
 	var err error
 	switch req.Type {
-	case 1: // 公文
+	case 1, 3: // 发文，普通流程
 		err = req.SavTask(c)
-	case 2: // 提案
-		err = req.SavTask(c)
-	case 3: // 请假
-		err = errors.New("该类型还不支持！")
+	case 2: // 收文
+		if req.Item.FileTitle == "" || req.Item.FileNumber == "" || req.Item.FileDept == "" || req.Item.FileDate == "" {
+			res.Format(c, "params error")
+			return
+		}
+		err = req.savTaskForIncoming(c)
 	default:
 		err = errors.New("该类型还不支持！")
 	}
