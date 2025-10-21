@@ -5,18 +5,36 @@ import (
 	"oa-rest/common"
 )
 
-func getCommentListHandler(c *gin.Context) {
+func (x *setting) addSettingCommentHandler(c *gin.Context) {
 	var res common.Response
-	list, err := getCommentList(c)
+	var obj SettingComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.addNew(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *setting) listSettingCommentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(SettingComment)
+	err := c.ShouldBind(obj)
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	res.Data = list
+	err = obj.listNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
 	res.Format(c)
-}
-
-func RegisterRoutes(group *gin.RouterGroup) {
-	group.GET("/setting/getCommentList", getCommentListHandler)
-
 }

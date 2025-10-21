@@ -73,14 +73,6 @@ func main() {
 	apiV1.POST("/admin/users", adminUserService.AddUserHandler)
 	apiV1.DELETE("/admin/users", adminUserService.DeleteUserHandler)
 
-	settingUserDao := setting.NewSettingUserDAO(db)
-	settingUserService := setting.NewSettingUserService(settingUserDao)
-	settingUserService.RegisterRoutes(apiV1)
-
-	settingCommentDao := setting.NewSettingCommentDAO(db)
-	settingCommentService := setting.NewSettingCommentService(settingCommentDao)
-	settingCommentService.RegisterRoutes(apiV1)
-
 	// fileinfo
 	fileInfoDao := document.NewFileInfoDAO(db)
 	fileInfoService := document.NewFileInfoService(fileInfoDao)
@@ -99,6 +91,9 @@ func main() {
 
 	// message
 	message.Newmessage(db).RegisterRoutes(apiV1)
+
+	// setting
+	setting.Newsetting(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
@@ -132,7 +127,6 @@ func main() {
 	lnk.RegisterRoutes(apiV1)
 	user.RegisterRoutes(apiV1)
 	incoming.RegisterRoutes(apiV1)
-	setting.RegisterRoutes(apiV1)
 
 	apiV1.POST("/share/file", sharefile.ShareFileHandler)
 

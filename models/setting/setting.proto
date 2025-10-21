@@ -22,6 +22,16 @@ message SettingUser{
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated SettingUser list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
 }
 
 // 批注话术模块
@@ -41,6 +51,15 @@ message SettingComment{
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated SettingComment list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }
 
 

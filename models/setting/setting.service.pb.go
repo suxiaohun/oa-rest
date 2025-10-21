@@ -2,37 +2,36 @@
 package setting
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type SettingUserService struct {
-	dao *SettingUserDAO
+type _setting struct{}
+
+type setting struct {
+	_setting
 }
 
-func NewSettingUserService(dao *SettingUserDAO) *SettingUserService {
-	return &SettingUserService{dao: dao}
+func Newsetting(engine *xorm.Engine) *setting {
+	db = engine
+	return &setting{}
 }
 
-func (s *SettingUserService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/setting/addSettingUser", s.createHandler)
-	group.POST("/setting/updSettingUser", s.updateHandler)
-	group.POST("/setting/delSettingUser", s.deleteHandler)
-	group.GET("/setting/getSettingUser", s.getAllHandler)
-}
-
-func (s *SettingUserService) createHandler(c *gin.Context) {
+func (x *_setting) addSettingUserHandler(c *gin.Context) {
 	var res common.Response
-	var req SettingUser
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj SettingUser
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *SettingUserService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingUserService) getHandler(c *gin.Context) {
+func (x *_setting) getSettingUserHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *SettingUserService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *SettingUserService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req SettingUser
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(SettingUser)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) listSettingUserHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(SettingUser)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) updateSettingUserHandler(c *gin.Context) {
+	var res common.Response
+	var obj SettingUser
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *SettingUserService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingUserService) deleteHandler(c *gin.Context) {
+func (x *_setting) deleteSettingUserHandler(c *gin.Context) {
 	var res common.Response
-	var req SettingUser
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj SettingUser
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,56 +117,15 @@ func (s *SettingUserService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingUserService) getPageHandler(c *gin.Context) {
+func (x *_setting) addSettingCommentHandler(c *gin.Context) {
 	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
-	}
-
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
-	if err != nil {
+	var obj SettingComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
-}
-
-type SettingCommentService struct {
-	dao *SettingCommentDAO
-}
-
-func NewSettingCommentService(dao *SettingCommentDAO) *SettingCommentService {
-	return &SettingCommentService{dao: dao}
-}
-
-func (s *SettingCommentService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/setting/addSettingComment", s.createHandler)
-	group.POST("/setting/updSettingComment", s.updateHandler)
-	group.POST("/setting/delSettingComment", s.deleteHandler)
-	group.GET("/setting/getSettingComment", s.getAllHandler)
-}
-
-func (s *SettingCommentService) createHandler(c *gin.Context) {
-	var res common.Response
-	var req SettingComment
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -167,49 +133,57 @@ func (s *SettingCommentService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingCommentService) getHandler(c *gin.Context) {
+func (x *_setting) getSettingCommentHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *SettingCommentService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *SettingCommentService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req SettingComment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(SettingComment)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) listSettingCommentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(SettingComment)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) updateSettingCommentHandler(c *gin.Context) {
+	var res common.Response
+	var obj SettingComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -217,19 +191,19 @@ func (s *SettingCommentService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingCommentService) deleteHandler(c *gin.Context) {
+func (x *_setting) deleteSettingCommentHandler(c *gin.Context) {
 	var res common.Response
-	var req SettingComment
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj SettingComment
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -237,28 +211,32 @@ func (s *SettingCommentService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *SettingCommentService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *setting) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/setting/addSettingUser", s.addSettingUserHandler)
+	group.POST("/setting/updSettingUser", s.updateSettingUserHandler)
+	group.POST("/setting/delSettingUser", s.deleteSettingUserHandler)
+	group.GET("/setting/listSettingUser", s.listSettingUserHandler)
+	group.GET("/setting/getSettingUser/:id", s.getSettingUserHandler)
+
+	group.POST("/setting/addSettingComment", s.addSettingCommentHandler)
+	group.POST("/setting/updSettingComment", s.updateSettingCommentHandler)
+	group.POST("/setting/delSettingComment", s.deleteSettingCommentHandler)
+	group.GET("/setting/listSettingComment", s.listSettingCommentHandler)
+	group.GET("/setting/getSettingComment/:id", s.getSettingCommentHandler)
+
 }

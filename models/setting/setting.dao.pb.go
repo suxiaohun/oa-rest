@@ -2,156 +2,164 @@
 package setting
 
 import (
-	"context"
 	"fmt"
-	"log"
 
+	"xorm.io/builder"
 	"xorm.io/xorm"
 	_ "github.com/lib/pq"
+	"github.com/gin-gonic/gin"
 )
 
-type SettingUserDAO struct {
-	engine *xorm.Engine
-}
+var db *xorm.Engine
 
-func NewSettingUserDAO(engine *xorm.Engine) *SettingUserDAO {
-	return &SettingUserDAO{engine: engine}
-}
-
-func (dao *SettingUserDAO) Init() error {
-	return dao.engine.Sync2(new(SettingUser))
-}
-
-func (dao *SettingUserDAO) Create(ctx context.Context, record *SettingUser) error {
-	_, err := dao.engine.Insert(record)
+func (x *SettingUser) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "settinguser", err)
+		return fmt.Errorf("Create %s failed: %v", "SettingUser", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *SettingUserDAO) GetByID(ctx context.Context, id int64) (*SettingUser, error) {
-	var record SettingUser
-	has, err := dao.engine.ID(id).Get(&record)
+func (x *SettingUser) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "settinguser", err)
-		return nil, err
+		return fmt.Errorf("Get %s by ID failed: %v", "SettingUser", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "settinguser")
+		return fmt.Errorf("%s not found", "SettingUser")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *SettingUserDAO) GetAll(ctx context.Context) ([]*SettingUser, error) {
-	var records []*SettingUser
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "settinguser", err)
+func (x *SettingUser) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	return records, err
-}
-
-func (dao *SettingUserDAO) Update(ctx context.Context, record *SettingUser) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
-	if err != nil {
-		log.Printf("Update %s failed: %%v", "settinguser", err)
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	return err
-}
+	offset := (x.PageNum - 1) * x.PageSize
 
-func (dao *SettingUserDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&SettingUser{})
-	if err != nil {
-		log.Printf("Delete %s failed: %%v", "settinguser", err)
-	}
-	return err
-}
+	cond := builder.NewCond()
 
-func (dao *SettingUserDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*SettingUser, int64, error) {
-	var records []*SettingUser
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "SettingUser", err)
+		}
+		whereClause = " where " + _sql
 	}
 
-	total, err := dao.engine.Count(&SettingUser{})
+	_, err = db.SQL("select count(1) from setting_user"+whereClause, args...).Get(&x.Count)
 	if err != nil {
-		return nil, 0, err
+		return fmt.Errorf("Count %s failed: %v", "SettingUser", err)
 	}
 
-	return records, total, nil
-}
-
-type SettingCommentDAO struct {
-	engine *xorm.Engine
-}
-
-func NewSettingCommentDAO(engine *xorm.Engine) *SettingCommentDAO {
-	return &SettingCommentDAO{engine: engine}
-}
-
-func (dao *SettingCommentDAO) Init() error {
-	return dao.engine.Sync2(new(SettingComment))
-}
-
-func (dao *SettingCommentDAO) Create(ctx context.Context, record *SettingComment) error {
-	_, err := dao.engine.Insert(record)
-	if err != nil {
-		log.Printf("Create %s failed: %%v", "settingcomment", err)
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
 	}
-	return err
+	err = db.SQL("select * from setting_user"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "SettingUser", err)
+	}
+
+	return nil
 }
 
-func (dao *SettingCommentDAO) GetByID(ctx context.Context, id int64) (*SettingComment, error) {
-	var record SettingComment
-	has, err := dao.engine.ID(id).Get(&record)
+func (x *SettingUser) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "settingcomment", err)
-		return nil, err
+		return fmt.Errorf("Update %s failed: %v", "SettingUser", err)
+	}
+	return nil
+}
+
+func (x *SettingUser) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "SettingUser", err)
+	}
+	return nil
+}
+
+func (x *SettingComment) add(c *gin.Context) error {
+	_, err := db.Insert(x)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "SettingComment", err)
+	}
+	return nil
+}
+
+func (x *SettingComment) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "SettingComment", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "settingcomment")
+		return fmt.Errorf("%s not found", "SettingComment")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *SettingCommentDAO) GetAll(ctx context.Context) ([]*SettingComment, error) {
-	var records []*SettingComment
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "settingcomment", err)
+func (x *SettingComment) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	return records, err
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "SettingComment", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from setting_comment"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "SettingComment", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from setting_comment"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "SettingComment", err)
+	}
+
+	return nil
 }
 
-func (dao *SettingCommentDAO) Update(ctx context.Context, record *SettingComment) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
+func (x *SettingComment) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "settingcomment", err)
+		return fmt.Errorf("Update %s failed: %v", "SettingComment", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *SettingCommentDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&SettingComment{})
+func (x *SettingComment) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "settingcomment", err)
+		return fmt.Errorf("Delete %s failed: %v", "SettingComment", err)
 	}
-	return err
-}
-
-func (dao *SettingCommentDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*SettingComment, int64, error) {
-	var records []*SettingComment
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	total, err := dao.engine.Count(&SettingComment{})
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return records, total, nil
+	return nil
 }
