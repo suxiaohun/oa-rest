@@ -465,7 +465,7 @@ type TaskAttachment struct {
 	FileName string `protobuf:"bytes,3,opt,name=fileName,proto3" json:"fileName,omitempty" xorm:"varchar(64) notnull" form:"fileName"`
 	// @inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
 	FileUrl string `protobuf:"bytes,4,opt,name=fileUrl,proto3" json:"fileUrl,omitempty" xorm:"varchar(255) notnull" form:"fileUrl"`
-	// 1附件，2主文件（给收文用）
+	// 1主文件（给收文用）2附件
 	// @inject_tag: xorm:"int default 1" form:"type"
 	Type int64 `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty" xorm:"int default 1" form:"type"`
 	// 创建时间
@@ -599,20 +599,20 @@ type TaskSupervision struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"notnull" form:"taskId"
-	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId"`
+	// @inject_tag: xorm:"notnull" form:"taskId" search:"eq"
+	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId" search:"eq"`
 	// @inject_tag: xorm:"text" form:"title"
 	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty" xorm:"text" form:"title"`
 	// @inject_tag: xorm:"text" form:"request"
 	Request string `protobuf:"bytes,4,opt,name=request,proto3" json:"request,omitempty" xorm:"text" form:"request"`
 	// @inject_tag: xorm:"text" form:"response"
 	Response string `protobuf:"bytes,5,opt,name=response,proto3" json:"response,omitempty" xorm:"text" form:"response"`
-	// @inject_tag: xorm:"varchar(64)" form:"fromNo"
-	FromNo string `protobuf:"bytes,6,opt,name=fromNo,proto3" json:"fromNo,omitempty" xorm:"varchar(64)" form:"fromNo"`
+	// @inject_tag: xorm:"varchar(64)" form:"fromNo" search:"eq"
+	FromNo string `protobuf:"bytes,6,opt,name=fromNo,proto3" json:"fromNo,omitempty" xorm:"varchar(64)" form:"fromNo" search:"eq"`
 	// @inject_tag: xorm:"varchar(64)" form:"fromName"
 	FromName string `protobuf:"bytes,7,opt,name=fromName,proto3" json:"fromName,omitempty" xorm:"varchar(64)" form:"fromName"`
-	// @inject_tag: xorm:"varchar(64)" form:"toNo"
-	ToNo string `protobuf:"bytes,8,opt,name=toNo,proto3" json:"toNo,omitempty" xorm:"varchar(64)" form:"toNo"`
+	// @inject_tag: xorm:"varchar(64)" form:"toNo" search:"eq"
+	ToNo string `protobuf:"bytes,8,opt,name=toNo,proto3" json:"toNo,omitempty" xorm:"varchar(64)" form:"toNo" search:"eq"`
 	// @inject_tag: xorm:"varchar(64)" form:"toName"
 	ToName string `protobuf:"bytes,9,opt,name=toName,proto3" json:"toName,omitempty" xorm:"varchar(64)" form:"toName"`
 	// @inject_tag: xorm:"varchar(64)" form:"endTime"

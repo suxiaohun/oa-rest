@@ -117,7 +117,7 @@ message TaskAttachment {
   string fileName = 3 ;
   //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
   string fileUrl = 4 ;
-  // 1附件，2主文件（给收文用）
+  // 1主文件（给收文用）2附件
   //@inject_tag: xorm:"int default 1" form:"type"
   int64 type = 5 ;
 
@@ -143,7 +143,7 @@ message TaskAttachment {
 message TaskSupervision {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"notnull" form:"taskId"
+  //@inject_tag: xorm:"notnull" form:"taskId" search:"eq"
   int64 taskId = 2 ;
   //@inject_tag: xorm:"text" form:"title"
   string title = 3 ;
@@ -151,11 +151,11 @@ message TaskSupervision {
   string request = 4 ;
   //@inject_tag: xorm:"text" form:"response"
   string response = 5 ;
-  //@inject_tag: xorm:"varchar(64)" form:"fromNo"
+  //@inject_tag: xorm:"varchar(64)" form:"fromNo" search:"eq"
   string fromNo = 6 ;
   //@inject_tag: xorm:"varchar(64)" form:"fromName"
   string fromName = 7 ;
-  //@inject_tag: xorm:"varchar(64)" form:"toNo"
+  //@inject_tag: xorm:"varchar(64)" form:"toNo" search:"eq"
   string toNo = 8 ;
   //@inject_tag: xorm:"varchar(64)" form:"toName"
   string toName = 9 ;

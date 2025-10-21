@@ -7,8 +7,6 @@ import (
 	"strings"
 	"time"
 
-	log "github.com/sirupsen/logrus"
-
 	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
 )
@@ -48,8 +46,6 @@ func JWT() gin.HandlerFunc {
 		// 将 username 存储到 Context 中
 		c.Set("username", claims.Username)
 		c.Set("realName", claims.RealName)
-
-		log.Warningf("======username: %s, realname: %s=====", claims.Username, claims.RealName)
 
 		c.Next()
 	}

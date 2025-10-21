@@ -495,7 +495,7 @@ func getTaskNodeList(id int64) (*Task, error) {
 	}
 
 	// 查询附件列表
-	if err := common.DB.Where("task_id = ?", id).Find(&t.AttachmentList); err != nil {
+	if err := common.DB.Where("task_id = ?", id).Asc("type").Find(&t.AttachmentList); err != nil {
 		return nil, err
 	}
 

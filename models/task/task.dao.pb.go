@@ -295,7 +295,15 @@ func (x *TaskSupervision) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.TaskId != 0 {
+		cond = cond.And(builder.Eq{"task_id": x.TaskId})
+	}
+	if x.FromNo != "" {
+		cond = cond.And(builder.Eq{"from_no": x.FromNo})
+	}
+	if x.ToNo != "" {
+		cond = cond.And(builder.Eq{"to_no": x.ToNo})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""
