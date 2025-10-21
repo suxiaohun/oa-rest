@@ -14,16 +14,16 @@ import (
 	"xorm.io/xorm"
 )
 
-func (t *Task) SavTask(c *gin.Context) error {
+func (x *Task) SavTask(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		userName := c.GetString("username")
 		realName := c.GetString("realName")
 
-		t.Status = 1
-		t.Operator = userName
-		t.OperatorName = realName
+		x.Status = 1
+		x.Operator = userName
+		x.OperatorName = realName
 
-		if _, err := session.Insert(t); err != nil {
+		if _, err := session.Insert(x); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
 		}
@@ -32,7 +32,7 @@ func (t *Task) SavTask(c *gin.Context) error {
 		// 添加第一个node，也就是申请人
 		firstNodeTime := time.Now().Format("2006-01-02 15:04:05")
 		firstNode := &TaskNode{
-			TaskId:  t.Id,
+			TaskId:  x.Id,
 			Name:    "申请人",
 			Status:  2,
 			Pid:     0,
@@ -41,19 +41,19 @@ func (t *Task) SavTask(c *gin.Context) error {
 				Username:    userName,
 				RealName:    realName,
 				Status:      2,
-				TaskId:      t.Id,
+				TaskId:      x.Id,
 				ApproveTime: firstNodeTime,
 			}},
 		}
 
-		t.NodeList = append([]*TaskNode{firstNode}, t.NodeList...)
+		x.NodeList = append([]*TaskNode{firstNode}, x.NodeList...)
 
 		pid := int64(0)
-		for i, node := range t.NodeList {
+		for i, node := range x.NodeList {
 			tempNode := &TaskNode{
-				TaskId: t.Id,
+				TaskId: x.Id,
 				Name:   node.Name,
-				Status: getNodeStatus(t.SubType, i),
+				Status: getNodeStatus(x.SubType, i),
 				Pid:    pid,
 			}
 			_, err := session.Insert(tempNode)
@@ -69,7 +69,7 @@ func (t *Task) SavTask(c *gin.Context) error {
 					Username:    item.Username,
 					RealName:    item.RealName,
 					Status:      getItemStatus(item.Status),
-					TaskId:      t.Id,
+					TaskId:      x.Id,
 					ApproveTime: item.ApproveTime,
 				}
 				items = append(items, tempItem)
@@ -151,9 +151,9 @@ func (p *approveParam) saveFlag1() error {
 					// 给未回复的人发送消息，提醒他赶紧回复
 					// 给未确认的人发送消息，提醒他赶紧确认
 					for _, t := range ts {
-						msgType := 5
+						msgType := 9
 						if t.Status == 2 {
-							msgType = 6
+							msgType = 10
 						}
 						msg := message.Message{
 							RefName:  tk.Title,
@@ -191,7 +191,7 @@ func (p *approveParam) saveFlag1() error {
 							{
 								Receiver: zhiwenName, // 需要给制文人推送消息
 								Status:   1,
-								Type:     7,
+								Type:     8,
 								RefId:    p.TaskId,
 								RefName:  tk.Title,
 								Priority: 1,
@@ -254,7 +254,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -625,23 +625,23 @@ func (t *TaskSupervision) updSupervision() error {
 	return nil
 }
 
-func (t *Task) savTaskForIncoming(c *gin.Context) error {
+func (x *Task) savTaskForIncoming(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		userName := c.GetString("username")
 		realName := c.GetString("realName")
 
-		t.Status = 1
-		t.Type = 2
-		t.Operator = userName
-		t.OperatorName = realName
+		x.Status = 1
+		x.Type = 2
+		x.Operator = userName
+		x.OperatorName = realName
 
 		// 1.保存task
-		if _, err := session.Insert(t); err != nil {
+		if _, err := session.Insert(x); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
 		}
 		// 2.保存taskItem
-		t.Item.Pid = t.Id
+		x.Item.Pid = x.Id
 
 		number := int64(0)
 		_, err := common.DB.SQL("SELECT max(number) + 1 AS number FROM task_item").Get(&number)
@@ -651,15 +651,15 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 		if number == 0 {
 			number = 1
 		}
-		t.Item.Number = number
+		x.Item.Number = number
 
-		if _, err := session.Insert(t.Item); err != nil {
+		if _, err := session.Insert(x.Item); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
 		}
 
-		for _, ta := range t.AttachmentList {
-			ta.TaskId = t.Id
+		for _, ta := range x.AttachmentList {
+			ta.TaskId = x.Id
 			if _, err := session.Insert(ta); err != nil {
 				log.Printf("Create %s failed: %v", "task", err)
 				return nil, err
@@ -670,7 +670,7 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 		// 添加第一个node，也就是申请人
 		firstNodeTime := time.Now().Format("2006-01-02 15:04:05")
 		firstNode := &TaskNode{
-			TaskId:  t.Id,
+			TaskId:  x.Id,
 			Name:    "申请人",
 			Status:  2,
 			Pid:     0,
@@ -679,19 +679,19 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 				Username:    userName,
 				RealName:    realName,
 				Status:      2,
-				TaskId:      t.Id,
+				TaskId:      x.Id,
 				ApproveTime: firstNodeTime,
 			}},
 		}
 
-		t.NodeList = append([]*TaskNode{firstNode}, t.NodeList...)
+		x.NodeList = append([]*TaskNode{firstNode}, x.NodeList...)
 
 		pid := int64(0)
-		for i, node := range t.NodeList {
+		for i, node := range x.NodeList {
 			tempNode := &TaskNode{
-				TaskId: t.Id,
+				TaskId: x.Id,
 				Name:   node.Name,
-				Status: getNodeStatus(t.SubType, i),
+				Status: getNodeStatus(x.SubType, i),
 				Pid:    pid,
 			}
 			_, err := session.Insert(tempNode)
@@ -707,7 +707,7 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 					Username: item.Username,
 					RealName: item.RealName,
 					Status:   getItemStatus(item.Status),
-					TaskId:   t.Id,
+					TaskId:   x.Id,
 				}
 				items = append(items, tempItem)
 			}
@@ -726,19 +726,19 @@ func (t *Task) savTaskForIncoming(c *gin.Context) error {
 	return err
 }
 
-func (t *Task) docList(c *gin.Context) error {
+func (x *Task) docList(c *gin.Context) error {
 	// todo 支持检索
 	// todo 支持分页
 
 	// 获取task列表
-	err := common.DB.Where("type = 1").Find(&t.List)
+	err := common.DB.Where("type = 1").Find(&x.List)
 	if err != nil {
 		return err
 	}
 
 	// 批量获取关联的TaskItem
-	taskIDs := make([]int64, len(t.List))
-	for i, task := range t.List {
+	taskIDs := make([]int64, len(x.List))
+	for i, task := range x.List {
 		taskIDs[i] = task.Id
 	}
 	var items []*TaskItem
@@ -751,7 +751,7 @@ func (t *Task) docList(c *gin.Context) error {
 	for _, item := range items {
 		itemMap[item.Pid] = item
 	}
-	for _, task := range t.List {
+	for _, task := range x.List {
 		if item, exists := itemMap[task.Id]; exists {
 			task.Item = item
 		}
@@ -917,4 +917,74 @@ func (x *Task) listSend(c *gin.Context) error {
 	}
 
 	return nil
+}
+
+func (x *TaskSupervision) addNew(c *gin.Context) error {
+	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := session.Insert(x)
+		if err != nil {
+			return nil, fmt.Errorf("Create %s failed: %v", "TaskSupervision", err)
+		}
+		// 同时要给人推送控制台消息
+		msg := message.Message{
+			RefName:  x.Title,
+			Receiver: x.ToNo,
+			Status:   1,
+			Type:     5,
+			RefId:    x.Id,
+			Priority: 1,
+			Sender:   x.FromName,
+		}
+		if _, err = session.Insert(&msg); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+
+	return err
+}
+
+func (x *TaskSupervision) updateNew(c *gin.Context) error {
+	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := session.ID(x.Id).Update(x)
+		if err != nil {
+			return nil, fmt.Errorf("Update %s failed: %v", "TaskSupervision", err)
+		}
+
+		var newTs TaskSupervision
+		_, err = common.DB.ID(x.Id).Get(&newTs)
+
+		var msg message.Message
+		if x.Status == 2 {
+			// 同时要给人推送控制台消息
+			msg = message.Message{
+				RefName:  newTs.Title,
+				Receiver: newTs.FromNo,
+				Status:   1,
+				Type:     6,
+				RefId:    newTs.Id,
+				Priority: 1,
+				Sender:   newTs.ToName,
+			}
+		} else if x.Status == 3 {
+			// 同时要给人推送控制台消息
+			msg = message.Message{
+				RefName:  newTs.Title,
+				Receiver: newTs.ToNo,
+				Status:   1,
+				Type:     7,
+				RefId:    newTs.Id,
+				Priority: 1,
+				Sender:   newTs.FromName,
+			}
+		}
+
+		if _, err = session.Insert(&msg); err != nil {
+			return nil, err
+		}
+
+		return nil, nil
+	})
+
+	return err
 }

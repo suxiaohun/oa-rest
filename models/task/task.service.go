@@ -588,6 +588,42 @@ func (x *Task) listTaskSendHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *task) addTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervision
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.addNew(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *task) updateTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervision
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.updateNew(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
@@ -604,7 +640,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/uploadPdf", uploadTaskPdfHandler)
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 	group.POST("/task/resetNode", resetNodeHandler)
-	group.POST("/task/updSupervision", updSupervisionHandler)
 	group.POST("/task/applySeal", applySealHandler)
 
 }

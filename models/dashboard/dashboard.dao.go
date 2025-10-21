@@ -7,7 +7,7 @@ import (
 )
 
 func getMessagesByReceiver(username string) (messages []*message.Message, err error) {
-	if err = common.DB.Where("receiver = ? and status=1", username).Desc("priority").Desc("id").Find(&messages); err != nil {
+	if err = common.DB.Where("receiver = ? and status=1", username).Desc("id").Find(&messages); err != nil {
 		return
 	}
 	return
