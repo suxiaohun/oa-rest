@@ -140,7 +140,7 @@ func main() {
 	summaryService := summary.NewSummaryService()
 	summaryService.RegisterRoutes(apiV1)
 
-	err = r.Run(":8080")
+	err = r.Run("0.0.0.0:8080")
 	if err != nil {
 		panic("gin启动失败：" + err.Error())
 	}
