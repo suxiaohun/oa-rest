@@ -295,7 +295,7 @@ func (m *minioClient) SetBucketPublic(bucketName string) error {
             {
                 "Effect": "Allow",
                 "Principal": {"AWS": ["*"]},
-                "Action": ["s3:GetObject"],
+                "Action": ["s3:GetObject", "s3:PutObject"],
                 "Resource": ["arn:aws:s3:::` + bucketName + `/*"]
             }
         ]
