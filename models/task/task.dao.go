@@ -644,7 +644,7 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 		x.Item.Pid = x.Id
 
 		number := int64(0)
-		_, err := common.DB.SQL("SELECT max(number) + 1 AS number FROM task_item").Get(&number)
+		_, err := session.SQL("SELECT max(number) + 1 AS number FROM task_item").Get(&number)
 		if err != nil {
 			return nil, err
 		}
@@ -655,6 +655,13 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 
 		if _, err := session.Insert(x.Item); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
+			return nil, err
+		}
+
+		// new 更新下task的title，方便标识
+		newTitle := fmt.Sprintf("收文任务（2025）第%d号", number)
+		_, err = session.Exec("update task set title = ? where id = ?", newTitle, x.Id)
+		if err != nil {
 			return nil, err
 		}
 
