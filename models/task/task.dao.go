@@ -254,7 +254,7 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else { // 2.2.如果不是，根据subFlag
+		} else {                // 2.2.如果不是，根据subFlag
 			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
@@ -689,10 +689,11 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 		pid := int64(0)
 		for i, node := range x.NodeList {
 			tempNode := &TaskNode{
-				TaskId: x.Id,
-				Name:   node.Name,
-				Status: getNodeStatus(x.SubType, i),
-				Pid:    pid,
+				TaskId:  x.Id,
+				Name:    node.Name,
+				Status:  getNodeStatus(x.SubType, i),
+				Pid:     pid,
+				EndTime: node.EndTime,
 			}
 			_, err := session.Insert(tempNode)
 			if err != nil {
@@ -703,11 +704,12 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 			items := make([]*TaskNodeItem, 0)
 			for _, item := range node.ItemList {
 				tempItem := &TaskNodeItem{
-					NodeId:   tempNode.Id,
-					Username: item.Username,
-					RealName: item.RealName,
-					Status:   getItemStatus(item.Status),
-					TaskId:   x.Id,
+					NodeId:      tempNode.Id,
+					Username:    item.Username,
+					RealName:    item.RealName,
+					Status:      getItemStatus(item.Status),
+					TaskId:      x.Id,
+					ApproveTime: item.ApproveTime,
 				}
 				items = append(items, tempItem)
 			}

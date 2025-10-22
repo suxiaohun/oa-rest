@@ -503,7 +503,7 @@ func resetNodeHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.TaskId == 0 || req.CurrentNodeId == 0 || len(req.NodeList) == 0 {
+	if req.TaskId == 0 || req.CurrentNodeId == 0 {
 		res.Format(c, "params error")
 		return
 	}
