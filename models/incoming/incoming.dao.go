@@ -13,7 +13,7 @@ import (
 )
 
 // UploadDocument 上传收文文档，直接返回AI服务输出结果
-func uploadDocument(fileData []byte, fileName string, uploader string, remarks string) (*DocumentInfo, error) {
+func fileAnalyze(fileData []byte, fileName string, uploader string, remarks string) (*DocumentInfo, error) {
 	logrus.Infof("开始处理文件上传: %s, 上传人: %s", fileName, uploader)
 
 	// 直接调用AI服务解析文档

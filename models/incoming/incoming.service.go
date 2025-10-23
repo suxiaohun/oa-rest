@@ -9,7 +9,7 @@ import (
 )
 
 // UploadHandler 处理收文上传
-func uploadHandler(c *gin.Context) {
+func fileAnalyzeHandler(c *gin.Context) {
 	logrus.Info("收到收文上传请求")
 	var res common.Response
 
@@ -48,7 +48,7 @@ func uploadHandler(c *gin.Context) {
 	logrus.Infof("开始处理文件上传: %s, 大小: %d bytes, 上传人: %s", header.Filename, len(fileData), uploader)
 
 	// 调用服务层处理上传
-	response, err := uploadDocument(fileData, header.Filename, uploader, remarks)
+	response, err := fileAnalyze(fileData, header.Filename, uploader, remarks)
 	if err != nil {
 		logrus.Errorf("文档上传失败: %v", err)
 		res.Format(c, fmt.Sprintf("文档上传失败: %v", err))
@@ -65,26 +65,10 @@ func uploadHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-/*
-	新增收文接口
-
-1.保存收文信息
-
-	自动生成收文编号
-
-2.保存正文和附件信息
-3.保存task信息
-*/
-func addIncomingDocumentHandler(c *gin.Context) {
-
-}
-
 // RegisterRoutes 注册收文管理路由（简化版，只保留上传接口）
 func RegisterRoutes(router *gin.RouterGroup) {
 	incomingGroup := router.Group("/incoming")
 
 	// 文件上传解析接口（唯一接口）
-	incomingGroup.POST("/upload", uploadHandler)
-	incomingGroup.POST("/addDocumentAndTask", addIncomingDocumentHandler)
-
+	incomingGroup.POST("/fileAnalyze", fileAnalyzeHandler)
 }

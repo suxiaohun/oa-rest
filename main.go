@@ -79,10 +79,6 @@ func main() {
 	fileInfoHandler := document.NewFileInfoHandler(fileInfoService)
 	fileInfoHandler.RegisterRoutes(apiV1)
 
-	incomingDao := incoming.NewIncomingDocumentDAO(db)
-	incomingService := incoming.NewIncomingDocumentService(incomingDao)
-	incomingService.RegisterRoutes(apiV1)
-
 	// lnk
 	lnk.Newlnk(db).RegisterRoutes(apiV1)
 

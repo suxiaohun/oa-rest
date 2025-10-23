@@ -40,11 +40,6 @@ gen-sharefile:
 	@buf generate --path models/sharefile
 	@protoc-go-inject-tag -input=./models/sharefile/*.pb.go
 	@mv *.pb.go ./models/sharefile
-gen-incoming:
-	@buf generate --path models/incoming
-	@protoc-go-inject-tag -input=./models/incoming/*.pb.go
-	@mv *.pb.go ./models/incoming
-
 
 gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile gen-setting
 
@@ -77,10 +72,9 @@ db-sharefile:
 db-minio:
 	@go run models/minio/syncdb/main.go
 
-db-incoming:
-	@go run models/incoming/syncdb/main.go
 
-db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-incoming db-setting
+
+db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-setting
 
 
 run:
