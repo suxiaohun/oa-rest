@@ -11,10 +11,6 @@ init:
 	@rm -rf .env
 	@cp -a .env.dev .env
 
-gen-local:
-	@buf generate --path models/local
-	@protoc-go-inject-tag -input=./models/local/*.pb.go
-	@mv *.pb.go ./models/local
 gen-meeting:
 	@buf generate --path models/meeting
 	@protoc-go-inject-tag -input=./models/meeting/*.pb.go
@@ -41,7 +37,7 @@ gen-sharefile:
 	@protoc-go-inject-tag -input=./models/sharefile/*.pb.go
 	@mv *.pb.go ./models/sharefile
 
-gen-all: gen-message gen-task gen-local gen-meeting gen-lnk gen-sharefile gen-setting
+gen-all: gen-message gen-task  gen-meeting gen-lnk gen-sharefile gen-setting
 
 
 

@@ -12,16 +12,16 @@ import (
 
 var db *xorm.Engine
 
-func (obj *Lnk) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *Lnk) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "Lnk", err)
 	}
 	return nil
 }
 
-func (obj *Lnk) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *Lnk) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "Lnk", err)
 	}
@@ -31,22 +31,22 @@ func (obj *Lnk) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *Lnk) list(c *gin.Context) error {
+func (x *Lnk) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-	if obj.IconName != "" {
-		cond = cond.And(builder.Like{"icon_name", obj.IconName})
+	if x.IconName != "" {
+		cond = cond.And(builder.Like{"icon_name", x.IconName})
 	}
-	if obj.Type != "" {
-		cond = cond.And(builder.Eq{"type": obj.Type})
+	if x.Type != "" {
+		cond = cond.And(builder.Eq{"type": x.Type})
 	}
 	whereClause := ""
 	args := make([]interface{}, 0)
@@ -59,17 +59,17 @@ func (obj *Lnk) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from lnk"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from lnk"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "Lnk", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "Lnk", err)
 	}
@@ -77,32 +77,32 @@ func (obj *Lnk) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *Lnk) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *Lnk) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "Lnk", err)
 	}
 	return nil
 }
 
-func (obj *Lnk) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *Lnk) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "Lnk", err)
 	}
 	return nil
 }
 
-func (obj *UserLnk) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *UserLnk) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "UserLnk", err)
 	}
 	return nil
 }
 
-func (obj *UserLnk) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *UserLnk) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "UserLnk", err)
 	}
@@ -112,15 +112,15 @@ func (obj *UserLnk) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *UserLnk) list(c *gin.Context) error {
+func (x *UserLnk) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -135,17 +135,17 @@ func (obj *UserLnk) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from user_lnk"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from user_lnk"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "UserLnk", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from user_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from user_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "UserLnk", err)
 	}
@@ -153,32 +153,32 @@ func (obj *UserLnk) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *UserLnk) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *UserLnk) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "UserLnk", err)
 	}
 	return nil
 }
 
-func (obj *UserLnk) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *UserLnk) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "UserLnk", err)
 	}
 	return nil
 }
 
-func (obj *OrgLnk) add(c *gin.Context) error {
-	_, err := db.Insert(obj)
+func (x *OrgLnk) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
 		return fmt.Errorf("Create %s failed: %v", "OrgLnk", err)
 	}
 	return nil
 }
 
-func (obj *OrgLnk) get(c *gin.Context) error {
-	has, err := db.ID(obj.Id).Get(obj)
+func (x *OrgLnk) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
 		return fmt.Errorf("Get %s by ID failed: %v", "OrgLnk", err)
 	}
@@ -188,15 +188,15 @@ func (obj *OrgLnk) get(c *gin.Context) error {
 	return nil
 }
 
-func (obj *OrgLnk) list(c *gin.Context) error {
+func (x *OrgLnk) list(c *gin.Context) error {
 	var err error
-	if obj.PageNum < 0 {
-		obj.PageNum = 1
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	if obj.PageSize < 0 {
-		obj.PageSize = 10
+	if x.PageSize < 0 {
+		x.PageSize = 10
 	}
-	offset := (obj.PageNum - 1) * obj.PageSize
+	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
 
@@ -211,17 +211,17 @@ func (obj *OrgLnk) list(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from org_lnk"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from org_lnk"+whereClause, args...).Get(&x.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "OrgLnk", err)
 	}
 
 	pageSql := ""
-	if obj.PageNum > 0 && obj.PageSize > 0 {
+	if x.PageNum > 0 && x.PageSize > 0 {
 		pageSql = " limit ? offset ?"
-		args = append(args, obj.PageSize, offset)
+		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select * from org_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&obj.List)
+	err = db.SQL("select * from org_lnk"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "OrgLnk", err)
 	}
@@ -229,16 +229,16 @@ func (obj *OrgLnk) list(c *gin.Context) error {
 	return nil
 }
 
-func (obj *OrgLnk) update(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Update(obj)
+func (x *OrgLnk) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
 		return fmt.Errorf("Update %s failed: %v", "OrgLnk", err)
 	}
 	return nil
 }
 
-func (obj *OrgLnk) delete(c *gin.Context) error {
-	_, err := db.ID(obj.Id).Delete(obj)
+func (x *OrgLnk) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "OrgLnk", err)
 	}

@@ -28,21 +28,31 @@ message Meeting{
   //@inject_tag: xorm:"string[] 'real_name'" form:"realName"
   repeated string realName = 11 ;
 
-  //@inject_tag: xorm:"varchar(512)" form:"audio_url"
-  string audio_url = 12 ;
+  //@inject_tag: xorm:"varchar(512)" form:"audioUrl"
+  string audioUrl = 12 ;
 
-  //@inject_tag: xorm:"text" form:"meeting_minutes"
-  string meeting_minutes = 13 ;
+  //@inject_tag: xorm:"text" form:"meetingMinutes"
+  string meetingMinutes = 13 ;
 
-  //@inject_tag: xorm:"text" form:"audio_transcript"
-  string audio_transcript = 14 ;
+  //@inject_tag: xorm:"text" form:"audioTranscript"
+  string audioTranscript = 14 ;
 
-  //@inject_tag: xorm:"double" form:"audio_processing_time"
-  double audio_processing_time = 15 ;
+  //@inject_tag: xorm:"double" form:"audioProcessingTime"
+  double audioProcessingTime = 15 ;
 
-  //@inject_tag: xorm:"double" form:"audio_duration"
-  double audio_duration = 16 ;
+  //@inject_tag: xorm:"double" form:"audioDuration"
+  double audioDuration = 16 ;
 
-  //@inject_tag: xorm:"varchar(64)" form:"audio_processing_method"
-  string audio_processing_method = 17 ;
+  //@inject_tag: xorm:"varchar(64)" form:"audioProcessingMethod"
+  string audioProcessingMethod = 17 ;
+
+
+  //@inject_tag: xorm:"-"
+  repeated Meeting list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }

@@ -2,83 +2,88 @@
 package meeting
 
 import (
-	"context"
 	"fmt"
-	"log"
 
+	"xorm.io/builder"
 	"xorm.io/xorm"
 	_ "github.com/lib/pq"
+	"github.com/gin-gonic/gin"
 )
 
-type MeetingDAO struct {
-	engine *xorm.Engine
-}
+var db *xorm.Engine
 
-func NewMeetingDAO(engine *xorm.Engine) *MeetingDAO {
-	return &MeetingDAO{engine: engine}
-}
-
-func (dao *MeetingDAO) Init() error {
-	return dao.engine.Sync2(new(Meeting))
-}
-
-func (dao *MeetingDAO) Create(ctx context.Context, record *Meeting) error {
-	_, err := dao.engine.Insert(record)
+func (x *Meeting) add(c *gin.Context) error {
+	_, err := db.Insert(x)
 	if err != nil {
-		log.Printf("Create %s failed: %%v", "meeting", err)
+		return fmt.Errorf("Create %s failed: %v", "Meeting", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *MeetingDAO) GetByID(ctx context.Context, id int64) (*Meeting, error) {
-	var record Meeting
-	has, err := dao.engine.ID(id).Get(&record)
+func (x *Meeting) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
 	if err != nil {
-		log.Printf("Get %s by ID failed: %%v", "meeting", err)
-		return nil, err
+		return fmt.Errorf("Get %s by ID failed: %v", "Meeting", err)
 	}
 	if !has {
-		return nil, fmt.Errorf("%s not found", "meeting")
+		return fmt.Errorf("%s not found", "Meeting")
 	}
-	return &record, nil
+	return nil
 }
 
-func (dao *MeetingDAO) GetAll(ctx context.Context) ([]*Meeting, error) {
-	var records []*Meeting
-	err := dao.engine.OrderBy("id desc").Find(&records)
-	if err != nil {
-		log.Printf("Get all %s failed: %%v", "meeting", err)
+func (x *Meeting) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
 	}
-	return records, err
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "Meeting", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from meeting"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "Meeting", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from meeting"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "Meeting", err)
+	}
+
+	return nil
 }
 
-func (dao *MeetingDAO) Update(ctx context.Context, record *Meeting) error {
-	_, err := dao.engine.ID(record.Id).Update(record)
+func (x *Meeting) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
 	if err != nil {
-		log.Printf("Update %s failed: %%v", "meeting", err)
+		return fmt.Errorf("Update %s failed: %v", "Meeting", err)
 	}
-	return err
+	return nil
 }
 
-func (dao *MeetingDAO) Delete(ctx context.Context, id int64) error {
-	_, err := dao.engine.ID(id).Delete(&Meeting{})
+func (x *Meeting) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
-		log.Printf("Delete %s failed: %%v", "meeting", err)
+		return fmt.Errorf("Delete %s failed: %v", "Meeting", err)
 	}
-	return err
-}
-
-func (dao *MeetingDAO) GetByPage(ctx context.Context, pageNum, pageSize int64) ([]*Meeting, int64, error) {
-	var records []*Meeting
-	err := dao.engine.Limit(int(pageSize), int((pageNum-1)*pageSize)).Find(&records)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	total, err := dao.engine.Count(&Meeting{})
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return records, total, nil
+	return nil
 }

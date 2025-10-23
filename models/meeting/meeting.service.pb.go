@@ -2,37 +2,36 @@
 package meeting
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type MeetingService struct {
-	dao *MeetingDAO
+type _meeting struct{}
+
+type meeting struct {
+	_meeting
 }
 
-func NewMeetingService(dao *MeetingDAO) *MeetingService {
-	return &MeetingService{dao: dao}
+func Newmeeting(engine *xorm.Engine) *meeting {
+	db = engine
+	return &meeting{}
 }
 
-func (s *MeetingService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/meeting/addMeeting", s.createHandler)
-	group.POST("/meeting/updMeeting", s.updateHandler)
-	group.POST("/meeting/delMeeting", s.deleteHandler)
-	group.GET("/meeting/getMeeting", s.getAllHandler)
-}
-
-func (s *MeetingService) createHandler(c *gin.Context) {
+func (x *_meeting) addMeetingHandler(c *gin.Context) {
 	var res common.Response
-	var req Meeting
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Meeting
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *MeetingService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MeetingService) getHandler(c *gin.Context) {
+func (x *_meeting) getMeetingHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *MeetingService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *MeetingService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req Meeting
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(Meeting)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_meeting) listMeetingHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Meeting)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_meeting) updateMeetingHandler(c *gin.Context) {
+	var res common.Response
+	var obj Meeting
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *MeetingService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MeetingService) deleteHandler(c *gin.Context) {
+func (x *_meeting) deleteMeetingHandler(c *gin.Context) {
 	var res common.Response
-	var req Meeting
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj Meeting
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,28 +117,26 @@ func (s *MeetingService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *MeetingService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *meeting) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/meeting/addMeeting", s.addMeetingHandler)
+	group.POST("/meeting/updMeeting", s.updateMeetingHandler)
+	group.POST("/meeting/delMeeting", s.deleteMeetingHandler)
+	group.GET("/meeting/listMeeting", s.listMeetingHandler)
+	group.GET("/meeting/getMeeting/:id", s.getMeetingHandler)
+
 }

@@ -23,7 +23,7 @@ func Newlnk(engine *xorm.Engine) *lnk {
 	return &lnk{}
 }
 
-func (s *_lnk) addLnkHandler(c *gin.Context) {
+func (x *_lnk) addLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj Lnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -39,7 +39,7 @@ func (s *_lnk) addLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) getLnkHandler(c *gin.Context) {
+func (x *_lnk) getLnkHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -59,7 +59,7 @@ func (s *_lnk) getLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) listLnkHandler(c *gin.Context) {
+func (x *_lnk) listLnkHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(Lnk)
 	err := c.ShouldBind(obj)
@@ -77,7 +77,7 @@ func (s *_lnk) listLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) updateLnkHandler(c *gin.Context) {
+func (x *_lnk) updateLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj Lnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -97,7 +97,7 @@ func (s *_lnk) updateLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) deleteLnkHandler(c *gin.Context) {
+func (x *_lnk) deleteLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj Lnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -117,7 +117,7 @@ func (s *_lnk) deleteLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) addUserLnkHandler(c *gin.Context) {
+func (x *_lnk) addUserLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj UserLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -133,7 +133,7 @@ func (s *_lnk) addUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) getUserLnkHandler(c *gin.Context) {
+func (x *_lnk) getUserLnkHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -153,7 +153,7 @@ func (s *_lnk) getUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) listUserLnkHandler(c *gin.Context) {
+func (x *_lnk) listUserLnkHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(UserLnk)
 	err := c.ShouldBind(obj)
@@ -171,7 +171,7 @@ func (s *_lnk) listUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) updateUserLnkHandler(c *gin.Context) {
+func (x *_lnk) updateUserLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj UserLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -191,7 +191,7 @@ func (s *_lnk) updateUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) deleteUserLnkHandler(c *gin.Context) {
+func (x *_lnk) deleteUserLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj UserLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -211,7 +211,7 @@ func (s *_lnk) deleteUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) addOrgLnkHandler(c *gin.Context) {
+func (x *_lnk) addOrgLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj OrgLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -227,7 +227,7 @@ func (s *_lnk) addOrgLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) getOrgLnkHandler(c *gin.Context) {
+func (x *_lnk) getOrgLnkHandler(c *gin.Context) {
 	var res common.Response
 	id, err := getInt64(c.Param("id"))
 	if err != nil {
@@ -247,7 +247,7 @@ func (s *_lnk) getOrgLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) listOrgLnkHandler(c *gin.Context) {
+func (x *_lnk) listOrgLnkHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(OrgLnk)
 	err := c.ShouldBind(obj)
@@ -265,7 +265,7 @@ func (s *_lnk) listOrgLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) updateOrgLnkHandler(c *gin.Context) {
+func (x *_lnk) updateOrgLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj OrgLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -285,7 +285,7 @@ func (s *_lnk) updateOrgLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *_lnk) deleteOrgLnkHandler(c *gin.Context) {
+func (x *_lnk) deleteOrgLnkHandler(c *gin.Context) {
 	var res common.Response
 	var obj OrgLnk
 	if err := c.ShouldBindJSON(&obj); err != nil {

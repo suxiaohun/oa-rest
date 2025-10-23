@@ -81,15 +81,14 @@ func main() {
 
 	// lnk
 	lnk.Newlnk(db).RegisterRoutes(apiV1)
-
 	// task
 	task.Newtask(db).RegisterRoutes(apiV1)
-
 	// message
 	message.Newmessage(db).RegisterRoutes(apiV1)
-
 	// setting
 	setting.Newsetting(db).RegisterRoutes(apiV1)
+	// sharefile
+	sharefile.Newsharefile(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
@@ -123,8 +122,7 @@ func main() {
 	lnk.RegisterRoutes(apiV1)
 	user.RegisterRoutes(apiV1)
 	incoming.RegisterRoutes(apiV1)
-
-	apiV1.POST("/share/file", sharefile.ShareFileHandler)
+	sharefile.RegisterRoutes(apiV1)
 
 	// 文档总结服务
 	summaryService := summary.NewSummaryService()

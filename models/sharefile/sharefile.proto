@@ -9,14 +9,28 @@ option go_package = "oa-rest/models/sharefile";
 message ShareFile {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1;
-  //@inject_tag: xorm:"varchar(255) notnull" form:"sharer_id"
-  string sharer_id = 2;
-  //@inject_tag: xorm:"varchar(255) notnull" form:"recipient_id"
-  string recipient_id = 3;
-  //@inject_tag: xorm:"json" form:"file_urls"
-  repeated string file_urls = 4;
-  //@inject_tag: xorm:"text" form:"content"
-  string content = 5;
-  //@inject_tag: xorm:"created" form:"created_at"
-  google.protobuf.Timestamp created_at = 6;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"sharerId"
+  string sharerId = 2;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"recipientId"
+  string recipientId = 3;
+  //@inject_tag: xorm:"varchar(255)" form:"fileUrl"
+  string fileUrl = 4;
+  //@inject_tag: xorm:"text" form:"description"
+  string description = 5;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated ShareFile list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
 }

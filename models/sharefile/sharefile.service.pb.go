@@ -2,37 +2,36 @@
 package sharefile
 
 import (
-	"net/http"
+	"errors"
+	"fmt"
 	"strconv"
+
+	"xorm.io/xorm"
 	"oa-rest/common"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
 
-type ShareFileService struct {
-	dao *ShareFileDAO
+type _sharefile struct{}
+
+type sharefile struct {
+	_sharefile
 }
 
-func NewShareFileService(dao *ShareFileDAO) *ShareFileService {
-	return &ShareFileService{dao: dao}
+func Newsharefile(engine *xorm.Engine) *sharefile {
+	db = engine
+	return &sharefile{}
 }
 
-func (s *ShareFileService) RegisterRoutes(group *gin.RouterGroup) {
-	group.POST("/sharefile/addShareFile", s.createHandler)
-	group.POST("/sharefile/updShareFile", s.updateHandler)
-	group.POST("/sharefile/delShareFile", s.deleteHandler)
-	group.GET("/sharefile/getShareFile", s.getAllHandler)
-}
-
-func (s *ShareFileService) createHandler(c *gin.Context) {
+func (x *_sharefile) addShareFileHandler(c *gin.Context) {
 	var res common.Response
-	var req ShareFile
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj ShareFile
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	if err := s.dao.Create(c.Request.Context(), &req); err != nil {
+	if err := obj.add(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -40,49 +39,57 @@ func (s *ShareFileService) createHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *ShareFileService) getHandler(c *gin.Context) {
+func (x *_sharefile) getShareFileHandler(c *gin.Context) {
 	var res common.Response
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	result, err := s.dao.GetByID(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	res.Data = result
-	res.Format(c)
-}
-
-func (s *ShareFileService) getAllHandler(c *gin.Context) {
-	var res common.Response
-	results, err := s.dao.GetAll(c.Request.Context())
+	id, err := getInt64(c.Param("id"))
 	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
 
-	res.Data = results
-	res.Format(c)
-}
-
-func (s *ShareFileService) updateHandler(c *gin.Context) {
-	var res common.Response
-	var req ShareFile
-	if err := c.ShouldBindJSON(&req); err != nil {
+	obj := new(ShareFile)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_sharefile) listShareFileHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(ShareFile)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_sharefile) updateShareFileHandler(c *gin.Context) {
+	var res common.Response
+	var obj ShareFile
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Update(c.Request.Context(), &req); err != nil {
+	if err := obj.update(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -90,19 +97,19 @@ func (s *ShareFileService) updateHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *ShareFileService) deleteHandler(c *gin.Context) {
+func (x *_sharefile) deleteShareFileHandler(c *gin.Context) {
 	var res common.Response
-	var req ShareFile
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var obj ShareFile
+	if err := c.ShouldBindJSON(&obj); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Id == 0 {
+	if obj.Id == 0 {
 		res.Format(c, "ID is required")
 		return
 	}
 
-	if err := s.dao.Delete(c.Request.Context(), req.Id); err != nil {
+	if err := obj.delete(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -110,28 +117,26 @@ func (s *ShareFileService) deleteHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (s *ShareFileService) getPageHandler(c *gin.Context) {
-	var res common.Response
-	pageNum, _ := strconv.ParseInt(c.Query("pageNum"), 10, 64)
-	pageSize, _ := strconv.ParseInt(c.Query("pageSize"), 10, 64)
-
-	if pageNum <= 0 {
-		pageNum = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 10
+func getInt64(value string) (int64, error) {
+	if value == "" {
+		return 0, errors.New("id不能为空")
 	}
 
-	records, total, err := s.dao.GetByPage(c.Request.Context(), pageNum, pageSize)
+	val, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		res.Format(c, err.Error())
-		return
+		return 0, errors.New(fmt.Sprintf("id转换失败：%s", err.Error()))
 	}
+	if val == 0 {
+		return 0, errors.New("id不能为空")
+	}
+	return val, nil
+}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  records,
-		"total": total,
-		"page":  pageNum,
-		"size":  pageSize,
-	})
+func (s *sharefile) RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/sharefile/addShareFile", s.addShareFileHandler)
+	group.POST("/sharefile/updShareFile", s.updateShareFileHandler)
+	group.POST("/sharefile/delShareFile", s.deleteShareFileHandler)
+	group.GET("/sharefile/listShareFile", s.listShareFileHandler)
+	group.GET("/sharefile/getShareFile/:id", s.getShareFileHandler)
+
 }

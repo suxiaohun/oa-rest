@@ -118,7 +118,9 @@ func (x *SettingComment) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.UserName != "" {
+		cond = cond.And(builder.Eq{"user_name": x.UserName})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""

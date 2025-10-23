@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-func ShareFileHandler(c *gin.Context) {
+func shareHandler(c *gin.Context) {
 	// 获取当前用户（发送者）
 	username := c.GetString("username")
 	realName := c.GetString("realName")
@@ -24,7 +24,7 @@ func ShareFileHandler(c *gin.Context) {
 	// 获取来源参数，判断是普通文件上传还是文档库文件分享
 	source := c.PostForm("source")
 	isDocumentLibrary := source == "document_library"
-	
+
 	var fileUrl string
 	var fileName string
 	var contentType string
@@ -34,15 +34,15 @@ func ShareFileHandler(c *gin.Context) {
 		fileUrl = c.PostForm("fileUrl")
 		fileName = c.PostForm("fileName")
 		fileId := c.PostForm("fileId")
-		
+
 		if fileUrl == "" || fileName == "" || fileId == "" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "文档库文件信息不完整"})
 			return
 		}
-		
+
 		// 从文档库获取文件信息（这里简化处理，实际可能需要查询数据库）
 		contentType = "application/octet-stream" // 默认类型
-		
+
 		log.Printf("文档库文件分享: fileId=%s, fileName=%s, fileUrl=%s", fileId, fileName, fileUrl)
 	} else {
 		// 普通文件上传分享
@@ -93,27 +93,20 @@ func ShareFileHandler(c *gin.Context) {
 		return
 	}
 
-	// 获取数据库连接
-	db, err := common.ConnectDb()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "DB connection failed: " + err.Error()})
-		return
-	}
-
 	// 对每个接收者插入记录
 	for _, recipient := range recipients {
 		if recipient == "" {
 			continue
 		}
-		
+
 		// 插入sharefile记录
 		sf := &ShareFile{
 			SharerId:    username,
 			RecipientId: recipient,
-			FileUrls:    []string{fileUrl},
-			Content:     description,
+			FileUrl:     fileUrl,
+			Description: description,
 		}
-		_, err = db.Insert(sf)
+		_, err := db.Insert(sf)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to insert sharefile: " + err.Error()})
 			return
@@ -138,9 +131,15 @@ func ShareFileHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "File shared successfully",
-		"url": fileUrl,
-		"source": source,
+		"message":  "File shared successfully",
+		"url":      fileUrl,
+		"source":   source,
 		"fileName": fileName,
 	})
+}
+
+func RegisterRoutes(router *gin.RouterGroup) {
+	group := router.Group("/sharefile")
+	
+	group.POST("/share", shareHandler)
 }

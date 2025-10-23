@@ -159,8 +159,8 @@ type SettingComment struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"userName"
-	UserName string `protobuf:"bytes,2,opt,name=userName,proto3" json:"userName,omitempty" xorm:"varchar(64) notnull" form:"userName"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"userName" search:"eq"
+	UserName string `protobuf:"bytes,2,opt,name=userName,proto3" json:"userName,omitempty" xorm:"varchar(64) notnull" form:"userName" search:"eq"`
 	// @inject_tag: xorm:"varchar(64) notnull" form:"realName"
 	RealName string `protobuf:"bytes,3,opt,name=realName,proto3" json:"realName,omitempty" xorm:"varchar(64) notnull" form:"realName"`
 	// @inject_tag: xorm:"text" form:"comment"
