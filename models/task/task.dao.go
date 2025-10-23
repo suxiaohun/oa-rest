@@ -265,8 +265,10 @@ func (p *approveParam) saveFlag2() error {
 			// todo 2.将task设置一个状态，表示需要重新修改
 
 			isClose = true
-		} else {                // 2.2.如果不是，根据subFlag
-			if p.SubFlag == 1 { //还原本节点状态，回退上级节点状态
+		} else {
+			// 2.2.如果不是，根据subFlag
+			if p.SubFlag == 1 {
+				//还原本节点状态，回退上级节点状态
 				if _, err := session.Exec("update task_node set status = 1, end_time=? where id = ?", currentTime, p.NodeId); err != nil {
 					return nil, err
 				}
@@ -888,6 +890,72 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 				Priority: 1,
 				Sender:   newTs.FromName,
 			}
+
+			if newTs.TaskId != 0 {
+				var tempTask Task
+				get, err := session.Where("id = ?", newTs.TaskId).Get(&tempTask)
+				if err != nil {
+					return nil, err
+				}
+				if get && tempTask.Status == 4 {
+					tsList := make([]*TaskSupervision, 0)
+					err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3 ", newTs.TaskId).Find(&tsList)
+					if err != nil {
+						return nil, err
+					}
+					if len(tsList) == 1 && tsList[0].Id == newTs.Id {
+						_, err = session.Exec("update task set status = 2 where id = ?", newTs.TaskId)
+						if err != nil {
+							return nil, err
+						}
+						if tempTask.Type == 1 {
+							zhiwenName := ""
+							get, err = session.SQL("select user_name from setting_user where type=1").Get(&zhiwenName)
+							if !get || err != nil || zhiwenName == "" {
+								return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
+							}
+							msgs := []*message.Message{
+								{
+									Receiver: zhiwenName, // 需要给制文人推送消息
+									Status:   1,
+									Type:     8,
+									RefId:    tempTask.Id,
+									RefName:  tempTask.Title,
+									Priority: 1,
+									Sender:   "系统",
+								},
+							}
+
+							if _, err = session.Insert(&msgs); err != nil {
+								return nil, err
+							}
+						}
+						// 给发起人发送消息
+						msgs := []*message.Message{
+							{
+								Receiver: tempTask.Operator, // 需要给制文人推送消息
+								Status:   1,
+								Type:     3,
+								RefId:    tempTask.Id,
+								RefUrl:   getTaskRefUrl(tempTask.Type, tempTask.Id),
+								RefName:  tempTask.Title,
+								Priority: 1,
+								Sender:   "系统",
+							},
+						}
+
+						if _, err = session.Insert(&msgs); err != nil {
+							return nil, err
+						}
+					}
+				}
+			}
+
+			_, err = session.Exec("update task_supervision set status = 3 where id = ?", newTs.Id)
+			if err != nil {
+				return nil, err
+			}
+
 		}
 
 		if _, err = session.Insert(&msg); err != nil {
