@@ -898,12 +898,13 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 					return nil, err
 				}
 				if get && tempTask.Status == 4 {
-					tsList := make([]*TaskSupervision, 0)
-					err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3 ", newTs.TaskId).Find(&tsList)
+					tsCount := 0
+					_, err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3 ", newTs.TaskId).Get(&tsCount)
 					if err != nil {
 						return nil, err
 					}
-					if len(tsList) == 1 && tsList[0].Id == newTs.Id {
+					log.Error(tsCount)
+					if tsCount == 0 {
 						_, err = session.Exec("update task set status = 2 where id = ?", newTs.TaskId)
 						if err != nil {
 							return nil, err
