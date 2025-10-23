@@ -69,6 +69,9 @@ message UsUser {
   // 用户签章url
   //@inject_tag: xorm:"varchar(255)" form:"signUrl"
   string signUrl = 28;
+  // 该用户为该部门的部门主任，该部门id
+  //@inject_tag: xorm:"int" form:"odId"
+  int64 odId = 29;
 
   option (sim.dao) = {
     provide: "root",

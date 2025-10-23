@@ -489,6 +489,92 @@ func resetNode(t resetParam) (err error) {
 	return err
 }
 
+type taskInfoForPrint struct {
+	Title               string   `json:"title"`               // 标题
+	UrgentLevel         string   `json:"urgentLevel"`         // 缓急
+	ClassificationLevel string   `json:"classificationLevel"` // 密级
+	Creator             string   `json:"creator"`             // 拟稿人
+	CreatorOrg          string   `json:"creatorOrg"`          // 主办部门
+	CreatorOrgDirector  string   `json:"creatorOrgDirector"`  // 主办部门负责人（主任）
+	CreatorOrgPhone     string   `json:"creatorOrgPhone"`     // 部门电话
+	OtherOrgDirectors   []string `json:"otherOrgDirectors"`   // 部门会签
+	DSG                 string   `json:"dsg"`                 // 分管副秘书长
+	SG                  string   `json:"sg"`                  // 秘书长
+	VP                  string   `json:"vp"`                  // 专职副会长
+}
+
+type orgInfo struct {
+	OrgId    int64
+	OrgName  string
+	OrgPhone string
+}
+
+func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
+	var res taskInfoForPrint
+	t := &Task{
+		NodeList: make([]*TaskNode, 0),
+	}
+
+	if _, err := common.DB.Where("id = ?", id).Get(t); err != nil {
+		return nil, err
+	}
+	// todo 缓急和密级现在也没有，有需要再加
+	res.UrgentLevel = "平急"
+	res.ClassificationLevel = "普通"
+
+	res.Title = t.Title
+	res.Creator = t.OperatorName
+
+	// 查询创建人所在部门信息，如果有多个部门，取最小的那个
+	// todo 部门目前没电话，如果需要就再加
+	var oInfo orgInfo
+	_, err := common.DB.SQL("select t2.id as org_id, t2.name as org_name,'0531-82612076' as org_phone from us_user_organization t1 left join us_organization t2 on t1.org_id = t2.id where  t1.user_id = ? order by t2.id desc limit 1", t.Operator).Get(&oInfo)
+	if err != nil {
+		return nil, err
+	}
+	res.CreatorOrg = oInfo.OrgName
+	res.CreatorOrgPhone = oInfo.OrgPhone
+	// 查询该部门的部门主任name
+	_, err = common.DB.SQL("select user_name from us_user where od_id=? limit 1", oInfo.OrgId).Get(&res.CreatorOrgDirector)
+	if err != nil {
+		return nil, err
+	}
+
+	// 查询node信息，然后进行拆分
+	if err := common.DB.Where("task_id = ?", id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+
+	if len(t.NodeList) == 5 {
+		// 查询部门会签列表，第二级node表示部门主任+平行部门，从中去除部门主任，剩下的就是部门会签
+		node2 := t.NodeList[1]
+		err = common.DB.SQL("select username from task_node_item where node_id = ? and username != ?", node2.Id, res.CreatorOrgDirector).Find(&res.OtherOrgDirectors)
+		if err != nil {
+			return nil, err
+		}
+		// 第三级表示分管副秘书长
+		node3 := t.NodeList[2]
+		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node3.Id).Get(&res.DSG)
+		if err != nil {
+			return nil, err
+		}
+		// 第四级表示秘书长
+		node4 := t.NodeList[3]
+		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node4.Id).Get(&res.SG)
+		if err != nil {
+			return nil, err
+		}
+		// 第五级表示专职副会长
+		node5 := t.NodeList[4]
+		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node5.Id).Get(&res.VP)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return &res, nil
+}
+
 func getTaskNodeList(id int64) (*Task, error) {
 	t := &Task{
 		NodeList:    make([]*TaskNode, 0),

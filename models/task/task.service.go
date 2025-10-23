@@ -214,6 +214,21 @@ func getTaskByIdHandler(c *gin.Context) {
 	res.Data = result
 	res.Format(c)
 }
+func getTaskInfoForPrintHandler(c *gin.Context) {
+	var res common.Response
+	id, err := common.GetInt64(c.Query("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	result, err := getTaskInfoForPrint(id)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Data = result
+	res.Format(c)
+}
 
 // TaskCenterRequest - task-center 接口请求参数
 type TaskCenterRequest struct {
@@ -612,6 +627,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
 	group.GET("/task/getTaskById", getTaskByIdHandler)
+	group.GET("/task/getTaskInfoForPrint", getTaskInfoForPrintHandler)
 	group.GET("/task/fromMeSupervisionList", fromMeSupervisionListHandler)
 	group.GET("/task/toMeSupervisionList", toMeSupervisionListHandler)
 	group.GET("/task/getTaskIncomingList", getTaskIncomingListHandler)

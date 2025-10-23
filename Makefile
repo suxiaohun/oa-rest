@@ -54,9 +54,6 @@ db-setting:
 db-meeting:
 	@go run models/meeting/syncdb/main.go
 
-db-meeting-audio:
-	@go run models/meeting/syncdb/add_audio_fields.go
-
 db-message:
 	@go run models/message/syncdb/main.go
 db-lnk:
@@ -70,7 +67,7 @@ db-minio:
 
 
 
-db-all: db-user db-task db-meeting db-meeting-audio db-message db-lnk db-sharefile db-minio db-setting
+db-all: db-user db-task db-meeting db-message db-lnk db-sharefile db-minio db-setting
 
 
 run:

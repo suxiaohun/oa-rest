@@ -5,10 +5,9 @@ package user
 
 import (
 	json "encoding/json"
-	http "net/http"
-
-	gin "github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
+			gin "github.com/gin-gonic/gin"
+		log "github.com/sirupsen/logrus"
+		http "net/http"
 	xorm "xorm.io/xorm"
 )
 

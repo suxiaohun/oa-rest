@@ -20,7 +20,7 @@ func main() {
 	_, err = db.Exec("drop table if exists task_item")
 	_, err = db.Exec("drop table if exists task_node")
 	_, err = db.Exec("drop table if exists task_node_item")
-	_, err = db.Exec("drop table if exists task_attachments")
+	_, err = db.Exec("drop table if exists task_attachment")
 	_, err = db.Exec("drop table if exists task_template")
 	_, err = db.Exec("drop table if exists task_template_node")
 	_, err = db.Exec("drop table if exists task_template_node_item")
