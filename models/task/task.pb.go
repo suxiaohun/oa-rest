@@ -601,8 +601,8 @@ type TaskSupervision struct {
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
 	// @inject_tag: xorm:"notnull" form:"taskId" search:"eq"
 	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId" search:"eq"`
-	// @inject_tag: xorm:"text" form:"title"
-	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty" xorm:"text" form:"title"`
+	// @inject_tag: xorm:"text" form:"title" search:"like"
+	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty" xorm:"text" form:"title" search:"like"`
 	// @inject_tag: xorm:"text" form:"request"
 	Request string `protobuf:"bytes,4,opt,name=request,proto3" json:"request,omitempty" xorm:"text" form:"request"`
 	// @inject_tag: xorm:"text" form:"response"
@@ -618,8 +618,8 @@ type TaskSupervision struct {
 	// @inject_tag: xorm:"varchar(64)" form:"endTime"
 	EndTime string `protobuf:"bytes,10,opt,name=endTime,proto3" json:"endTime,omitempty" xorm:"varchar(64)" form:"endTime"`
 	// 1pending 2已回复未确认 3已确认
-	// @inject_tag: xorm:"notnull" form:"status"
-	Status int64 `protobuf:"varint,11,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status"`
+	// @inject_tag: xorm:"notnull" form:"status" search:"eq"
+	Status int64 `protobuf:"varint,11,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status" search:"eq"`
 	// 创建时间
 	// @inject_tag: xorm:"varchar notnull created"
 	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar notnull created"`

@@ -298,11 +298,17 @@ func (x *TaskSupervision) list(c *gin.Context) error {
 	if x.TaskId != 0 {
 		cond = cond.And(builder.Eq{"task_id": x.TaskId})
 	}
+	if x.Title != "" {
+		cond = cond.And(builder.Like{"title", x.Title})
+	}
 	if x.FromNo != "" {
 		cond = cond.And(builder.Eq{"from_no": x.FromNo})
 	}
 	if x.ToNo != "" {
 		cond = cond.And(builder.Eq{"to_no": x.ToNo})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"status": x.Status})
 	}
 	whereClause := ""
 	args := make([]interface{}, 0)

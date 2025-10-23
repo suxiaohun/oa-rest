@@ -145,7 +145,7 @@ message TaskSupervision {
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"taskId" search:"eq"
   int64 taskId = 2 ;
-  //@inject_tag: xorm:"text" form:"title"
+  //@inject_tag: xorm:"text" form:"title" search:"like"
   string title = 3 ;
   //@inject_tag: xorm:"text" form:"request"
   string request = 4 ;
@@ -162,7 +162,7 @@ message TaskSupervision {
   //@inject_tag: xorm:"varchar(64)" form:"endTime"
   string endTime = 10 ;
   // 1pending 2已回复未确认 3已确认
-  //@inject_tag: xorm:"notnull" form:"status"
+  //@inject_tag: xorm:"notnull" form:"status" search:"eq"
   int64 status = 11 ;
 
   //创建时间
