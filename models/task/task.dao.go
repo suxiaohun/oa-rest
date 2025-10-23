@@ -156,11 +156,12 @@ func (p *approveParam) saveFlag1() error {
 							msgType = 10
 						}
 						msg := message.Message{
+							RefId:    p.TaskId,
+							RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
 							RefName:  tk.Title,
 							Receiver: tk.Operator,
 							Status:   1,
 							Type:     int32(msgType),
-							RefId:    p.TaskId,
 							Priority: 1,
 							Sender:   "系统",
 						}
@@ -210,6 +211,7 @@ func (p *approveParam) saveFlag1() error {
 							Status:   1,
 							Type:     3,
 							RefId:    p.TaskId,
+							RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
 							RefName:  tk.Title, // 3.3.流程正常结束，给发起人发送重要通知
 							Priority: 1,
 							Sender:   "系统",
@@ -226,6 +228,15 @@ func (p *approveParam) saveFlag1() error {
 		return nil, nil
 	})
 	return err
+}
+
+func getTaskRefUrl(taskType, taskId int64) string {
+	if taskType == 1 {
+		return fmt.Sprintf("/approve/detail/%d", taskId)
+	} else if taskType == 2 {
+		return fmt.Sprintf("/approve/detail-incoming/%d", taskId)
+	}
+	return ""
 }
 
 // 驳回
@@ -270,10 +281,11 @@ func (p *approveParam) saveFlag2() error {
 				// 流程未结束，但被驳回
 				msg := message.Message{
 					RefName:  tk.Title,
+					RefId:    p.TaskId,
+					RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
 					Receiver: tk.Operator,
 					Status:   1,
 					Type:     4,
-					RefId:    p.TaskId,
 					Priority: 2,
 					Sender:   p.Item.Name,
 				}
@@ -292,10 +304,11 @@ func (p *approveParam) saveFlag2() error {
 			// 3.3.流程异常结束，给发起人发送重要通知
 			msg := message.Message{
 				RefName:  tk.Title,
+				RefId:    p.TaskId,
+				RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
 				Receiver: tk.Operator,
 				Status:   1,
 				Type:     4,
-				RefId:    p.TaskId,
 				Priority: 2,
 				Sender:   "系统",
 			}
@@ -514,117 +527,6 @@ func getTaskAttachmentList(taskId int64) (list []*TaskAttachment, err error) {
 	return
 }
 
-func (t *TaskSupervision) updSupervision() error {
-	if t.Status == 2 {
-		// 回复督办
-		_, err := common.DB.Exec("update task_supervision set response = ? where id = ?", t.Response, t.Id)
-		if err != nil {
-			return err
-		}
-		var newTs TaskSupervision
-		_, err = common.DB.ID(t.Id).Get(&newTs)
-		if err != nil {
-			return err
-		}
-		// 提醒督办下达人，该督办有回复，赶快确认
-		msgs := []*message.Message{
-			{
-				Receiver: newTs.FromNo, // 需要给制文人推送消息
-				Status:   1,
-				Type:     8,
-				RefId:    newTs.Id,
-				RefName:  newTs.Title,
-				Priority: 1,
-				Sender:   "系统",
-			},
-		}
-
-		if _, err = common.DB.Insert(&msgs); err != nil {
-			return err
-		}
-	} else if t.Status == 3 {
-		_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
-			// 确认督办，同时如果这个督办有关联的task，且该task status=4，且是最后一个督办，则该task结束
-			var temp TaskSupervision
-			get, err := session.SQL("select * from task_supervision where id = ?", t.Id).Get(&temp)
-			if err != nil {
-				return nil, err
-			}
-			if get {
-				if temp.TaskId != 0 {
-					var tempTask Task
-					get, err = session.Where("id = ?", temp.TaskId).Get(&tempTask)
-					if err != nil {
-						return nil, err
-					}
-					if get && tempTask.Status == 4 {
-						tsList := make([]*TaskSupervision, 0)
-						err = session.SQL("select count(1) from task_supervision where task_id = ? and status != 3 ", temp.TaskId).Find(&tsList)
-						if err != nil {
-							return nil, err
-						}
-						if len(tsList) == 1 && tsList[0].Id == temp.Id {
-							_, err = session.Exec("update task set status = 2 where id = ?", temp.TaskId)
-							if err != nil {
-								return nil, err
-							}
-							if tempTask.Type == 1 {
-								zhiwenName := ""
-								get, err = session.SQL("select user_name from setting_user where type=1").Get(&zhiwenName)
-								if !get || err != nil || zhiwenName == "" {
-									return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
-								}
-								msgs := []*message.Message{
-									{
-										Receiver: zhiwenName, // 需要给制文人推送消息
-										Status:   1,
-										Type:     7,
-										RefId:    tempTask.Id,
-										RefName:  tempTask.Title,
-										Priority: 1,
-										Sender:   "系统",
-									},
-								}
-
-								if _, err = session.Insert(&msgs); err != nil {
-									return nil, err
-								}
-							}
-							// 给发起人发送消息
-							msgs := []*message.Message{
-								{
-									Receiver: tempTask.Operator, // 需要给制文人推送消息
-									Status:   1,
-									Type:     3,
-									RefId:    tempTask.Id,
-									RefName:  tempTask.Title,
-									Priority: 1,
-									Sender:   "系统",
-								},
-							}
-
-							if _, err = session.Insert(&msgs); err != nil {
-								return nil, err
-							}
-
-						}
-					}
-				}
-			}
-
-			_, err = session.Exec("update task_supervision set status = 3 where id = ?", t.Id)
-			if err != nil {
-				return nil, err
-			}
-			return nil, nil
-		})
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func (x *Task) savTaskForIncoming(c *gin.Context) error {
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		userName := c.GetString("username")
@@ -807,7 +709,7 @@ func (t *TaskSealRecord) applySeal(c *gin.Context) error {
 			RefId:    t.TaskId,
 			Receiver: sealUser.UserName,
 			Status:   1,
-			Type:     9,
+			Type:     11,
 			Priority: 1,
 			Sender:   "系统",
 		}

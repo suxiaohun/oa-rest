@@ -533,22 +533,6 @@ func getTaskAttachmentListHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func updSupervisionHandler(c *gin.Context) {
-	var res common.Response
-	var req TaskSupervision
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	if err := req.updSupervision(); err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-	res.Format(c)
-}
-
 func applySealHandler(c *gin.Context) {
 	var res common.Response
 	var req TaskSealRecord
