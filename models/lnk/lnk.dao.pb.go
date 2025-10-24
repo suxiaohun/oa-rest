@@ -42,11 +42,8 @@ func (x *Lnk) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-	if x.IconName != "" {
-		cond = cond.And(builder.Like{"icon_name", x.IconName})
-	}
-	if x.Type != "" {
-		cond = cond.And(builder.Eq{"type": x.Type})
+	if x.OrgId != 0 {
+		cond = cond.And(builder.Eq{"org_id": x.OrgId})
 	}
 	whereClause := ""
 	args := make([]interface{}, 0)

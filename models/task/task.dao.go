@@ -542,7 +542,7 @@ func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
 	res.CreatorOrg = oInfo.OrgName
 	res.CreatorOrgPhone = oInfo.OrgPhone
 	// 查询该部门的部门主任name
-	_, err = common.DB.SQL("select user_name from us_user where od_id=? limit 1", oInfo.OrgId).Get(&res.CreatorOrgDirector)
+	_, err = common.DB.SQL("select user_name from setting_org where org_id=? limit 1", oInfo.OrgId).Get(&res.CreatorOrgDirector)
 	if err != nil {
 		return nil, err
 	}

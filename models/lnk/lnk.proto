@@ -8,9 +8,9 @@ message Lnk{
   int64 id = 1 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"label"
   string label = 2 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"iconName" search:"like"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"iconName"
   string iconName = 3 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"type" search:"eq"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"type"
   string type = 5 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"className"
   string className = 6 ;
@@ -18,6 +18,9 @@ message Lnk{
   string link = 7 ;
   //@inject_tag: xorm:"int" form:"order"
   int64 order = 8 ;
+
+  //@inject_tag: xorm:"-" form:"orgId"  search:"eq"
+  int64 orgId = 9 ;
 
   //@inject_tag: xorm:"-"
   repeated Lnk list = 90;

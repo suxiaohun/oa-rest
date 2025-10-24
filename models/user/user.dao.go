@@ -17,8 +17,8 @@ func (msg *UsUser) QueryByName(db *xorm.Engine) error {
 			log.Println("QueryByName[db.Get]:", err.Error())
 			return err
 		}
-		// 获取UserId对应的生产组织
-		err = db.SQL("select t2.* from us_user_organization t1, us_organization t2 where t1.org_id=t2.id and t1.user_id=(select user_name from us_user where user_name=?)", msg.UserName).Find(&msg.UserOrgs)
+		// 获取UserId对应的生产组织（如果有多个，取最小的那个）
+		err = db.SQL("select t2.* from us_user_organization t1, us_organization t2 where t1.org_id=t2.id and t1.user_id=? order by t2.id desc", msg.UserName).Find(&msg.UserOrgs)
 		if err != nil {
 			log.Println("QueryByName[db.Get]:", err.Error())
 			return err

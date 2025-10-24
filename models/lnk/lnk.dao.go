@@ -1,7 +1,10 @@
 package lnk
 
 import (
+	"fmt"
+	"github.com/gin-gonic/gin"
 	"oa-rest/common"
+	"xorm.io/builder"
 	"xorm.io/xorm"
 )
 
@@ -36,12 +39,6 @@ func queryUserLnk(username string) (lnks []*Lnk, err error) {
 	return
 }
 
-// 获取所有快捷操作卡片
-func getAllLnk() (lnks []*Lnk, err error) {
-	err = common.DB.SQL("SELECT * FROM lnk ORDER BY \"order\"").Find(&lnks)
-	return
-}
-
 // 更新用户快捷操作排序
 func updateUserLnkOrder(username string, lnkIds []int64) error {
 
@@ -66,4 +63,47 @@ func updateUserLnkOrder(username string, lnkIds []int64) error {
 		return nil, nil
 	})
 	return err
+}
+
+func (x *Lnk) listNew(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+	if x.OrgId != 0 {
+		cond = cond.And(builder.Eq{"t1.org_id": x.OrgId})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "Lnk", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		_, err = db.SQL("select count(1) from org_lnk t1 left join lnk t2 on t1.lnk_id = t2.id"+whereClause, args...).Get(&x.Count)
+		if err != nil {
+			return fmt.Errorf("Count %s failed: %v", "Lnk", err)
+		}
+
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select t2.* from org_lnk t1 left join lnk t2 on t1.lnk_id = t2.id"+whereClause+" order by t2.id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "Lnk", err)
+	}
+
+	return nil
 }

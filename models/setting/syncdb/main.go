@@ -18,6 +18,7 @@ func main() {
 	defer db.Close()
 	_, err = db.Exec("drop table if exists setting_user")
 	_, err = db.Exec("drop table if exists setting_comment")
+	_, err = db.Exec("drop table if exists setting_org")
 	if err != nil {
 		logrus.Fatal(err)
 	}
@@ -25,12 +26,14 @@ func main() {
 	err = db.Sync2(
 		new(setting.SettingUser),
 		new(setting.SettingComment),
+		new(setting.SettingOrg),
 	)
 	if err != nil {
 		logrus.Fatal(err)
 	}
 	initUser(db)
-	initComment(db)
+	initOrgDir(db)
+	//initComment(db)
 }
 
 func initUser(db *xorm.Engine) {
@@ -39,6 +42,20 @@ func initUser(db *xorm.Engine) {
 		{UserName: "007", RealName: "孙鹏然", Type: 2},
 		{UserName: "007", RealName: "孙鹏然", Type: 3},
 		{UserName: "008", RealName: "李叶子(oa管理员）", Type: 4},
+	}
+	_, err := db.Insert(users)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func initOrgDir(db *xorm.Engine) {
+	users := []*setting.SettingOrg{
+		{UserName: "005", RealName: "董晓燕", OrgId: 4},
+		{UserName: "010", RealName: "孙士磊（部门主任）", OrgId: 5},
+		{UserName: "012", RealName: "相  彬 （部门主任）", OrgId: 6},
+		{UserName: "016", RealName: "徐晓辉（部门主任）", OrgId: 7},
+		{UserName: "020", RealName: "袁庆霞（部门主任）", OrgId: 8},
+		{UserName: "023", RealName: "朱睿（部门主任）", OrgId: 9},
 	}
 	_, err := db.Insert(users)
 	if err != nil {

@@ -117,6 +117,100 @@ func (x *_setting) deleteSettingUserHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *_setting) addSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	var obj SettingOrg
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.add(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_setting) getSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	id, err := getInt64(c.Param("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	obj := new(SettingOrg)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) listSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(SettingOrg)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_setting) updateSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	var obj SettingOrg
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.update(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_setting) deleteSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	var obj SettingOrg
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.delete(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func (x *_setting) addSettingCommentHandler(c *gin.Context) {
 	var res common.Response
 	var obj SettingComment
@@ -232,6 +326,12 @@ func (s *setting) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/setting/delSettingUser", s.deleteSettingUserHandler)
 	group.GET("/setting/listSettingUser", s.listSettingUserHandler)
 	group.GET("/setting/getSettingUser/:id", s.getSettingUserHandler)
+
+	group.POST("/setting/addSettingOrg", s.addSettingOrgHandler)
+	group.POST("/setting/updSettingOrg", s.updateSettingOrgHandler)
+	group.POST("/setting/delSettingOrg", s.deleteSettingOrgHandler)
+	group.GET("/setting/listSettingOrg", s.listSettingOrgHandler)
+	group.GET("/setting/getSettingOrg/:id", s.getSettingOrgHandler)
 
 	group.POST("/setting/addSettingComment", s.addSettingCommentHandler)
 	group.POST("/setting/updSettingComment", s.updateSettingCommentHandler)

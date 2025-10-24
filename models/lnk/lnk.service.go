@@ -23,20 +23,6 @@ func queryUserLnkHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-// 获取所有快捷操作卡片
-func getAllLnkHandler(c *gin.Context) {
-	var res common.Response
-
-	lnks, err := getAllLnk()
-	if err != nil {
-		res.Format(c, err.Error())
-		return
-	}
-
-	res.Data = lnks
-	res.Format(c)
-}
-
 // 更新用户快捷操作排序
 func updateUserLnkOrderHandler(c *gin.Context) {
 	var res common.Response
@@ -60,6 +46,24 @@ func updateUserLnkOrderHandler(c *gin.Context) {
 		return
 	}
 
+	res.Format(c)
+}
+
+func (x *lnk) listLnkHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Lnk)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
 	res.Format(c)
 }
 
