@@ -531,16 +531,22 @@ func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
 
 	res.Title = t.Title
 	res.Creator = t.OperatorName
+	// 每个人都有自己的电话
+	var userPhone string
+	_, err := common.DB.SQL("select phone from us_user where user_name=?", t.Operator).Get(&userPhone)
+	if err != nil {
+		return nil, err
+	}
+	res.CreatorOrgPhone = userPhone
 
 	// 查询创建人所在部门信息，如果有多个部门，取最小的那个
-	// todo 部门目前没电话，如果需要就再加
 	var oInfo orgInfo
-	_, err := common.DB.SQL("select t2.id as org_id, t2.name as org_name,'0531-82612076' as org_phone from us_user_organization t1 left join us_organization t2 on t1.org_id = t2.id where  t1.user_id = ? order by t2.id desc limit 1", t.Operator).Get(&oInfo)
+	_, err = common.DB.SQL("select t2.id as org_id, t2.name as org_name from us_user_organization t1 left join us_organization t2 on t1.org_id = t2.id where  t1.user_id = ? order by t2.id desc limit 1", t.Operator).Get(&oInfo)
 	if err != nil {
 		return nil, err
 	}
 	res.CreatorOrg = oInfo.OrgName
-	res.CreatorOrgPhone = oInfo.OrgPhone
+
 	// 查询该部门的部门主任name
 	_, err = common.DB.SQL("select user_name from setting_org where org_id=? limit 1", oInfo.OrgId).Get(&res.CreatorOrgDirector)
 	if err != nil {

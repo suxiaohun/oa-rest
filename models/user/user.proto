@@ -69,6 +69,9 @@ message UsUser {
   // 用户签章url
   //@inject_tag: xorm:"varchar(255)" form:"signUrl"
   string signUrl = 28;
+  // 固定电话
+  //@inject_tag: xorm:"varchar(255)" form:"29"
+  string phone = 29;
 
   option (sim.dao) = {
     provide: "root",
