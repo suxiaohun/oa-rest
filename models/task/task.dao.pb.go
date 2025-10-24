@@ -219,7 +219,9 @@ func (x *TaskAttachment) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.TaskId != 0 {
+		cond = cond.And(builder.Eq{"task_id": x.TaskId})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""

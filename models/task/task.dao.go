@@ -27,6 +27,13 @@ func (x *Task) SavTask(c *gin.Context) error {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
 		}
+		for _, ta := range x.AttachmentList {
+			ta.TaskId = x.Id
+			if _, err := session.Insert(ta); err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
 
 		// 从参数里拆分出node信息和node item信息，保存到数据库
 		// 添加第一个node，也就是申请人

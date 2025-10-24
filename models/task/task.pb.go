@@ -459,8 +459,8 @@ type TaskAttachment struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"notnull" form:"taskId"
-	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId"`
+	// @inject_tag: xorm:"notnull" form:"taskId" search:"eq"
+	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId" search:"eq"`
 	// @inject_tag: xorm:"varchar(64) notnull" form:"fileName"
 	FileName string `protobuf:"bytes,3,opt,name=fileName,proto3" json:"fileName,omitempty" xorm:"varchar(64) notnull" form:"fileName"`
 	// @inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"

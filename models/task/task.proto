@@ -111,7 +111,7 @@ message TaskItem {
 message TaskAttachment {
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"notnull" form:"taskId"
+  //@inject_tag: xorm:"notnull" form:"taskId" search:"eq"
   int64 taskId = 2 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"fileName"
   string fileName = 3 ;
