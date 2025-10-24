@@ -232,9 +232,9 @@ func (p *approveParam) saveFlag1() error {
 
 func getTaskRefUrl(taskType, taskId int64) string {
 	if taskType == 1 {
-		return fmt.Sprintf("/approve/detail/%d", taskId)
+		return fmt.Sprintf("/approval/detail/%d", taskId)
 	} else if taskType == 2 {
-		return fmt.Sprintf("/approve/detail-incoming/%d", taskId)
+		return fmt.Sprintf("/approval/detail-incoming/%d", taskId)
 	}
 	return ""
 }
@@ -834,6 +834,9 @@ func (obj *TaskItem) listNew(c *gin.Context) error {
 	if obj.FileDate != "" {
 		cond = cond.And(builder.Eq{"t1.file_date": obj.FileDate})
 	}
+	if obj.Status != 0 {
+		cond = cond.And(builder.Eq{"t2.status": obj.Status})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""
@@ -845,7 +848,7 @@ func (obj *TaskItem) listNew(c *gin.Context) error {
 		whereClause = " where " + _sql
 	}
 
-	_, err = db.SQL("select count(1) from task_item t1"+whereClause, args...).Get(&obj.Count)
+	_, err = db.SQL("select count(1) from task_item t1 left join task t2 on t1.pid = t2.id"+whereClause, args...).Get(&obj.Count)
 	if err != nil {
 		return fmt.Errorf("Count %s failed: %v", "TaskItem", err)
 	}

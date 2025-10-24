@@ -576,7 +576,6 @@ func (x *Task) listTaskSendHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
-	log.Warn("------", obj)
 	err = obj.listSend(c)
 	if err != nil {
 		res.Format(c, err.Error())
