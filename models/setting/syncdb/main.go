@@ -38,10 +38,10 @@ func main() {
 
 func initUser(db *xorm.Engine) {
 	users := []*setting.SettingUser{
-		{UserName: "007", RealName: "孙鹏然", Type: 1},
-		{UserName: "007", RealName: "孙鹏然", Type: 2},
-		{UserName: "007", RealName: "孙鹏然", Type: 3},
-		{UserName: "008", RealName: "李叶子(oa管理员）", Type: 4},
+		{UserName: "007", RealName: "孙鹏然", Type: 1, TypeName: "制文"},
+		{UserName: "007", RealName: "孙鹏然", Type: 2, TypeName: "发文"},
+		{UserName: "007", RealName: "孙鹏然", Type: 3, TypeName: "收文"},
+		{UserName: "008", RealName: "李叶子(oa管理员）", Type: 4, TypeName: "印章管理人"},
 	}
 	_, err := db.Insert(users)
 	if err != nil {

@@ -15,6 +15,8 @@ message SettingUser{
   // 状态：1制文 2发文 3收文 4管印章
   //@inject_tag: xorm:"int" form:"type"
   int64 type = 4;
+  //@inject_tag: xorm:"varchar(100)" form:"string"
+  string typeName = 5;
 
   //创建时间
   //@inject_tag: xorm:"varchar(32) notnull created"

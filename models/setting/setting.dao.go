@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"xorm.io/builder"
+	"xorm.io/xorm"
 )
 
 func (x *SettingComment) addNew(c *gin.Context) error {
@@ -109,4 +110,35 @@ func (x *SettingOrg) listNew(c *gin.Context) error {
 	}
 
 	return nil
+}
+
+func saveSettingOrg(param saveOrgParam) error {
+	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := session.Exec("truncate table setting_org")
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = session.Insert(param.Orgs)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return err
+}
+func saveSettingUser(param saveUserParam) error {
+	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := session.Exec("truncate table setting_user")
+		if err != nil {
+			return nil, err
+		}
+
+		_, err = session.Insert(param.Users)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return err
 }

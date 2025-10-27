@@ -122,6 +122,7 @@ func main() {
 	user.RegisterRoutes(apiV1)
 	incoming.RegisterRoutes(apiV1)
 	sharefile.RegisterRoutes(apiV1)
+	setting.RegisterRoutes(apiV1)
 
 	// 文档总结服务
 	summaryService := summary.NewSummaryService()
