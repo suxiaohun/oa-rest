@@ -55,7 +55,7 @@ message Task{
   //@inject_tag: xorm:"varchar(32) notnull updated"
   string updateTime = 82;
   //操作人
-  // @inject_tag: xorm:"varchar(64)" search:"eq"
+  // @inject_tag: xorm:"varchar(64)" form:"operator" search:"eq"
   string operator=83;
   //操作人名字
   // @inject_tag: xorm:"varchar(64)"

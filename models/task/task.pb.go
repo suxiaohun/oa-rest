@@ -73,8 +73,8 @@ type Task struct {
 	// @inject_tag: xorm:"varchar(32) notnull updated"
 	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`
 	// 操作人
-	// @inject_tag: xorm:"varchar(64)" search:"eq"
-	Operator string `protobuf:"bytes,83,opt,name=operator,proto3" json:"operator,omitempty" xorm:"varchar(64)" search:"eq"`
+	// @inject_tag: xorm:"varchar(64)" form:"operator" search:"eq"
+	Operator string `protobuf:"bytes,83,opt,name=operator,proto3" json:"operator,omitempty" xorm:"varchar(64)" form:"operator" search:"eq"`
 	// 操作人名字
 	// @inject_tag: xorm:"varchar(64)"
 	OperatorName string `protobuf:"bytes,84,opt,name=operatorName,proto3" json:"operatorName,omitempty" xorm:"varchar(64)"`

@@ -33,21 +33,21 @@ type Message struct {
 	RefName string `protobuf:"bytes,3,opt,name=refName,proto3" json:"refName,omitempty" xorm:"varchar(255)" form:"refName"`
 	// @inject_tag: xorm:"varchar(500)" form:"refUrl"
 	RefUrl string `protobuf:"bytes,4,opt,name=refUrl,proto3" json:"refUrl,omitempty" xorm:"varchar(500)" form:"refUrl"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"receiver"
-	Receiver string `protobuf:"bytes,5,opt,name=receiver,proto3" json:"receiver,omitempty" xorm:"varchar(64) notnull" form:"receiver"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"receiver"  search:"eq"
+	Receiver string `protobuf:"bytes,5,opt,name=receiver,proto3" json:"receiver,omitempty" xorm:"varchar(64) notnull" form:"receiver" search:"eq"`
 	// 状态，枚举值：1=》未读；2=〉已读
-	// @inject_tag: xorm:"int notnull default 0" form:"status"
-	Status int32 `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 0" form:"status"`
+	// @inject_tag: xorm:"int notnull default 0" form:"status"  search:"eq"
+	Status int32 `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 0" form:"status" search:"eq"`
 	// 类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5新的督办 6督办有回复 7督办有确认 8制文通知
 	// 9流程有未回复的督办  10流程有未确认的督办  11申请用章
-	// @inject_tag: xorm:"int notnull default 1" form:"type"
-	Type int32 `protobuf:"varint,7,opt,name=type,proto3" json:"type,omitempty" xorm:"int notnull default 1" form:"type"`
+	// @inject_tag: xorm:"int notnull default 1" form:"type"  search:"eq"
+	Type int32 `protobuf:"varint,7,opt,name=type,proto3" json:"type,omitempty" xorm:"int notnull default 1" form:"type" search:"eq"`
 	// 优先级，1=》普通；2=〉重点（警告）
 	// /@inject_tag: xorm:"int"
 	Priority int64 `protobuf:"varint,9,opt,name=priority,proto3" json:"priority,omitempty" xorm:"int"`
 	// 文件分享的发送人
-	// @inject_tag: xorm:"varchar(64) notnull" form:"sender"
-	Sender string `protobuf:"bytes,10,opt,name=sender,proto3" json:"sender,omitempty" xorm:"varchar(64) notnull" form:"sender"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"sender"  search:"eq"
+	Sender string `protobuf:"bytes,10,opt,name=sender,proto3" json:"sender,omitempty" xorm:"varchar(64) notnull" form:"sender" search:"eq"`
 	// 创建时间
 	// @inject_tag: xorm:"varchar(32) notnull created"
 	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created"`

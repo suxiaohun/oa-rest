@@ -42,7 +42,18 @@ func (x *Message) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.Receiver != "" {
+		cond = cond.And(builder.Eq{"receiver": x.Receiver})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"status": x.Status})
+	}
+	if x.Type != 0 {
+		cond = cond.And(builder.Eq{"type": x.Type})
+	}
+	if x.Sender != "" {
+		cond = cond.And(builder.Eq{"sender": x.Sender})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""
