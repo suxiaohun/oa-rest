@@ -62,9 +62,6 @@ func main() {
 	//ccImp := cc.NewCc(db)
 	//ccImp.InitApi(apiV1)
 
-	userImp := user.NewUser(db)
-	userImp.InitApi(apiV1)
-
 	// 注册 admin 专属用户列表接口
 	adminUserService := user.NewAdminUserService(db)
 	apiV1.GET("/admin/users", adminUserService.GetAllUsersHandler)
@@ -89,6 +86,8 @@ func main() {
 	setting.Newsetting(db).RegisterRoutes(apiV1)
 	// sharefile
 	sharefile.Newsharefile(db).RegisterRoutes(apiV1)
+	// user
+	user.Newuser(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)

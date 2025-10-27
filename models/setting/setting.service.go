@@ -38,3 +38,21 @@ func (x *setting) listSettingCommentHandler(c *gin.Context) {
 	res.Data = obj
 	res.Format(c)
 }
+
+func (x *setting) listSettingOrgHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(SettingOrg)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}

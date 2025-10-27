@@ -16,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func (s *User) LoginHandler(c *gin.Context) {
+func LoginHandler(c *gin.Context) {
 	prm := &UsUser{}
 	var err error
 	_ = err
@@ -28,7 +28,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 	}
 
 	queryUser := &UsUser{UserName: prm.UserName}
-	err = queryUser.QueryByName(s.db)
+	err = queryUser.QueryByName(db)
 	if err != nil {
 		log.Println("LoginHandler[prm.Login] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -70,13 +70,13 @@ func (s *User) LoginHandler(c *gin.Context) {
 
 	//用户快捷菜单
 	userMenu := &UsMenu{}
-	err = userMenu.GetUserMenusByUserId(s.db, queryUser.Id)
+	err = userMenu.GetUserMenusByUserId(db, queryUser.Id)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
 	}
 	menuAction := &UsMenuAction{}
-	err = menuAction.getMenuAction(s.db)
+	err = menuAction.getMenuAction(db)
 	if err != nil {
 		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -85,7 +85,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 
 	if prm.UserName == "admin" {
 		menu := &UsMenu{}
-		err = menu.GetAllMenuList(s.db, c)
+		err = menu.list(c)
 		if err != nil {
 			c.String(http.StatusServiceUnavailable, err.Error())
 			return
@@ -101,7 +101,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 		prm.Menus = getMenusTree(menu.List)
 	} else {
 		menu := &UsMenu{}
-		err = menu.GetMenusByUserId(s.db, queryUser.Id)
+		err = menu.GetMenusByUserId(db, queryUser.Id)
 		if err != nil {
 			c.String(http.StatusServiceUnavailable, err.Error())
 			return
@@ -114,7 +114,7 @@ func (s *User) LoginHandler(c *gin.Context) {
 			}
 		}
 		roleMenu := &UsRoleMenu{}
-		err = roleMenu.GetRoleMenuByUserId(queryUser.Id, s.db)
+		err = roleMenu.GetRoleMenuByUserId(queryUser.Id, db)
 		if err != nil {
 			c.String(http.StatusServiceUnavailable, err.Error())
 			return
@@ -170,7 +170,7 @@ func RemoveRepByLoop(slc []*UsMenuAction) []*UsMenuAction {
 	return result
 }
 
-func (s *User) UpdPasswordHandler(c *gin.Context) {
+func (s *user) UpdPasswordHandler(c *gin.Context) {
 	prm := &UsUser{}
 	var err error
 	_ = err
@@ -185,7 +185,7 @@ func (s *User) UpdPasswordHandler(c *gin.Context) {
 		return
 	}
 	queryUser := &UsUser{UserName: prm.UserName}
-	err = queryUser.QueryByName(s.db)
+	err = queryUser.QueryByName(db)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
@@ -197,7 +197,7 @@ func (s *User) UpdPasswordHandler(c *gin.Context) {
 	}
 	password := common.EncodeMD5(prm.Password)
 	prm.Password = strings.ToUpper(password)
-	err = prm.UpdPassword(s.db, c)
+	err = prm.update(c)
 	if err != nil {
 		log.Println("UpdPasswordHandler[prm.UpdPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -267,7 +267,7 @@ func setMenuLevel(data []*UsMenu, level int64) []*UsMenu {
 	return data
 }
 
-func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
+func (s *user) GetAllMenuTreeHandler(c *gin.Context) {
 	prm := &UsMenu{}
 	var err error
 	_ = err
@@ -277,7 +277,7 @@ func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuTree(s.db, c)
+	err = prm.get(c)
 	if err != nil {
 		log.Println("GetAllMenuTreeHandler[prm.GetAllMenuTree] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -285,7 +285,7 @@ func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
 	}
 
 	menuAction := &UsMenuAction{}
-	err = menuAction.getMenuAction(s.db)
+	err = menuAction.getMenuAction(db)
 	if err != nil {
 		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -306,7 +306,13 @@ func (s *User) GetAllMenuTreeHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) RefreshTokenHandler(c *gin.Context) {
+type TokenInfo struct {
+	// @inject_tag: form:"token"
+	Token   string `json:"token,omitempty" form:"token"`
+	Expired int64  `json:"expired,omitempty"`
+}
+
+func RefreshTokenHandler(c *gin.Context) {
 	prm := &TokenInfo{}
 	var err error
 	_ = err
@@ -331,7 +337,14 @@ func (s *User) RefreshTokenHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) GetCaptchaHandler(c *gin.Context) {
+type CaptchaResponse struct {
+	//验证码Id
+	CaptchaId string `json:"captchaId,omitempty"`
+	//验证码图片url
+	ImageUrl string `json:"imageUrl,omitempty"`
+}
+
+func (s *user) GetCaptchaHandler(c *gin.Context) {
 	prm := &CaptchaResponse{}
 	var err error
 	_ = err
@@ -349,7 +362,7 @@ func (s *User) GetCaptchaHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) UpdUserHandler(c *gin.Context) {
+func (s *user) UpdUserHandler(c *gin.Context) {
 	prm := &UsUser{}
 	var err error
 	_ = err
@@ -363,7 +376,7 @@ func (s *User) UpdUserHandler(c *gin.Context) {
 		c.String(http.StatusServiceUnavailable, "请求参数错误")
 		return
 	}
-	err = prm.UpdUserOw(s.db)
+	err = prm.UpdUserOw(db)
 	if err != nil {
 		log.Println("UpdUserHandler[prm.UpdUser] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -373,7 +386,7 @@ func (s *User) UpdUserHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) AddUserHandler(c *gin.Context) {
+func (s *user) AddUserHandler(c *gin.Context) {
 	prm := &UsUser{}
 	var err error
 	_ = err
@@ -384,7 +397,7 @@ func (s *User) AddUserHandler(c *gin.Context) {
 		return
 	}
 	queryUser := &UsUser{UserName: prm.UserName}
-	err = queryUser.QueryByName(s.db)
+	err = queryUser.QueryByName(db)
 	if err != nil {
 		c.String(http.StatusBadRequest, err.Error())
 		return
@@ -396,7 +409,7 @@ func (s *User) AddUserHandler(c *gin.Context) {
 	prm.Password = common.EncodeMD5("Gb123456!") //默认初始密码000000
 	prm.Password = strings.ToUpper(prm.Password)
 	prm.Status = 1
-	err = prm.AddUserOw(s.db)
+	err = prm.AddUserOw(db)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
@@ -405,7 +418,7 @@ func (s *User) AddUserHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) AddRoleHandler(c *gin.Context) {
+func (s *user) AddRoleHandler(c *gin.Context) {
 	prm := &UsRole{}
 	var err error
 	_ = err
@@ -416,7 +429,7 @@ func (s *User) AddRoleHandler(c *gin.Context) {
 		return
 	}
 	queryRole := &UsRole{Name: prm.Name}
-	err = queryRole.GetRoleByName(s.db, c)
+	err = queryRole.get(c)
 	if err != nil {
 		c.String(http.StatusBadRequest, err.Error())
 		return
@@ -425,7 +438,7 @@ func (s *User) AddRoleHandler(c *gin.Context) {
 		c.String(http.StatusServiceUnavailable, "该角色名称已存在！")
 		return
 	}
-	err = prm.AddRoleOw(s.db)
+	err = prm.AddRoleOw(db)
 	if err != nil {
 		c.String(http.StatusBadRequest, err.Error())
 		return
@@ -434,7 +447,7 @@ func (s *User) AddRoleHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) UpdRoleHandler(c *gin.Context) {
+func (s *user) UpdRoleHandler(c *gin.Context) {
 	prm := &UsRole{}
 	var err error
 	_ = err
@@ -449,7 +462,7 @@ func (s *User) UpdRoleHandler(c *gin.Context) {
 		return
 	}
 	queryRole := &UsRole{Id: prm.Id, Name: prm.Name}
-	err = queryRole.GetRoleByName(s.db, c)
+	err = queryRole.get(c)
 	if err != nil {
 		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -459,7 +472,7 @@ func (s *User) UpdRoleHandler(c *gin.Context) {
 		c.String(http.StatusServiceUnavailable, "该角色名称已存在！")
 		return
 	}
-	err = prm.UpdRoleOw(s.db)
+	err = prm.UpdRoleOw(db)
 	if err != nil {
 		log.Println("UpdRoleHandler[prm.UpdRole] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -469,7 +482,7 @@ func (s *User) UpdRoleHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) GetRoleByIdHandler(c *gin.Context) {
+func (s *user) GetRoleByIdHandler(c *gin.Context) {
 	prm := &UsRole{}
 	var err error
 	_ = err
@@ -483,12 +496,12 @@ func (s *User) GetRoleByIdHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, "参数异常！")
 		return
 	}
-	err = prm.GetRoleById(s.db, c)
+	err = prm.get(c)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
 	}
-	err = prm.GetMenusByRoleId(s.db)
+	err = prm.GetMenusByRoleId(db)
 	if err != nil {
 		c.String(http.StatusServiceUnavailable, err.Error())
 		return
@@ -497,7 +510,7 @@ func (s *User) GetRoleByIdHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) DelMenuHandler(c *gin.Context) {
+func (s *user) DelMenuHandler(c *gin.Context) {
 	prm := &UsMenu{}
 	var err error
 	_ = err
@@ -511,7 +524,7 @@ func (s *User) DelMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, "请求参数错误!")
 		return
 	}
-	count, err := prm.CountMenuByPid(s.db)
+	count, err := prm.CountMenuByPid(db)
 	if err != nil {
 		c.String(http.StatusBadRequest, err.Error())
 		return
@@ -520,7 +533,7 @@ func (s *User) DelMenuHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, "该菜单下面存在子集无法删除！!")
 		return
 	}
-	err = prm.DelMenu(s.db, c)
+	err = prm.delete(c)
 	if err != nil {
 		log.Println("DelMenuHandler[prm.DelMenu] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -530,7 +543,7 @@ func (s *User) DelMenuHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) AddUsOrganizationHandler(c *gin.Context) {
+func (s *user) AddUsOrganizationHandler(c *gin.Context) {
 	prm := &UsOrganization{}
 	var err error
 	_ = err
@@ -541,7 +554,7 @@ func (s *User) AddUsOrganizationHandler(c *gin.Context) {
 		return
 	}
 
-	err = prm.AddUsOrganization(s.db, c)
+	err = prm.add(c)
 	if err != nil {
 		log.Println("AddUsOrganizationHandler[prm.AddUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -551,7 +564,7 @@ func (s *User) AddUsOrganizationHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
+func (s *user) UpdUsOrganizationHandler(c *gin.Context) {
 	prm := &UsOrganization{}
 	var err error
 	_ = err
@@ -562,7 +575,7 @@ func (s *User) UpdUsOrganizationHandler(c *gin.Context) {
 		return
 	}
 
-	err = prm.UpdUsOrganization(s.db, c)
+	err = prm.update(c)
 	if err != nil {
 		log.Println("UpdUsOrganizationHandler[prm.UpdUsOrganization] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -756,7 +769,7 @@ func GetSignatureHandler(c *gin.Context) {
 	})
 }
 
-func (s *User) GetAllMenuListHandler(c *gin.Context) {
+func (s *user) GetAllMenuListHandler(c *gin.Context) {
 	prm := &UsMenu{}
 	var err error
 	_ = err
@@ -766,7 +779,7 @@ func (s *User) GetAllMenuListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.GetAllMenuList(s.db, c)
+	err = prm.list(c)
 	if err != nil {
 		log.Println("GetAllMenuListHandler[prm.GetAllMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -774,7 +787,7 @@ func (s *User) GetAllMenuListHandler(c *gin.Context) {
 	}
 
 	menuAction := &UsMenuAction{}
-	err = menuAction.getMenuAction(s.db)
+	err = menuAction.getMenuAction(db)
 	if err != nil {
 		log.Println("GetMenuActionHandler[prm.GetMenuList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -793,7 +806,7 @@ func (s *User) GetAllMenuListHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) AddMenuHandler(c *gin.Context) {
+func (s *user) AddMenuHandler(c *gin.Context) {
 	prm := &UsMenu{}
 	var err error
 	_ = err
@@ -804,7 +817,7 @@ func (s *User) AddMenuHandler(c *gin.Context) {
 		return
 	}
 
-	tx := s.db.NewSession()
+	tx := db.NewSession()
 	defer tx.Close()
 	err = tx.Begin()
 	if err != nil {
@@ -842,7 +855,7 @@ func (s *User) AddMenuHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) UpdMenuHandler(c *gin.Context) {
+func (s *user) UpdMenuHandler(c *gin.Context) {
 	prm := &UsMenu{}
 	var err error
 	_ = err
@@ -853,7 +866,7 @@ func (s *User) UpdMenuHandler(c *gin.Context) {
 		return
 	}
 
-	tx := s.db.NewSession()
+	tx := db.NewSession()
 	defer tx.Close()
 	err = tx.Begin()
 	if err != nil {
@@ -899,7 +912,7 @@ func (s *User) UpdMenuHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) ResetPasswordHandler(c *gin.Context) {
+func (s *user) ResetPasswordHandler(c *gin.Context) {
 	prm := &UsUser{}
 	var err error
 	_ = err
@@ -911,7 +924,7 @@ func (s *User) ResetPasswordHandler(c *gin.Context) {
 	}
 	prm.Password = common.EncodeMD5("Gb123456!") //默认初始密码Gb123456!
 	prm.Password = strings.ToUpper(prm.Password)
-	err = prm.UpdPassword(s.db, c)
+	err = prm.update(c)
 	if err != nil {
 		log.Println("ResetPasswordHandler[prm.UpdPassword] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -921,7 +934,7 @@ func (s *User) ResetPasswordHandler(c *gin.Context) {
 	c.String(http.StatusOK, string(r))
 }
 
-func (s *User) GetUsOrganizationListHandler(c *gin.Context) {
+func (s *user) GetUsOrganizationListHandler(c *gin.Context) {
 	prm := &UsOrganization{}
 	var err error
 	_ = err
@@ -931,7 +944,7 @@ func (s *User) GetUsOrganizationListHandler(c *gin.Context) {
 		c.String(http.StatusBadRequest, err.Error())
 		return
 	}
-	err = prm.getUsOrgTree(s.db)
+	err = prm.getUsOrgTree(db)
 	if err != nil {
 		log.Println("GetUsOrganizationListHandler[prm.GetUsOrganizationList] :", err.Error())
 		c.String(http.StatusServiceUnavailable, err.Error())
@@ -976,7 +989,7 @@ func GetUserOrgListHandler(c *gin.Context) {
 }
 
 // ChangePasswordHandler 修改密码处理器（新创建，避免与现有冲突）
-func (s *_User) ChangePasswordHandler(c *gin.Context) {
+func (s *user) ChangePasswordHandler(c *gin.Context) {
 	// 定义请求结构体
 	type ChangePasswordRequest struct {
 		NewPassword string `json:"newPassword" binding:"required"`
@@ -1003,12 +1016,12 @@ func (s *_User) ChangePasswordHandler(c *gin.Context) {
 	encryptedPassword = strings.ToUpper(encryptedPassword)
 
 	// 更新数据库
-	user := &UsUser{
+	_userT := &UsUser{
 		UserName: username.(string),
 		Password: encryptedPassword,
 	}
 
-	err = user.UpdPassword(s.db, c)
+	err = _userT.update(c)
 	if err != nil {
 		log.Println("ChangePasswordHandler[UpdPassword] :", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"code": 500, "msg": "密码更新失败"})
@@ -1019,11 +1032,10 @@ func (s *_User) ChangePasswordHandler(c *gin.Context) {
 }
 
 func RegisterRoutes(group *gin.RouterGroup) {
+	group.POST("/user/login", LoginHandler)
+	group.POST("/user/refreshToken", RefreshTokenHandler)
 	group.POST("/user/getUserForSelect", GetUserOrgListHandler)
 	group.POST("/user/uploadSignature", UploadSignatureHandler)
 	group.GET("/user/getSignature", GetSignatureHandler)
 	group.DELETE("/user/deleteSignature", DeleteSignatureHandler)
-	// 新添加的密码修改路由
-	userService := NewUser(common.DB)
-	group.POST("/user/changePassword", userService.ChangePasswordHandler)
 }
