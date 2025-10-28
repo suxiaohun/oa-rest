@@ -510,14 +510,34 @@ type taskInfoForPrint struct {
 	VP                  string   `json:"vp"`                  // 专职副会长
 }
 
+type taskInfoForPrint2 struct {
+	Number              string `json:"number"`              // 编号：0771号
+	ClassificationLevel string `json:"classificationLevel"` // 密级
+	FileTitle           string `json:"fileTitle"`           // 来文标题
+	FileDate            string `json:"fileDate"`            // 来文日期
+	FileDept            string `json:"fileDept"`            // 来文单位
+	FileNumber          string `json:"fileNumber"`          // 来文编号/文号
+
+	DirRemark remarkInfo   `json:"dirRemark"` // 拟办意见（综合管理部意见）
+	VPRemark  remarkInfo   `json:"vpRemark"`  // 专职副会长意见
+	SGRemark  remarkInfo   `json:"sgRemark"`  // 秘书长意见
+	DSGRemark []remarkInfo `json:"dsgRemark"` // 分管副秘书长意见，可能有多个
+	Result    []remarkInfo `json:"result"`    // 承办部门结果，可能有多个
+}
+
+type remarkInfo struct {
+	Username    string `json:"username"`
+	Reason      string `json:"remark"`
+	ApproveTime string `json:"approveTime"`
+}
+
 type orgInfo struct {
 	OrgId    int64
 	OrgName  string
 	OrgPhone string
 }
 
-func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
-	var res taskInfoForPrint
+func getTaskInfoForPrint(id int64) (interface{}, error) {
 	t := &Task{
 		NodeList: make([]*TaskNode, 0),
 	}
@@ -525,6 +545,16 @@ func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
 	if _, err := common.DB.Where("id = ?", id).Get(t); err != nil {
 		return nil, err
 	}
+	if t.Type == 1 {
+		return t.getTaskInfoForPrint1()
+	} else if t.Type == 2 {
+		return t.getTaskInfoForPrint2()
+	} else {
+		return nil, errors.New("不支持的审批单类型")
+	}
+}
+func (t *Task) getTaskInfoForPrint1() (*taskInfoForPrint, error) {
+	var res taskInfoForPrint
 	// todo 缓急和密级现在也没有，有需要再加
 	res.UrgentLevel = "平急"
 	res.ClassificationLevel = "普通"
@@ -554,7 +584,7 @@ func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
 	}
 
 	// 查询node信息，然后进行拆分
-	if err := common.DB.Where("task_id = ?", id).Asc("id").Find(&t.NodeList); err != nil {
+	if err := common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
 		return nil, err
 	}
 
@@ -580,6 +610,62 @@ func getTaskInfoForPrint(id int64) (*taskInfoForPrint, error) {
 		// 第五级表示专职副会长
 		node5 := t.NodeList[4]
 		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node5.Id).Get(&res.VP)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return &res, nil
+}
+func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
+	var res taskInfoForPrint2
+	res.ClassificationLevel = "普通"
+
+	var tItem TaskItem
+	_, err := common.DB.SQL("select * from task_item where pid=?", t.Id).Get(&tItem)
+	if err != nil {
+		return nil, err
+	}
+
+	res.Number = fmt.Sprintf("%d号", tItem.Number)
+	res.FileTitle = tItem.FileTitle
+	res.FileDate = tItem.FileDate
+	res.FileDept = tItem.FileDept
+	res.FileNumber = tItem.FileNumber
+
+	// 查询node信息，然后进行拆分
+	if err := common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+
+	if len(t.NodeList) == 6 {
+		// 第二级是综合管理部主任的拟办意见
+		node2 := t.NodeList[1]
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node2.Id).Get(&res.DirRemark)
+		if err != nil {
+			return nil, err
+		}
+		// 第三级表示专职副会长
+		node3 := t.NodeList[2]
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node3.Id).Get(&res.VPRemark)
+		if err != nil {
+			return nil, err
+		}
+		// 第四级表示秘书长
+		node4 := t.NodeList[3]
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node4.Id).Get(&res.SGRemark)
+		if err != nil {
+			return nil, err
+		}
+		// 第五级表示分管副秘书长
+		node5 := t.NodeList[4]
+		err = common.DB.SQL("select * from task_node_item where node_id = ?", node5.Id).Find(&res.DSGRemark)
+		if err != nil {
+			return nil, err
+		}
+		// 第六级表示承办部门
+		node6 := t.NodeList[5]
+		err = common.DB.SQL("select * from task_node_item where node_id = ?", node6.Id).Find(&res.Result)
 		if err != nil {
 			return nil, err
 		}
