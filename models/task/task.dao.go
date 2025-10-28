@@ -629,7 +629,12 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 
 	res.Number = fmt.Sprintf("%d号", tItem.Number)
 	res.FileTitle = tItem.FileTitle
-	res.FileDate = tItem.FileDate
+	tt, err := time.Parse("2006-01-02", tItem.FileDate)
+	if err != nil {
+		return nil, err
+	}
+
+	res.FileDate = tt.Format("2006年1月2日")
 	res.FileDept = tItem.FileDept
 	res.FileNumber = tItem.FileNumber
 
