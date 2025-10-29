@@ -1,6 +1,6 @@
 .idea
 .env
-oa-rest
+/bin
 
 *.mp3
 .claude
