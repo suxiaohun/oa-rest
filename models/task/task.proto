@@ -77,9 +77,12 @@ message TaskItem {
   string fileDept = 5; // 来文单位
   //@inject_tag: xorm:"varchar(32)" form:"fileDate" search:"eq"
   string fileDate = 6; // 来文日期
+  // 来文url，备份，转发公文会用到
+  //@inject_tag: xorm:"varchar(255)" form:"fileUrl"
+  string fileUrl = 7;
   // task的id
   //@inject_tag: xorm:"int notnull" form:"pid"
-  int64 pid = 7;
+  int64 pid = 8;
   // 状态：1=pending，2=已结束
   //@inject_tag: xorm:"<-" form:"status"
   int32 status = 11;

@@ -747,6 +747,15 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 		}
 		x.Item.Number = number
 
+		fileUrl := ""
+		for _, attachment := range x.AttachmentList {
+			if attachment.Type == 1 {
+				fileUrl = attachment.FileUrl
+				break
+			}
+		}
+		x.Item.FileUrl = fileUrl
+
 		if _, err := session.Insert(x.Item); err != nil {
 			log.Printf("Create %s failed: %v", "task", err)
 			return nil, err
@@ -899,6 +908,7 @@ func (t *TaskSealRecord) applySeal(c *gin.Context) error {
 		// 同时给其推送控制台消息
 		msg := &message.Message{
 			RefId:    t.TaskId,
+			RefName:  t.RefTitle,
 			Receiver: sealUser.UserName,
 			Status:   1,
 			Type:     11,
@@ -1160,4 +1170,30 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 	})
 
 	return err
+}
+
+func (x *transParam) transDoc(c *gin.Context) error {
+	realName := c.GetString("realName")
+	if realName == "" {
+		return errors.New("params error")
+	}
+	msgs := make([]*message.Message, 0)
+	for _, param := range x.Users {
+		temp := &message.Message{
+			RefId:    x.ItemId,
+			RefName:  x.FileTitle,
+			RefUrl:   x.FileUrl,
+			Receiver: param.UserName,
+			Status:   1,
+			Type:     12,
+			Sender:   realName,
+		}
+		msgs = append(msgs, temp)
+	}
+	_, err := db.Insert(msgs)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

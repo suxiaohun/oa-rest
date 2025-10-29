@@ -483,6 +483,38 @@ func applySealHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+type transParam struct {
+	Users     []transUserParam
+	ItemId    int64
+	FileTitle string
+	FileUrl   string
+}
+
+type transUserParam struct {
+	UserName string
+	RealName string
+}
+
+func transDocHandler(c *gin.Context) {
+	var res common.Response
+	var req transParam
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if len(req.Users) == 0 || req.FileTitle == "" || req.FileUrl == "" || req.ItemId == 0 {
+		res.Format(c, "params error")
+		return
+	}
+
+	if err := req.transDoc(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
 func (x *Task) listTaskSendHandler(c *gin.Context) {
 	var res common.Response
 	obj := new(Task)
@@ -555,5 +587,6 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/newTaskForIncoming", newTaskForIncomingHandler)
 	group.POST("/task/resetNode", resetNodeHandler)
 	group.POST("/task/applySeal", applySealHandler)
+	group.POST("/task/transDoc", transDocHandler)
 
 }
