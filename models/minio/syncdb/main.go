@@ -26,14 +26,15 @@ func main() {
 	}
 
 	buckets := []string{
-		"meeting",
-		"sharefile",
-		"documents",
-		"culture",
-		"incoming",
-		"official-document",
-		"signature",
-		"task-attachments",
+		"meeting",   // 会议区
+		"sharefile", // 共享区
+		"documents", // 文档区
+		"culture",   // 文化园地
+		"incoming",  // 收文区（公文及附件）
+		"send",      // 发文区（发文及附件）
+		"process",   // 流程区（流程的附件）
+		"signature", // 电子签章区
+		"history",   // 历史文档区
 	}
 
 	for _, bucket := range buckets {
