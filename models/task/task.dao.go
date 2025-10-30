@@ -646,31 +646,31 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 	if len(t.NodeList) == 6 {
 		// 第二级是综合管理部主任的拟办意见
 		node2 := t.NodeList[1]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node2.Id).Get(&res.DirRemark)
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 limit 1", node2.Id).Get(&res.DirRemark)
 		if err != nil {
 			return nil, err
 		}
 		// 第三级表示专职副会长
 		node3 := t.NodeList[2]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node3.Id).Get(&res.VPRemark)
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2  limit 1", node3.Id).Get(&res.VPRemark)
 		if err != nil {
 			return nil, err
 		}
 		// 第四级表示秘书长
 		node4 := t.NodeList[3]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? limit 1", node4.Id).Get(&res.SGRemark)
+		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2  limit 1", node4.Id).Get(&res.SGRemark)
 		if err != nil {
 			return nil, err
 		}
 		// 第五级表示分管副秘书长
 		node5 := t.NodeList[4]
-		err = common.DB.SQL("select * from task_node_item where node_id = ?", node5.Id).Find(&res.DSGRemark)
+		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 ", node5.Id).Find(&res.DSGRemark)
 		if err != nil {
 			return nil, err
 		}
 		// 第六级表示承办部门
 		node6 := t.NodeList[5]
-		err = common.DB.SQL("select * from task_node_item where node_id = ?", node6.Id).Find(&res.Result)
+		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 ", node6.Id).Find(&res.Result)
 		if err != nil {
 			return nil, err
 		}
