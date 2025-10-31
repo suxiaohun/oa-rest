@@ -58,8 +58,8 @@ type Task struct {
 	NodeList []*TaskNode `protobuf:"bytes,21,rep,name=nodeList,proto3" json:"nodeList,omitempty" xorm:"-" form:"nodeList"`
 	// @inject_tag: xorm:"-" form:"commentList"
 	CommentList []*TaskComment `protobuf:"bytes,22,rep,name=commentList,proto3" json:"commentList,omitempty" xorm:"-" form:"commentList"`
-	// @inject_tag: xorm:"jsonb 'form_data'" form:"formData"
-	FormData string `protobuf:"bytes,23,opt,name=formData,proto3" json:"formData,omitempty" xorm:"jsonb 'form_data'" form:"formData"`
+	// @inject_tag: xorm:"text" form:"formData"
+	FormData string `protobuf:"bytes,23,opt,name=formData,proto3" json:"formData,omitempty" xorm:"text" form:"formData"`
 	// @inject_tag: xorm:"-"
 	List []*Task `protobuf:"bytes,90,rep,name=list,proto3" json:"list,omitempty" xorm:"-"`
 	// @inject_tag: xorm:"-" form:"pageNum"

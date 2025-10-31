@@ -38,7 +38,7 @@ message Task{
   repeated TaskNode nodeList = 21;
   // @inject_tag: xorm:"-" form:"commentList"
   repeated TaskComment commentList = 22;
-  // @inject_tag: xorm:"jsonb 'form_data'" form:"formData"
+  // @inject_tag: xorm:"text" form:"formData"
   string formData=23;
 
   //@inject_tag: xorm:"-"
