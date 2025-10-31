@@ -25,15 +25,14 @@ func newTaskHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
-	if req.Type == 0 || req.SubType == 0 || req.EndTime == "" || req.Title == "" || req.Content == "" || len(req.NodeList) == 0 {
+	if req.Type == 0 || req.SubType == 0 || len(req.NodeList) == 0 {
 		res.Format(c, "params error")
 		return
 	}
 
-	// todo 后续看这里是否需要合并
 	var err error
 	switch req.Type {
-	case 1, 3: // 发文，普通流程
+	case 1: // 发文，普通流程
 		err = req.SavTask(c)
 	case 2: // 收文
 		if req.Item.FileTitle == "" || req.Item.FileNumber == "" || req.Item.FileDept == "" || req.Item.FileDate == "" || len(req.AttachmentList) == 0 {
@@ -42,7 +41,7 @@ func newTaskHandler(c *gin.Context) {
 		}
 		err = req.savTaskForIncoming(c)
 	default:
-		err = errors.New("该类型还不支持！")
+		err = req.SavTask(c)
 	}
 	if err != nil {
 		res.Format(c, err.Error())
@@ -532,6 +531,23 @@ func (x *Task) listTaskSendHandler(c *gin.Context) {
 	res.Data = obj
 	res.Format(c)
 }
+func (x *Task) listTaskProcessHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Task)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listProcess(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
 
 func (x *task) addTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
@@ -580,6 +596,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/task/getTaskAttachmentList", getTaskAttachmentListHandler)
 
 	group.GET("/task/listTaskSend", t.listTaskSendHandler)
+	group.GET("/task/listTaskProcess", t.listTaskProcessHandler)
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.POST("/task/updateTask", updateTaskHandler)

@@ -117,6 +117,100 @@ func (x *_task) deleteTaskHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *_task) addTaskTypeHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskType
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.add(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_task) getTaskTypeHandler(c *gin.Context) {
+	var res common.Response
+	id, err := getInt64(c.Param("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	obj := new(TaskType)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_task) listTaskTypeHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskType)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_task) updateTaskTypeHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskType
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.update(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_task) deleteTaskTypeHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskType
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.delete(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func (x *_task) addTaskItemHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskItem
@@ -1078,6 +1172,12 @@ func (s *task) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/delTask", s.deleteTaskHandler)
 	group.GET("/task/listTask", s.listTaskHandler)
 	group.GET("/task/getTask/:id", s.getTaskHandler)
+
+	group.POST("/task/addTaskType", s.addTaskTypeHandler)
+	group.POST("/task/updTaskType", s.updateTaskTypeHandler)
+	group.POST("/task/delTaskType", s.deleteTaskTypeHandler)
+	group.GET("/task/listTaskType", s.listTaskTypeHandler)
+	group.GET("/task/getTaskType/:id", s.getTaskTypeHandler)
 
 	group.POST("/task/addTaskItem", s.addTaskItemHandler)
 	group.POST("/task/updTaskItem", s.updateTaskItemHandler)

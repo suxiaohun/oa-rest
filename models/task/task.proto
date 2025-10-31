@@ -38,6 +38,8 @@ message Task{
   repeated TaskNode nodeList = 21;
   // @inject_tag: xorm:"-" form:"commentList"
   repeated TaskComment commentList = 22;
+  // @inject_tag: xorm:"jsonb 'form_data'" form:"formData"
+  string formData=23;
 
   //@inject_tag: xorm:"-"
   repeated Task list = 90;
@@ -61,6 +63,34 @@ message Task{
   // @inject_tag: xorm:"varchar(64)"
   string operatorName=84;
 }
+
+
+message TaskType{
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"name"
+  string name = 2 ;
+  //@inject_tag: xorm:"varchar(255) not null" form:"code"
+  string code = 3 ;
+  //@inject_tag: xorm:"varchar(255) not null" form:"description"
+  string description = 4 ;
+
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+  //@inject_tag: xorm:"-"
+  repeated TaskType list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
+}
+
+
 
 // 附加表，暂时给收文用
 message TaskItem {

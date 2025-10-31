@@ -102,6 +102,82 @@ func (x *Task) delete(c *gin.Context) error {
 	return nil
 }
 
+func (x *TaskType) add(c *gin.Context) error {
+	_, err := db.Insert(x)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "TaskType", err)
+	}
+	return nil
+}
+
+func (x *TaskType) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "TaskType", err)
+	}
+	if !has {
+		return fmt.Errorf("%s not found", "TaskType")
+	}
+	return nil
+}
+
+func (x *TaskType) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "TaskType", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from task_type"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "TaskType", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from task_type"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "TaskType", err)
+	}
+
+	return nil
+}
+
+func (x *TaskType) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
+	if err != nil {
+		return fmt.Errorf("Update %s failed: %v", "TaskType", err)
+	}
+	return nil
+}
+
+func (x *TaskType) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "TaskType", err)
+	}
+	return nil
+}
+
 func (x *TaskItem) add(c *gin.Context) error {
 	_, err := db.Insert(x)
 	if err != nil {
