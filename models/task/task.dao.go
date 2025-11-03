@@ -1,6 +1,7 @@
 package task
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
@@ -104,12 +105,19 @@ func (x *Task) rebuildColumn() {
 	}
 
 	// 提案类，重新组合title todo 后边根据需要从formData里组合
+	var data map[string]interface{}
+	err := json.Unmarshal([]byte(x.FormData), &data)
+	if err != nil {
+		log.Errorf("rebuildColumn json.Unmarshal err: %v", err)
+		return
+	}
+
 	if x.Type == 3 {
-		x.Title = "提案"
+		x.Title = fmt.Sprintf("提案: %s", data["proposalTitle"])
 	} else if x.Type == 4 {
-		x.Title = "请假"
+		x.Title = fmt.Sprintf("请假: %s %.0f天", data["leaveType"], data["days"])
 	} else if x.Type == 5 {
-		x.Title = "出差"
+		x.Title = fmt.Sprintf("出差：%s %.0f天", data["reason"], data["days"])
 	}
 }
 
