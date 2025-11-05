@@ -47,7 +47,7 @@ func CreateBucketHandler(c *gin.Context) {
 	//}
 
 	// 创建新的MinIO客户端连接到指定的bucket
-	err := common.CreateBucket(req.BucketName, req.Public)
+	err := common.CreateBucket(req.BucketName, true)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"code":    500,
