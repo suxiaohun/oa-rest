@@ -116,7 +116,7 @@ func isTimeConflictClear(newStart, newEnd, existStart, existEnd string) bool {
 }
 
 func getMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
-	username := c.GetString("username")
+	username := c.GetString("realName")
 	if username == "" {
 		return nil, errors.New("no auth")
 	}
@@ -126,18 +126,18 @@ func getMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
 		return
 	}
 
-	for _, meeting := range meetings1 {
+	for _, mt := range meetings1 {
 		// 1.获取当前登录用户发起的meeting列表
-		if meeting.Promoter == username {
+		if mt.Promoter == username {
 			// 填充参会人员真实姓名
-			meeting.RealName = getRealNamesByUsernames(meeting.Attendee)
-			meetings = append(meetings, meeting)
+			mt.RealName = getRealNamesByUsernames(mt.Attendee)
+			meetings = append(meetings, mt)
 		} else {
 			// 2.获取需要当前登录用户参加的meeting列表
-			if Contains(meeting.Attendee, username) {
+			if Contains(mt.Attendee, username) {
 				// 填充参会人员真实姓名
-				meeting.RealName = getRealNamesByUsernames(meeting.Attendee)
-				meetings = append(meetings, meeting)
+				mt.RealName = getRealNamesByUsernames(mt.Attendee)
+				meetings = append(meetings, mt)
 			}
 		}
 	}
