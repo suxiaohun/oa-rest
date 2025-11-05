@@ -23,7 +23,7 @@ func getMessagesByReceiverCount(username string) (count int64, err error) {
 func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 	// 1.需要当前登录用户审批的tasks
 	var tasks1 []*task.Task
-	if err = common.DB.SQL("select * from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) ORDER BY ABS(EXTRACT(EPOCH FROM (end_time::timestamp - CURRENT_TIMESTAMP))) ASC", username).Find(&tasks1); err != nil {
+	if err = common.DB.SQL("select * from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) ORDER BY CASE WHEN end_time IS NULL OR end_time = '' THEN 9999999999 ELSE ABS(EXTRACT(EPOCH FROM (end_time::timestamp - CURRENT_TIMESTAMP))) END ASC", username).Find(&tasks1); err != nil {
 		return
 	}
 

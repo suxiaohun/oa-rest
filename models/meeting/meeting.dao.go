@@ -7,6 +7,7 @@ import (
 	"oa-rest/common"
 	"oa-rest/models/message"
 	"oa-rest/models/user"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"xorm.io/xorm"
@@ -68,7 +69,7 @@ func (m *Meeting) validateFields() error {
 	if len(m.Attendee) == 0 {
 		return errors.New("参会人不能为空")
 	}
-	if m.PlanTime == "" {
+	if m.PlanDate == "" {
 		return errors.New("计划时间不能为空")
 	}
 	if m.Location == "" {
@@ -80,7 +81,38 @@ func (m *Meeting) validateFields() error {
 			return errors.New("开始时间必须早于结束时间")
 		}
 	}
+	// 验证该会议室是否存在同日期，同时间段的会议，否则不能创建
+	existMeetings := make([]*Meeting, 0)
+	err := common.DB.SQL("select * from meeting").Where("plan_date=? and location=?", m.PlanDate, m.Location).Find(&existMeetings)
+	if err != nil {
+		return err
+	}
+	if len(existMeetings) > 0 {
+		for _, em := range existMeetings {
+			if isTimeConflictClear(m.StartTime, m.EndTime, em.StartTime, em.EndTime) {
+				return fmt.Errorf("该时间段(%s-%s)与现有会议【%s】(%s-%s)冲突", m.StartTime, m.EndTime, em.Title, em.StartTime, em.EndTime)
+			}
+		}
+	}
+
 	return nil
+}
+
+func isTimeConflictClear(newStart, newEnd, existStart, existEnd string) bool {
+	log.Println("=====: ", newStart, newEnd, existStart, existEnd)
+	parseTime := func(timeStr string) time.Time {
+		t, _ := time.Parse("15:04", timeStr)
+		return t
+	}
+
+	ns := parseTime(newStart)
+	ne := parseTime(newEnd)
+	es := parseTime(existStart)
+	ee := parseTime(existEnd)
+
+	// 冲突的条件：两个时间段有重叠
+	// 等价于：新会议开始时间 <= 现有会议结束时间 且 新会议结束时间 >= 现有会议开始时间
+	return (ns.Before(ee) || ns.Equal(ee)) && (ne.After(es) || ne.Equal(es))
 }
 
 func getMeetingList(c *gin.Context) (meetings []*Meeting, err error) {

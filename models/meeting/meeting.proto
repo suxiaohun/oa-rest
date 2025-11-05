@@ -14,8 +14,8 @@ message Meeting{
   repeated string attendee = 4 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"location"
   string location = 5 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"planTime"
-  string planTime = 6 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"planDate"
+  string planDate = 6 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"startTime"
   string startTime = 7 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
