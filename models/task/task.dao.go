@@ -99,6 +99,23 @@ func (x *Task) SavTask(c *gin.Context) error {
 	return err
 }
 
+var typeMap = map[int64]string{
+	1:  "收文",
+	2:  "发文",
+	3:  "提案",
+	4:  "请假",
+	5:  "出差",
+	6:  "办公用品（申请）",
+	7:  "差旅费报销单",
+	8:  "公用支出决算",
+	9:  "公用支出预算",
+	10: "会议预算",
+	11: "用印",
+	12: "培训预算",
+	13: "信息发布",
+	14: "支部委员会会议议题提报单",
+}
+
 func (x *Task) rebuildColumn() {
 	if x.Type == 1 || x.Type == 2 {
 		return
@@ -112,12 +129,37 @@ func (x *Task) rebuildColumn() {
 		return
 	}
 
+	typeName := typeMap[x.Type]
+
 	if x.Type == 3 {
-		x.Title = fmt.Sprintf("提案: %s", data["proposalTitle"])
+		x.Title = fmt.Sprintf("%s: %s", typeName, data["proposalTitle"])
 	} else if x.Type == 4 {
-		x.Title = fmt.Sprintf("请假: %s %.0f天", data["leaveType"], data["days"])
+		x.Title = fmt.Sprintf("%s: %s %.0f天", typeName, data["leaveType"], data["days"])
 	} else if x.Type == 5 {
-		x.Title = fmt.Sprintf("出差：%s %.0f天", data["reason"], data["days"])
+		x.Title = fmt.Sprintf("%s：%s %.0f天", typeName, data["reason"], data["days"])
+	} else if x.Type == 6 {
+		x.Title = fmt.Sprintf("%s: %s", typeName, data["matters"])
+	} else if x.Type == 7 {
+		x.Title = fmt.Sprintf("%s: %s %.0f元", typeName, data["category"], data["amount"])
+	} else if x.Type == 8 {
+		x.Title = fmt.Sprintf("%s: %s %s %.0f元", typeName, data["department"], data["category"], data["finalAmount"])
+	} else if x.Type == 9 {
+		x.Title = fmt.Sprintf("%s: %s %s %.0f元", typeName, data["department"], data["category"], data["budgetAmount"])
+	} else if x.Type == 10 {
+		x.Title = fmt.Sprintf("%s: %s %s %.0f元", typeName, data["department"], data["venue"], data["conferenceBudget"])
+	} else if x.Type == 11 {
+		x.Title = fmt.Sprintf("%s: %s %s %s", typeName, data["department"], data["usingReason"], data["surah"])
+	} else if x.Type == 12 {
+		x.Title = fmt.Sprintf("%s: %s %s %.0f元", typeName, data["department"], data["trainingContent"], data["conferenceBudget"])
+	} else if x.Type == 13 {
+		x.Title = fmt.Sprintf("%s: %s %s %s", typeName, data["department"], data["InformationReleaseCategory"], data["informationSummary"])
+	} else if x.Type == 14 {
+		x.Title = fmt.Sprintf("%s: %s %s", typeName, data["department"], data["submitDiscussion"])
+	} else {
+		x.Title = typeName
+		if x.Title == "" {
+			x.Title = "N/A"
+		}
 	}
 }
 
