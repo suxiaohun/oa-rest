@@ -12,11 +12,16 @@ func getMessagesByReceiver(username string) (messages []*message.Message, err er
 	}
 	return
 }
+func getMessagesByReceiverCount(username string) (count int64, err error) {
+	if _, err = common.DB.SQL("select count(1) from message where receiver = ? and status=1", username).Get(&count); err != nil {
+		return
+	}
+	return
+}
 
 // 这里既要有登录用户发起的数据，还应该包含需要他审批的数据（节点流转到他这了）
 func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 	// 1.需要当前登录用户审批的tasks
-	// todo 还得排序（截止日期剩余天数）
 	var tasks1 []*task.Task
 	if err = common.DB.SQL("select * from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) ORDER BY ABS(EXTRACT(EPOCH FROM (end_time::timestamp - CURRENT_TIMESTAMP))) ASC", username).Find(&tasks1); err != nil {
 		return
@@ -56,4 +61,20 @@ func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 	}
 
 	return
+}
+
+func getTasksByReceiverCount(username string) (count int64, err error) {
+	// 1.需要当前登录用户审批的tasks
+	var count1 int64
+	if _, err = common.DB.SQL("select count(1) from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) and operator !=?", username, username).Get(&count1); err != nil {
+		return
+	}
+
+	// 2.当前用户发起的tasks
+	var count2 int64
+	if _, err = common.DB.SQL("select count(1) from task where operator = ? and status=1", username).Get(&count2); err != nil {
+		return
+	}
+
+	return count1 + count2, nil
 }
