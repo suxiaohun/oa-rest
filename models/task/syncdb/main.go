@@ -56,7 +56,7 @@ func main() {
 	}
 
 	initTemplate(db)
-	initTemplateNode(db)
+	//initTemplateNode(db)
 }
 
 func initTemplate(db *xorm.Engine) {

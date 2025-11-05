@@ -38,10 +38,10 @@ func main() {
 
 func initUser(db *xorm.Engine) {
 	users := []*setting.SettingUser{
-		{UserName: "007", RealName: "孙鹏然", Type: 1, TypeName: "制文"},
-		{UserName: "007", RealName: "孙鹏然", Type: 2, TypeName: "发文"},
-		{UserName: "007", RealName: "孙鹏然", Type: 3, TypeName: "收文"},
-		{UserName: "008", RealName: "李叶子(oa管理员）", Type: 4, TypeName: "印章管理人"},
+		{UserName: "sunpengran", RealName: "孙鹏然", Type: 1, TypeName: "制文"},
+		{UserName: "sunpengran", RealName: "孙鹏然", Type: 2, TypeName: "发文"},
+		{UserName: "sunpengran", RealName: "孙鹏然", Type: 3, TypeName: "收文"},
+		{UserName: "liyezi", RealName: "李叶子", Type: 4, TypeName: "印章管理人"},
 	}
 	_, err := db.Insert(users)
 	if err != nil {
@@ -50,12 +50,12 @@ func initUser(db *xorm.Engine) {
 }
 func initOrgDir(db *xorm.Engine) {
 	users := []*setting.SettingOrg{
-		{UserName: "005", RealName: "董晓燕", OrgId: 4},
-		{UserName: "010", RealName: "孙士磊（部门主任）", OrgId: 5},
-		{UserName: "012", RealName: "相  彬 （部门主任）", OrgId: 6},
-		{UserName: "016", RealName: "徐晓辉（部门主任）", OrgId: 7},
-		{UserName: "020", RealName: "袁庆霞（部门主任）", OrgId: 8},
-		{UserName: "023", RealName: "朱睿（部门主任）", OrgId: 9},
+		{UserName: "dongxiaoyan", RealName: "董晓燕", OrgId: 4},
+		{UserName: "sunshilei", RealName: "孙士磊", OrgId: 5},
+		{UserName: "xiangbin", RealName: "相彬", OrgId: 6},
+		{UserName: "xuxiaohui", RealName: "徐晓辉", OrgId: 7},
+		{UserName: "yuanqingxia", RealName: "袁庆霞", OrgId: 8},
+		{UserName: "zhurui", RealName: "朱睿", OrgId: 9},
 	}
 	_, err := db.Insert(users)
 	if err != nil {
