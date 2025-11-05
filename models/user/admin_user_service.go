@@ -103,9 +103,10 @@ func (s *AdminUserService) ForceResetPasswordHandler(c *gin.Context) {
 
 // 添加账户请求结构
 type AddUserRequest struct {
-	UserName string `json:"userName" binding:"required,min=3,max=50"`
-	RealName string `json:"realName" binding:"required,max=50"`
-	Password string `json:"password" binding:"required,min=6"`
+	UserName string  `json:"userName" binding:"required,min=3,max=50"`
+	RealName string  `json:"realName" binding:"required,max=50"`
+	Password string  `json:"password" binding:"required,min=6"`
+	OrgIds   []int64 `json:"orgIds" binding:"required"`
 }
 
 // 添加账户（管理员专用）
@@ -113,6 +114,10 @@ func (s *AdminUserService) AddUserHandler(c *gin.Context) {
 	var req AddUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "参数错误: " + err.Error()})
+		return
+	}
+	if len(req.OrgIds) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"code": 400, "msg": "参数错误: 必须选择一个组织"})
 		return
 	}
 
@@ -151,6 +156,20 @@ func (s *AdminUserService) AddUserHandler(c *gin.Context) {
 	_, err = s.db.Insert(&newUser)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"code": 500, "msg": "用户创建失败: " + err.Error()})
+		return
+	}
+	// 插入user org关系表
+	orgs := make([]*UsUserOrganization, 0)
+	for _, orgId := range req.OrgIds {
+		temp := &UsUserOrganization{
+			UserId: req.UserName,
+			OrgId:  orgId,
+		}
+		orgs = append(orgs, temp)
+	}
+	_, err = s.db.Insert(orgs)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"code": 500, "msg": "组织插入失败: " + err.Error()})
 		return
 	}
 
