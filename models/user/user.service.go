@@ -1016,12 +1016,7 @@ func ChangePasswordHandler(c *gin.Context) {
 	encryptedPassword = strings.ToUpper(encryptedPassword)
 
 	// 更新数据库
-	_userT := &UsUser{
-		UserName: username.(string),
-		Password: encryptedPassword,
-	}
-
-	err = _userT.update(c)
+	_, err = common.DB.Exec("update us_user set password=? where user_name=?", encryptedPassword, username)
 	if err != nil {
 		log.Println("ChangePasswordHandler[UpdPassword] :", err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"code": 500, "msg": "密码更新失败"})
