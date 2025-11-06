@@ -309,8 +309,11 @@ func getTaskRefUrl(taskType, taskId int64) string {
 		return fmt.Sprintf("/approval/detail/%d", taskId)
 	} else if taskType == 2 {
 		return fmt.Sprintf("/approval/detail-incoming/%d", taskId)
+	} else if taskType == 3 {
+		return fmt.Sprintf("/approval/detail-process/%d", taskId)
+	} else {
+		return fmt.Sprintf("/approval/detail/%d", taskId)
 	}
-	return ""
 }
 
 // 驳回
