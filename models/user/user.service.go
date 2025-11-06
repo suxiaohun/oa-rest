@@ -989,7 +989,7 @@ func GetUserOrgListHandler(c *gin.Context) {
 }
 
 // ChangePasswordHandler 修改密码处理器（新创建，避免与现有冲突）
-func (s *user) ChangePasswordHandler(c *gin.Context) {
+func ChangePasswordHandler(c *gin.Context) {
 	// 定义请求结构体
 	type ChangePasswordRequest struct {
 		NewPassword string `json:"newPassword" binding:"required"`
@@ -1036,6 +1036,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/user/refreshToken", RefreshTokenHandler)
 	group.POST("/user/getUserForSelect", GetUserOrgListHandler)
 	group.POST("/user/uploadSignature", UploadSignatureHandler)
+	group.POST("/user/changePassword", ChangePasswordHandler)
 	group.GET("/user/getSignature", GetSignatureHandler)
 	group.DELETE("/user/deleteSignature", DeleteSignatureHandler)
 }
