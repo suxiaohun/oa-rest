@@ -358,7 +358,7 @@ func InitMinioClient() {
 	IncomingClient = incomingClient
 
 	// 初始化公文专用客户端（official-document bucket）
-	officialDocClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "official-document", config.MinioUseSSL)
+	officialDocClient, err := newMinioClient(config.MinioEndpoint, config.MinioAccessKey, config.MinioSecretKey, "send", config.MinioUseSSL)
 	if err != nil {
 		log.Fatalf("init officialDocument minio client failed: %v", err)
 	}
