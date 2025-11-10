@@ -6,7 +6,7 @@ option go_package = "./task";
 message Task{
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"title" search:"like"
+  //@inject_tag: xorm:"varchar(255) notnull" form:"title" search:"like"
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;

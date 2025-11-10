@@ -166,6 +166,8 @@ func getPendingMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
 	if err = common.DB.SQL("select * from meeting where status = 1 order by start_time").Find(&meetings1); err != nil {
 		return
 	}
+	// 获取附件列表，填充到meeting列表里
+
 	if username == "robot" {
 		return meetings1, nil
 	}

@@ -27,8 +27,8 @@ type Task struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"title" search:"like"
-	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(64) notnull" form:"title" search:"like"`
+	// @inject_tag: xorm:"varchar(255) notnull" form:"title" search:"like"
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(255) notnull" form:"title" search:"like"`
 	// @inject_tag: xorm:"text" form:"content"
 	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty" xorm:"text" form:"content"`
 	// 任务类型：1.发文；2.收文；3.其他
