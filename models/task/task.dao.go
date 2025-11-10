@@ -277,6 +277,30 @@ func (p *approveParam) saveFlag1() error {
 						if _, err = session.Insert(&msgs); err != nil {
 							return nil, err
 						}
+					} else if tk.Type == 14 {
+						// 还要给综合管理部的特殊人员发送消息
+						specName := ""
+						get, err := session.SQL("select user_name from setting_user where type=5").Get(&specName)
+						if !get || err != nil || specName == "" {
+							return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
+						}
+
+						msgs := []*message.Message{
+							{
+								Receiver: specName,
+								Status:   1,
+								Type:     12,
+								RefId:    p.TaskId,
+								RefName:  tk.Title,
+								Priority: 1,
+								Sender:   "系统",
+							},
+						}
+
+						if _, err = session.Insert(&msgs); err != nil {
+							return nil, err
+						}
+
 					}
 
 					msgs := []*message.Message{
