@@ -46,7 +46,9 @@ message Meeting{
   //@inject_tag: xorm:"varchar(64)" form:"audioProcessingMethod"
   string audioProcessingMethod = 17 ;
 
-
+  //@inject_tag: xorm:"-"
+  repeated MeetingAttachment attachmentList = 18;
+  
   //@inject_tag: xorm:"-"
   repeated Meeting list = 90;
   //@inject_tag: xorm:"-" form:"pageNum"

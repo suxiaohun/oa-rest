@@ -27,6 +27,15 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 			return nil, fmt.Errorf("保存会议失败: %v", err)
 		}
 
+		// 2.保存会议附件
+		for _, ta := range m.AttachmentList {
+			ta.MeetingId = m.Id
+			if _, err := session.Insert(ta); err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
+
 		// 2.给参会人发送重要消息
 		msgs := make([]*message.Message, 0)
 		for _, member := range m.Attendee {

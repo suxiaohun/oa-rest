@@ -32,7 +32,7 @@ type SettingUser struct {
 	UserName string `protobuf:"bytes,2,opt,name=userName,proto3" json:"userName,omitempty" xorm:"varchar(64) notnull" form:"userName"`
 	// @inject_tag: xorm:"varchar(64) notnull" form:"realName"
 	RealName string `protobuf:"bytes,3,opt,name=realName,proto3" json:"realName,omitempty" xorm:"varchar(64) notnull" form:"realName"`
-	// 状态：1制文 2发文 3收文 4管印章
+	// 状态：1制文 2发文 3收文 4管印章 5综合管理部的管理支部委员会会议议题提报会议的
 	// @inject_tag: xorm:"int" form:"type"
 	Type int64 `protobuf:"varint,4,opt,name=type,proto3" json:"type,omitempty" xorm:"int" form:"type"`
 	// @inject_tag: xorm:"varchar(100)" form:"string"
