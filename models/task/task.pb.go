@@ -27,8 +27,8 @@ type Task struct {
 
 	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
-	// @inject_tag: xorm:"varchar(255) notnull" form:"title" search:"like"
-	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"varchar(255) notnull" form:"title" search:"like"`
+	// @inject_tag: xorm:"text" form:"title" search:"like"
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty" xorm:"text" form:"title" search:"like"`
 	// @inject_tag: xorm:"text" form:"content"
 	Content string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty" xorm:"text" form:"content"`
 	// 任务类型：1.发文；2.收文；3.其他
@@ -42,8 +42,8 @@ type Task struct {
 	Status int64 `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty" xorm:"notnull" form:"status" search:"eq"`
 	// @inject_tag: xorm:"notnull" form:"level"
 	Level int64 `protobuf:"varint,8,opt,name=level,proto3" json:"level,omitempty" xorm:"notnull" form:"level"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"endTime"
-	EndTime string `protobuf:"bytes,9,opt,name=endTime,proto3" json:"endTime,omitempty" xorm:"varchar(64) notnull" form:"endTime"`
+	// @inject_tag: xorm:"varchar(128) notnull" form:"endTime"
+	EndTime string `protobuf:"bytes,9,opt,name=endTime,proto3" json:"endTime,omitempty" xorm:"varchar(128) notnull" form:"endTime"`
 	// 正式公文pdf的url（支持覆盖，可以下载）
 	// @inject_tag: xorm:"varchar(255)" form:"s3Url"
 	S3Url string `protobuf:"bytes,10,opt,name=s3Url,proto3" json:"s3Url,omitempty" xorm:"varchar(255)" form:"s3Url"`
@@ -411,14 +411,14 @@ type TaskItem struct {
 	// 接收单位的文档编号
 	// @inject_tag: xorm:"int" form:"number"
 	Number int64 `protobuf:"varint,2,opt,name=number,proto3" json:"number,omitempty" xorm:"int" form:"number"` //
-	// @inject_tag: xorm:"varchar notnull" form:"fileTitle" search:"like"
-	FileTitle string `protobuf:"bytes,3,opt,name=fileTitle,proto3" json:"fileTitle,omitempty" xorm:"varchar notnull" form:"fileTitle" search:"like"` // 来文标题
-	// @inject_tag: xorm:"varchar" form:"fileNumber" search:"like"
-	FileNumber string `protobuf:"bytes,4,opt,name=fileNumber,proto3" json:"fileNumber,omitempty" xorm:"varchar" form:"fileNumber" search:"like"` // 来文编号
-	// @inject_tag: xorm:"varchar" form:"fileDept" search:"like"
-	FileDept string `protobuf:"bytes,5,opt,name=fileDept,proto3" json:"fileDept,omitempty" xorm:"varchar" form:"fileDept" search:"like"` // 来文单位
-	// @inject_tag: xorm:"varchar(32)" form:"fileDate" search:"eq"
-	FileDate string `protobuf:"bytes,6,opt,name=fileDate,proto3" json:"fileDate,omitempty" xorm:"varchar(32)" form:"fileDate" search:"eq"` // 来文日期
+	// @inject_tag: xorm:"text notnull" form:"fileTitle" search:"like"
+	FileTitle string `protobuf:"bytes,3,opt,name=fileTitle,proto3" json:"fileTitle,omitempty" xorm:"text notnull" form:"fileTitle" search:"like"` // 来文标题
+	// @inject_tag: xorm:"text" form:"fileNumber" search:"like"
+	FileNumber string `protobuf:"bytes,4,opt,name=fileNumber,proto3" json:"fileNumber,omitempty" xorm:"text" form:"fileNumber" search:"like"` // 来文编号
+	// @inject_tag: xorm:"text" form:"fileDept" search:"like"
+	FileDept string `protobuf:"bytes,5,opt,name=fileDept,proto3" json:"fileDept,omitempty" xorm:"text" form:"fileDept" search:"like"` // 来文单位
+	// @inject_tag: xorm:"varchar(100)" form:"fileDate" search:"eq"
+	FileDate string `protobuf:"bytes,6,opt,name=fileDate,proto3" json:"fileDate,omitempty" xorm:"varchar(100)" form:"fileDate" search:"eq"` // 来文日期
 	// 来文url，备份，转发公文会用到
 	// @inject_tag: xorm:"varchar(255)" form:"fileUrl"
 	FileUrl string `protobuf:"bytes,7,opt,name=fileUrl,proto3" json:"fileUrl,omitempty" xorm:"varchar(255)" form:"fileUrl"`
@@ -607,8 +607,8 @@ type TaskAttachment struct {
 	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
 	// @inject_tag: xorm:"notnull" form:"taskId" search:"eq"
 	TaskId int64 `protobuf:"varint,2,opt,name=taskId,proto3" json:"taskId,omitempty" xorm:"notnull" form:"taskId" search:"eq"`
-	// @inject_tag: xorm:"varchar(64) notnull" form:"fileName"
-	FileName string `protobuf:"bytes,3,opt,name=fileName,proto3" json:"fileName,omitempty" xorm:"varchar(64) notnull" form:"fileName"`
+	// @inject_tag: xorm:"text notnull" form:"fileName"
+	FileName string `protobuf:"bytes,3,opt,name=fileName,proto3" json:"fileName,omitempty" xorm:"text notnull" form:"fileName"`
 	// @inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
 	FileUrl string `protobuf:"bytes,4,opt,name=fileUrl,proto3" json:"fileUrl,omitempty" xorm:"varchar(255) notnull" form:"fileUrl"`
 	// 1主文件（给收文用）2附件

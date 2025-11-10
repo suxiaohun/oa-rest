@@ -6,7 +6,7 @@ option go_package = "./task";
 message Task{
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"varchar(255) notnull" form:"title" search:"like"
+  //@inject_tag: xorm:"text" form:"title" search:"like"
   string title = 2 ;
   //@inject_tag: xorm:"text" form:"content"
   string content = 3 ;
@@ -21,7 +21,7 @@ message Task{
   int64 status = 7 ;
   //@inject_tag: xorm:"notnull" form:"level"
   int64 level = 8 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
+  //@inject_tag: xorm:"varchar(128) notnull" form:"endTime"
   string endTime = 9 ;
   // 正式公文pdf的url（支持覆盖，可以下载）
   //@inject_tag: xorm:"varchar(255)" form:"s3Url"
@@ -99,13 +99,13 @@ message TaskItem {
   // 接收单位的文档编号
   //@inject_tag: xorm:"int" form:"number"
   int64 number = 2; //
-  //@inject_tag: xorm:"varchar notnull" form:"fileTitle" search:"like"
+  //@inject_tag: xorm:"text notnull" form:"fileTitle" search:"like"
   string fileTitle = 3; // 来文标题
-  //@inject_tag: xorm:"varchar" form:"fileNumber" search:"like"
+  //@inject_tag: xorm:"text" form:"fileNumber" search:"like"
   string fileNumber = 4; // 来文编号
-  //@inject_tag: xorm:"varchar" form:"fileDept" search:"like"
+  //@inject_tag: xorm:"text" form:"fileDept" search:"like"
   string fileDept = 5; // 来文单位
-  //@inject_tag: xorm:"varchar(32)" form:"fileDate" search:"eq"
+  //@inject_tag: xorm:"varchar(100)" form:"fileDate" search:"eq"
   string fileDate = 6; // 来文日期
   // 来文url，备份，转发公文会用到
   //@inject_tag: xorm:"varchar(255)" form:"fileUrl"
@@ -146,7 +146,7 @@ message TaskAttachment {
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"taskId" search:"eq"
   int64 taskId = 2 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"fileName"
+  //@inject_tag: xorm:"text notnull" form:"fileName"
   string fileName = 3 ;
   //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
   string fileUrl = 4 ;
