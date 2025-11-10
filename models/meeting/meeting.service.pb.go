@@ -117,6 +117,100 @@ func (x *_meeting) deleteMeetingHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *_meeting) addMeetingAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj MeetingAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.add(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_meeting) getMeetingAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	id, err := getInt64(c.Param("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	obj := new(MeetingAttachment)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_meeting) listMeetingAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(MeetingAttachment)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_meeting) updateMeetingAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj MeetingAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.update(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_meeting) deleteMeetingAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj MeetingAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.delete(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func getInt64(value string) (int64, error) {
 	if value == "" {
 		return 0, errors.New("id不能为空")
@@ -138,5 +232,11 @@ func (s *meeting) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/meeting/delMeeting", s.deleteMeetingHandler)
 	group.GET("/meeting/listMeeting", s.listMeetingHandler)
 	group.GET("/meeting/getMeeting/:id", s.getMeetingHandler)
+
+	group.POST("/meeting/addMeetingAttachment", s.addMeetingAttachmentHandler)
+	group.POST("/meeting/updMeetingAttachment", s.updateMeetingAttachmentHandler)
+	group.POST("/meeting/delMeetingAttachment", s.deleteMeetingAttachmentHandler)
+	group.GET("/meeting/listMeetingAttachment", s.listMeetingAttachmentHandler)
+	group.GET("/meeting/getMeetingAttachment/:id", s.getMeetingAttachmentHandler)
 
 }

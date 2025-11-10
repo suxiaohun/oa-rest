@@ -286,6 +286,7 @@ func (p *approveParam) saveFlag1() error {
 							Type:     3,
 							RefId:    p.TaskId,
 							RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
+							RefType:  tk.Type,
 							RefName:  tk.Title, // 3.3.流程正常结束，给发起人发送重要通知
 							Priority: 1,
 							Sender:   "系统",
@@ -309,10 +310,8 @@ func getTaskRefUrl(taskType, taskId int64) string {
 		return fmt.Sprintf("/approval/detail/%d", taskId)
 	} else if taskType == 2 {
 		return fmt.Sprintf("/approval/detail-incoming/%d", taskId)
-	} else if taskType == 3 {
-		return fmt.Sprintf("/approval/detail-process/%d", taskId)
 	} else {
-		return fmt.Sprintf("/approval/detail/%d", taskId)
+		return fmt.Sprintf("/approval/detail-process/%d", taskId)
 	}
 }
 
@@ -362,6 +361,7 @@ func (p *approveParam) saveFlag2() error {
 					RefName:  tk.Title,
 					RefId:    p.TaskId,
 					RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
+					RefType:  tk.Type,
 					Receiver: tk.Operator,
 					Status:   1,
 					Type:     4,
@@ -385,6 +385,7 @@ func (p *approveParam) saveFlag2() error {
 				RefName:  tk.Title,
 				RefId:    p.TaskId,
 				RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
+				RefType:  tk.Type,
 				Receiver: tk.Operator,
 				Status:   1,
 				Type:     4,

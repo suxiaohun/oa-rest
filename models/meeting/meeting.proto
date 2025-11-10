@@ -56,3 +56,34 @@ message Meeting{
   //@inject_tag: xorm:"-"
   int64 count = 93;
 }
+
+message MeetingAttachment {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"meetingId" search:"eq"
+  int64 meetingId = 2 ;
+  //@inject_tag: xorm:"varchar(64) notnull" form:"fileName"
+  string fileName = 3 ;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
+  string fileUrl = 4 ;
+  // 1主文件2附件
+  //@inject_tag: xorm:"int default 1" form:"type"
+  int64 type = 5 ;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated MeetingAttachment list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
+}

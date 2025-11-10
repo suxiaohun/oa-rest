@@ -247,6 +247,145 @@ func (x *Meeting) GetCount() int64 {
 	return 0
 }
 
+type MeetingAttachment struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// @inject_tag: xorm:"pk autoincr notnull" form:"id"
+	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty" xorm:"pk autoincr notnull" form:"id"`
+	// @inject_tag: xorm:"notnull" form:"meetingId" search:"eq"
+	MeetingId int64 `protobuf:"varint,2,opt,name=meetingId,proto3" json:"meetingId,omitempty" xorm:"notnull" form:"meetingId" search:"eq"`
+	// @inject_tag: xorm:"varchar(64) notnull" form:"fileName"
+	FileName string `protobuf:"bytes,3,opt,name=fileName,proto3" json:"fileName,omitempty" xorm:"varchar(64) notnull" form:"fileName"`
+	// @inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
+	FileUrl string `protobuf:"bytes,4,opt,name=fileUrl,proto3" json:"fileUrl,omitempty" xorm:"varchar(255) notnull" form:"fileUrl"`
+	// 1主文件2附件
+	// @inject_tag: xorm:"int default 1" form:"type"
+	Type int64 `protobuf:"varint,5,opt,name=type,proto3" json:"type,omitempty" xorm:"int default 1" form:"type"`
+	// 创建时间
+	// @inject_tag: xorm:"varchar(32) notnull created"
+	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created"`
+	// 更新时间
+	// @inject_tag: xorm:"varchar(32) notnull updated"
+	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`
+	// @inject_tag: xorm:"-"
+	List []*MeetingAttachment `protobuf:"bytes,90,rep,name=list,proto3" json:"list,omitempty" xorm:"-"`
+	// @inject_tag: xorm:"-" form:"pageNum"
+	PageNum int64 `protobuf:"varint,91,opt,name=pageNum,proto3" json:"pageNum,omitempty" xorm:"-" form:"pageNum"`
+	// @inject_tag: xorm:"-" form:"pageSize"
+	PageSize int64 `protobuf:"varint,92,opt,name=pageSize,proto3" json:"pageSize,omitempty" xorm:"-" form:"pageSize"`
+	// @inject_tag: xorm:"-"
+	Count int64 `protobuf:"varint,93,opt,name=count,proto3" json:"count,omitempty" xorm:"-"`
+}
+
+func (x *MeetingAttachment) Reset() {
+	*x = MeetingAttachment{}
+	mi := &file_models_meeting_meeting_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MeetingAttachment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MeetingAttachment) ProtoMessage() {}
+
+func (x *MeetingAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_models_meeting_meeting_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MeetingAttachment.ProtoReflect.Descriptor instead.
+func (*MeetingAttachment) Descriptor() ([]byte, []int) {
+	return file_models_meeting_meeting_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *MeetingAttachment) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *MeetingAttachment) GetMeetingId() int64 {
+	if x != nil {
+		return x.MeetingId
+	}
+	return 0
+}
+
+func (x *MeetingAttachment) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *MeetingAttachment) GetFileUrl() string {
+	if x != nil {
+		return x.FileUrl
+	}
+	return ""
+}
+
+func (x *MeetingAttachment) GetType() int64 {
+	if x != nil {
+		return x.Type
+	}
+	return 0
+}
+
+func (x *MeetingAttachment) GetCreateTime() string {
+	if x != nil {
+		return x.CreateTime
+	}
+	return ""
+}
+
+func (x *MeetingAttachment) GetUpdateTime() string {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return ""
+}
+
+func (x *MeetingAttachment) GetList() []*MeetingAttachment {
+	if x != nil {
+		return x.List
+	}
+	return nil
+}
+
+func (x *MeetingAttachment) GetPageNum() int64 {
+	if x != nil {
+		return x.PageNum
+	}
+	return 0
+}
+
+func (x *MeetingAttachment) GetPageSize() int64 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *MeetingAttachment) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
 var File_models_meeting_meeting_proto protoreflect.FileDescriptor
 
 var file_models_meeting_meeting_proto_rawDesc = []byte{
@@ -294,8 +433,29 @@ var file_models_meeting_meeting_proto_rawDesc = []byte{
 	0x4e, 0x75, 0x6d, 0x12, 0x1a, 0x0a, 0x08, 0x70, 0x61, 0x67, 0x65, 0x53, 0x69, 0x7a, 0x65, 0x18,
 	0x5c, 0x20, 0x01, 0x28, 0x03, 0x52, 0x08, 0x70, 0x61, 0x67, 0x65, 0x53, 0x69, 0x7a, 0x65, 0x12,
 	0x14, 0x0a, 0x05, 0x63, 0x6f, 0x75, 0x6e, 0x74, 0x18, 0x5d, 0x20, 0x01, 0x28, 0x03, 0x52, 0x05,
-	0x63, 0x6f, 0x75, 0x6e, 0x74, 0x42, 0x0b, 0x5a, 0x09, 0x2e, 0x2f, 0x6d, 0x65, 0x65, 0x74, 0x69,
-	0x6e, 0x67, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x63, 0x6f, 0x75, 0x6e, 0x74, 0x22, 0xc7, 0x02, 0x0a, 0x11, 0x4d, 0x65, 0x65, 0x74, 0x69, 0x6e,
+	0x67, 0x41, 0x74, 0x74, 0x61, 0x63, 0x68, 0x6d, 0x65, 0x6e, 0x74, 0x12, 0x0e, 0x0a, 0x02, 0x69,
+	0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x03, 0x52, 0x02, 0x69, 0x64, 0x12, 0x1c, 0x0a, 0x09, 0x6d,
+	0x65, 0x65, 0x74, 0x69, 0x6e, 0x67, 0x49, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x03, 0x52, 0x09,
+	0x6d, 0x65, 0x65, 0x74, 0x69, 0x6e, 0x67, 0x49, 0x64, 0x12, 0x1a, 0x0a, 0x08, 0x66, 0x69, 0x6c,
+	0x65, 0x4e, 0x61, 0x6d, 0x65, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08, 0x66, 0x69, 0x6c,
+	0x65, 0x4e, 0x61, 0x6d, 0x65, 0x12, 0x18, 0x0a, 0x07, 0x66, 0x69, 0x6c, 0x65, 0x55, 0x72, 0x6c,
+	0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x52, 0x07, 0x66, 0x69, 0x6c, 0x65, 0x55, 0x72, 0x6c, 0x12,
+	0x12, 0x0a, 0x04, 0x74, 0x79, 0x70, 0x65, 0x18, 0x05, 0x20, 0x01, 0x28, 0x03, 0x52, 0x04, 0x74,
+	0x79, 0x70, 0x65, 0x12, 0x1e, 0x0a, 0x0a, 0x63, 0x72, 0x65, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d,
+	0x65, 0x18, 0x51, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x63, 0x72, 0x65, 0x61, 0x74, 0x65, 0x54,
+	0x69, 0x6d, 0x65, 0x12, 0x1e, 0x0a, 0x0a, 0x75, 0x70, 0x64, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d,
+	0x65, 0x18, 0x52, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x75, 0x70, 0x64, 0x61, 0x74, 0x65, 0x54,
+	0x69, 0x6d, 0x65, 0x12, 0x2e, 0x0a, 0x04, 0x6c, 0x69, 0x73, 0x74, 0x18, 0x5a, 0x20, 0x03, 0x28,
+	0x0b, 0x32, 0x1a, 0x2e, 0x6d, 0x65, 0x65, 0x74, 0x69, 0x6e, 0x67, 0x2e, 0x4d, 0x65, 0x65, 0x74,
+	0x69, 0x6e, 0x67, 0x41, 0x74, 0x74, 0x61, 0x63, 0x68, 0x6d, 0x65, 0x6e, 0x74, 0x52, 0x04, 0x6c,
+	0x69, 0x73, 0x74, 0x12, 0x18, 0x0a, 0x07, 0x70, 0x61, 0x67, 0x65, 0x4e, 0x75, 0x6d, 0x18, 0x5b,
+	0x20, 0x01, 0x28, 0x03, 0x52, 0x07, 0x70, 0x61, 0x67, 0x65, 0x4e, 0x75, 0x6d, 0x12, 0x1a, 0x0a,
+	0x08, 0x70, 0x61, 0x67, 0x65, 0x53, 0x69, 0x7a, 0x65, 0x18, 0x5c, 0x20, 0x01, 0x28, 0x03, 0x52,
+	0x08, 0x70, 0x61, 0x67, 0x65, 0x53, 0x69, 0x7a, 0x65, 0x12, 0x14, 0x0a, 0x05, 0x63, 0x6f, 0x75,
+	0x6e, 0x74, 0x18, 0x5d, 0x20, 0x01, 0x28, 0x03, 0x52, 0x05, 0x63, 0x6f, 0x75, 0x6e, 0x74, 0x42,
+	0x0b, 0x5a, 0x09, 0x2e, 0x2f, 0x6d, 0x65, 0x65, 0x74, 0x69, 0x6e, 0x67, 0x62, 0x06, 0x70, 0x72,
+	0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -310,17 +470,19 @@ func file_models_meeting_meeting_proto_rawDescGZIP() []byte {
 	return file_models_meeting_meeting_proto_rawDescData
 }
 
-var file_models_meeting_meeting_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_models_meeting_meeting_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_models_meeting_meeting_proto_goTypes = []any{
-	(*Meeting)(nil), // 0: meeting.Meeting
+	(*Meeting)(nil),           // 0: meeting.Meeting
+	(*MeetingAttachment)(nil), // 1: meeting.MeetingAttachment
 }
 var file_models_meeting_meeting_proto_depIdxs = []int32{
 	0, // 0: meeting.Meeting.list:type_name -> meeting.Meeting
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	1, // 1: meeting.MeetingAttachment.list:type_name -> meeting.MeetingAttachment
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_models_meeting_meeting_proto_init() }
@@ -334,7 +496,7 @@ func file_models_meeting_meeting_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_models_meeting_meeting_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

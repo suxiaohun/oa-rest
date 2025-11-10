@@ -27,6 +27,9 @@ message Message{
   // 文件分享的发送人
   //@inject_tag: xorm:"varchar(64) notnull" form:"sender"  search:"eq"
   string sender = 10;
+  // task的type，用于消息的特殊处理
+  //@inject_tag: xorm:"int" form:"refType"
+  int64 refType = 11;
 
   //创建时间
   //@inject_tag: xorm:"varchar(32) notnull created"

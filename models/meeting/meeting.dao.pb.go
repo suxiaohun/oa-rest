@@ -87,3 +87,81 @@ func (x *Meeting) delete(c *gin.Context) error {
 	}
 	return nil
 }
+
+func (x *MeetingAttachment) add(c *gin.Context) error {
+	_, err := db.Insert(x)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "MeetingAttachment", err)
+	}
+	return nil
+}
+
+func (x *MeetingAttachment) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "MeetingAttachment", err)
+	}
+	if !has {
+		return fmt.Errorf("%s not found", "MeetingAttachment")
+	}
+	return nil
+}
+
+func (x *MeetingAttachment) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+	if x.MeetingId != 0 {
+		cond = cond.And(builder.Eq{"meeting_id": x.MeetingId})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "MeetingAttachment", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from meeting_attachment"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "MeetingAttachment", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from meeting_attachment"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "MeetingAttachment", err)
+	}
+
+	return nil
+}
+
+func (x *MeetingAttachment) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
+	if err != nil {
+		return fmt.Errorf("Update %s failed: %v", "MeetingAttachment", err)
+	}
+	return nil
+}
+
+func (x *MeetingAttachment) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "MeetingAttachment", err)
+	}
+	return nil
+}
