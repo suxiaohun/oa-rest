@@ -12,7 +12,7 @@ message SettingUser{
   //@inject_tag: xorm:"varchar(64) notnull" form:"realName"
   string realName = 3 ;
 
-  // 状态：1制文 2发文 3收文 4管印章
+  // 状态：1制文 2发文 3收文 4管印章 5综合管理部的管理支部委员会会议议题提报会议的
   //@inject_tag: xorm:"int" form:"type"
   int64 type = 4;
   //@inject_tag: xorm:"varchar(100)" form:"string"

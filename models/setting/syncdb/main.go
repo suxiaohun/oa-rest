@@ -42,6 +42,7 @@ func initUser(db *xorm.Engine) {
 		{UserName: "sunpengran", RealName: "孙鹏然", Type: 2, TypeName: "发文"},
 		{UserName: "sunpengran", RealName: "孙鹏然", Type: 3, TypeName: "收文"},
 		{UserName: "liyezi", RealName: "李叶子", Type: 4, TypeName: "印章管理人"},
+		{UserName: "sudan", RealName: "苏丹", Type: 5, TypeName: "会议发起人"},
 	}
 	_, err := db.Insert(users)
 	if err != nil {
