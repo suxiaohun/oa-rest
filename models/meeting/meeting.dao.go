@@ -92,7 +92,7 @@ func (m *Meeting) validateFields() error {
 	}
 	// 验证该会议室是否存在同日期，同时间段的会议，否则不能创建
 	existMeetings := make([]*Meeting, 0)
-	err := common.DB.SQL("select * from meeting").Where("plan_date=? and location=? and status=1", m.PlanDate, m.Location).Find(&existMeetings)
+	err := common.DB.Where("plan_date=? and location=? and status=1", m.PlanDate, m.Location).Find(&existMeetings)
 	if err != nil {
 		return err
 	}
