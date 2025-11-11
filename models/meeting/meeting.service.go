@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"oa-rest/common"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -206,14 +207,14 @@ func updateMeetingWithMinutes(engine *xorm.Engine, meetingID int64, audioURL str
 
 	// 创建会议对象用于更新
 	meeting := &Meeting{
-		Id:                     meetingID,
-		AudioUrl:               audioURL,
-		MeetingMinutes:         response.MeetingMinutes,
-		AudioTranscript:        response.Transcript,
-		AudioProcessingTime:    response.ProcessingTime,
-		AudioDuration:          response.AudioDuration,
-		AudioProcessingMethod:  response.ProcessingMethod,
-		Status:                 2, // 将状态从1改为2（表示已生成会议纪要）
+		Id:                    meetingID,
+		AudioUrl:              audioURL,
+		MeetingMinutes:        response.MeetingMinutes,
+		AudioTranscript:       response.Transcript,
+		AudioProcessingTime:   response.ProcessingTime,
+		AudioDuration:         response.AudioDuration,
+		AudioProcessingMethod: response.ProcessingMethod,
+		Status:                2, // 将状态从1改为2（表示已生成会议纪要）
 	}
 
 	// 更新数据库
@@ -273,18 +274,75 @@ func GetMeetingMinutesHandler(c *gin.Context) {
 		"audio_transcript":      meeting.AudioTranscript,
 		"audio_processing_time": meeting.AudioProcessingTime,
 		"audio_duration":        meeting.AudioDuration,
-		"processing_method":    meeting.AudioProcessingMethod,
+		"processing_method":     meeting.AudioProcessingMethod,
 	}
 
 	res.Data = response
 	res.Format(c)
 }
+func uploadAudioHandler(c *gin.Context) {
+	var res common.Response
 
+	meetingId := c.PostForm("meetingId")
+	if meetingId == "" {
+		res.Format(c, fmt.Sprintf("meetingId不能为空"))
+	}
+
+	// 获取上传的文件
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	defer file.Close()
+
+	// 读取文件内容
+	buffer := make([]byte, header.Size)
+	_, err = file.Read(buffer)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	// 生成文件名（使用原文件名或自定义文件名）
+	customFileName := c.PostForm("fileName")
+	fileName := customFileName
+	if fileName == "" {
+		fileName = header.Filename
+	}
+
+	// 可以指定路径前缀
+	prefix := c.PostForm("prefix")
+	if prefix != "" {
+		// 确保prefix以/结尾
+		if !strings.HasSuffix(prefix, "/") {
+			prefix += "/"
+		}
+		fileName = prefix + fileName
+	}
+
+	// 如果是音频文件，使用专门的音频上传方法 对于音频文件，需要先保存到临时文件再上传
+	_, err = common.UploadMeeting(fileName, buffer, "audio/mpeg")
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	// 同时还要更新meeting状态，防止重复刷新
+	_, err = common.DB.Exec("update meeting set status=2 where id=?", meetingId)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/meeting/newMeeting", newMeetingHandler)
 	group.GET("/meeting/list", meetingListHandler)
 	group.GET("/meeting/pending", pendingMeetingListHandler)
 	// 注册会议纪要相关路由
+	group.POST("/meeting/uploadAudio", uploadAudioHandler)
 	group.POST("/meeting/minutes/generate", GenerateMinutesHandler)
 	group.GET("/meeting/minutes/get", GetMeetingMinutesHandler)
 }
