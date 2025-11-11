@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"oa-rest/common"
+	"oa-rest/config"
 	"path/filepath"
 	"strings"
 
@@ -357,7 +358,7 @@ func getDocumentsFromDynamicBucket(bucketName, prefix string) ([]DocumentInfo, e
 			Size:         object.Size,
 			LastModified: object.LastModified.Format("2006-01-02 15:04:05"),
 			ContentType:  getContentTypeFromKey(object.Key),
-			URL:          fmt.Sprintf("https://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, object.Key),
+			URL:          fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, bucketName, object.Key),
 		})
 	}
 
