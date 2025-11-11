@@ -282,14 +282,14 @@ func (p *approveParam) saveFlag1() error {
 						specName := ""
 						get, err := session.SQL("select user_name from setting_user where type=5").Get(&specName)
 						if !get || err != nil || specName == "" {
-							return nil, errors.New(fmt.Sprintf("请先设置制文人员：%s", err.Error()))
+							return nil, errors.New(fmt.Sprintf("请先设置会长意见执行人员：%s", err.Error()))
 						}
 
 						msgs := []*message.Message{
 							{
 								Receiver: specName,
 								Status:   1,
-								Type:     12,
+								Type:     13,
 								RefId:    p.TaskId,
 								RefName:  tk.Title,
 								Priority: 1,

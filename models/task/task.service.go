@@ -35,7 +35,7 @@ func newTaskHandler(c *gin.Context) {
 	case 1: // 发文，普通流程
 		err = req.SavTask(c)
 	case 2: // 收文
-		if req.Item.FileTitle == "" || req.Item.FileNumber == "" || req.Item.FileDept == "" || req.Item.FileDate == "" || len(req.AttachmentList) == 0 {
+		if req.Item.FileTitle == "" || req.Item.FileDept == "" || req.Item.FileDate == "" || len(req.AttachmentList) == 0 {
 			res.Format(c, "params error")
 			return
 		}
