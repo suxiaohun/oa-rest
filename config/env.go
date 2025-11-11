@@ -14,11 +14,12 @@ var (
 	PGPasswd string
 	PGDb     string
 
-	MinioEndpoint  string
-	MinioAccessKey string
-	MinioSecretKey string
-	MinioBucket    string
-	MinioUseSSL    bool
+	MinioEndpoint     string
+	MinioEndpointHost string
+	MinioAccessKey    string
+	MinioSecretKey    string
+	MinioBucket       string
+	MinioUseSSL       bool
 
 	AIUrl string
 
@@ -33,7 +34,7 @@ func InitEnv() {
 		panic("pg db相关环境变量未设置")
 	}
 
-	if os.Getenv("MINIO_ENDPOINT") == "" || os.Getenv("MINIO_ACCESSKEY") == "" || os.Getenv("MINIO_SECRETKEY") == "" || os.Getenv("MINIO_BUCKET") == "" || os.Getenv("MINIO_USESSL") == "" {
+	if os.Getenv("MINIO_ENDPOINT") == "" || os.Getenv("MINIO_ENDPOINT_HOST") == "" || os.Getenv("MINIO_ACCESSKEY") == "" || os.Getenv("MINIO_SECRETKEY") == "" || os.Getenv("MINIO_BUCKET") == "" || os.Getenv("MINIO_USESSL") == "" {
 		panic("minio 相关环境变量未设置")
 	}
 
@@ -48,6 +49,7 @@ func InitEnv() {
 	PGDb = os.Getenv("PG_DB")
 
 	MinioEndpoint = os.Getenv("MINIO_ENDPOINT")
+	MinioEndpointHost = os.Getenv("MINIO_ENDPOINT_HOST")
 	MinioAccessKey = os.Getenv("MINIO_ACCESSKEY")
 	MinioSecretKey = os.Getenv("MINIO_SECRETKEY")
 	MinioBucket = os.Getenv("MINIO_BUCKET")

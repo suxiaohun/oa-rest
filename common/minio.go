@@ -172,7 +172,7 @@ func (m *minioClient) UploadFromFileHeader(ctx context.Context, bucketName strin
 	}
 
 	// 4. 返回文件URL（根据你的MinIO配置可能需要调整）
-	fileURL := fmt.Sprintf("https://%s/%s/%s", config.MinioEndpoint, bucketName, objectName)
+	fileURL := fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, bucketName, objectName)
 	return fileURL, nil
 }
 
@@ -203,7 +203,7 @@ func (m *minioClient) UploadBytesFromMemory(objectName string, data []byte, cont
 
 	log.Printf("Successfully uploaded %s to %s, ETag: %s\n", objectName, m.bucket, info.ETag)
 	// 根据你的 MinIO 配置，返回文件 URL
-	return fmt.Sprintf("https://%s/%s/%s", m.Client.EndpointURL().Host, m.bucket, objectName), nil
+	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, m.bucket, objectName), nil
 }
 
 // DownloadFile 下载文件
@@ -319,7 +319,7 @@ func (m *minioClient) SetBucketPublic(bucketName string) error {
 
 // 生成简洁的永久URL
 func (m *minioClient) GeneratePermanentURL(objectName string) string {
-	return fmt.Sprintf("https://%s/%s/%s", m.Client.EndpointURL(), m.bucket, objectName)
+	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, m.bucket, objectName)
 }
 
 func InitMinioClient() {
@@ -631,5 +631,5 @@ func UploadToDynamicBucket(bucketName string, objectName string, data []byte, co
 	log.Printf("Successfully uploaded %s to bucket %s, ETag: %s\n", objectName, bucketName, info.ETag)
 
 	// 根据MinIO配置，返回文件URL
-	return fmt.Sprintf("https://%s/%s/%s", tempClient.Client.EndpointURL().Host, bucketName, objectName), nil
+	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, bucketName, objectName), nil
 }
