@@ -51,10 +51,10 @@ func initUser(db *xorm.Engine) {
 }
 func initOrgDir(db *xorm.Engine) {
 	users := []*setting.SettingOrg{
-		{UserName: "dongxiaoyan", RealName: "董晓燕", OrgId: 4},
+		{UserName: "sudan", RealName: "苏丹", OrgId: 4},
 		{UserName: "sunshilei", RealName: "孙士磊", OrgId: 5},
 		{UserName: "xiangbin", RealName: "相彬", OrgId: 6},
-		{UserName: "xuxiaohui", RealName: "徐晓辉", OrgId: 7},
+		{UserName: "xiejing", RealName: "谢静", OrgId: 7},
 		{UserName: "yuanqingxia", RealName: "袁庆霞", OrgId: 8},
 		{UserName: "zhurui", RealName: "朱睿", OrgId: 9},
 	}
