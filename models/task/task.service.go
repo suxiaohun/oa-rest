@@ -67,10 +67,11 @@ type approveParam struct {
 	Item    approveNodeItem `json:"item"`
 }
 type approveNodeItem struct {
-	Id      int64  `json:"id"`
-	Name    string `json:"name"`
-	Reason  string `json:"reason"`
-	Comment string `json:"comment"`
+	Id       int64  `json:"id"`
+	Name     string `json:"name"`
+	Username string `json:"username"`
+	Reason   string `json:"reason"`
+	Comment  string `json:"comment"`
 }
 
 func approveTaskHandler(c *gin.Context) {

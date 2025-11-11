@@ -212,6 +212,38 @@ func (p *approveParam) saveFlag1() error {
 				if err != nil {
 					return nil, err
 				}
+				// 3.2 如果当前节点是会长，那么要将给综合部的所有人发消息
+				huizhangName := ""
+				_, err := session.SQL("select t2.user_name from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id = (select id from us_organization where code='fuhuizhang') limit 1").Get(&huizhangName)
+				if err != nil {
+					return nil, err
+				}
+				if p.Item.Username == huizhangName {
+					// 获取综合部的人员列表
+					zonghebuNames := make([]string, 0)
+					err = session.SQL("select t2.user_name from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id = 4").Find(&zonghebuNames)
+					if err != nil {
+						return nil, err
+					}
+					msgs := make([]*message.Message, 0)
+					for _, name := range zonghebuNames {
+						msg := &message.Message{
+							RefId:    tk.Id,
+							RefName:  tk.Title,
+							RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
+							Receiver: name,
+							Status:   1,
+							Type:     14,
+							Sender:   "系统",
+							RefType:  tk.Type,
+						}
+						msgs = append(msgs, msg)
+					}
+					_, err := session.Insert(msgs)
+					if err != nil {
+						return nil, err
+					}
+				}
 			} else {
 				log.Warn("=====222====no get===")
 				// 需要判定该task是否有未确认的督办
