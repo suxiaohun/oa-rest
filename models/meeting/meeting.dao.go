@@ -171,6 +171,8 @@ func getPendingMeetingList(c *gin.Context) (meetings []*Meeting, err error) {
 		if err = common.DB.SQL("select * from meeting_attachment where meeting_id=?", mt.Id).Find(&mt.AttachmentList); err != nil {
 			return
 		}
+		// 填充realNames
+		mt.RealName = getRealNamesByUsernames(mt.Attendee)
 	}
 
 	if username == "robot" {
