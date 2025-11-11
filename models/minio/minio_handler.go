@@ -15,19 +15,18 @@ import (
 
 // BucketInfo bucket信息
 type BucketInfo struct {
-	Name     string `json:"name"`
-	FileCount int   `json:"fileCount"`
+	Name      string `json:"name"`
+	FileCount int    `json:"fileCount"`
 }
 
 // DocumentInfo 文档信息
 type DocumentInfo struct {
-	Name         string  `json:"name"`
-	Size         int64   `json:"size"`
-	LastModified string  `json:"lastModified"`
-	URL          string  `json:"url"`
-	ContentType  string  `json:"contentType"`
+	Name         string `json:"name"`
+	Size         int64  `json:"size"`
+	LastModified string `json:"lastModified"`
+	URL          string `json:"url"`
+	ContentType  string `json:"contentType"`
 }
-
 
 // ListBucketsHandler 获取所有bucket列表
 func ListBucketsHandler(c *gin.Context) {
@@ -117,8 +116,8 @@ func GetBucketDocumentsHandler(c *gin.Context) {
 		"code":    200,
 		"message": "获取文档列表成功",
 		"data": gin.H{
-			"bucket": bucketName,
-			"prefix": prefix,
+			"bucket":    bucketName,
+			"prefix":    prefix,
 			"documents": objects,
 		},
 	})
@@ -142,7 +141,7 @@ func DownloadDocumentHandler(c *gin.Context) {
 		data, err = common.DownloadMeeting(objectName)
 	default:
 		// 对于动态bucket（如user-001, user_001等），使用通用MinIO客户端
-		url := fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
+		url := fmt.Sprintf("https://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
 		data, err = common.MinioClient.DownloadFileBytes(url)
 	}
 
@@ -177,7 +176,7 @@ func GetDocumentURLHandler(c *gin.Context) {
 		url = common.GenerateMeetingURL(objectName)
 	default:
 		// 对于动态bucket（如user-001, user_001等），生成通用URL
-		url = fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
+		url = fmt.Sprintf("https://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, objectName)
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -232,7 +231,9 @@ func getCountFromBucket(client interface{}) int {
 
 	// 使用反射或类型断言来调用ListObjects方法
 	switch c := client.(type) {
-	case interface{ ListObjects(string) ([]minio.ObjectInfo, error) }:
+	case interface {
+		ListObjects(string) ([]minio.ObjectInfo, error)
+	}:
 		objects, err := c.ListObjects("")
 		if err != nil {
 			return 0
@@ -252,7 +253,9 @@ func getDocumentsFromBucket(client interface{}, prefix string) ([]DocumentInfo, 
 	var err error
 
 	switch c := client.(type) {
-	case interface{ ListObjects(string) ([]minio.ObjectInfo, error) }:
+	case interface {
+		ListObjects(string) ([]minio.ObjectInfo, error)
+	}:
 		objects, err = c.ListObjects(prefix)
 	}
 
@@ -354,7 +357,7 @@ func getDocumentsFromDynamicBucket(bucketName, prefix string) ([]DocumentInfo, e
 			Size:         object.Size,
 			LastModified: object.LastModified.Format("2006-01-02 15:04:05"),
 			ContentType:  getContentTypeFromKey(object.Key),
-			URL:          fmt.Sprintf("http://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, object.Key),
+			URL:          fmt.Sprintf("https://%s/%s/%s", common.MinioClient.Client.EndpointURL().Host, bucketName, object.Key),
 		})
 	}
 

@@ -63,7 +63,7 @@ func CreateBucketHandler(c *gin.Context) {
 		"data": gin.H{
 			"bucketName": req.BucketName,
 			"public":     req.Public,
-			"endpoint":   "http://" + config.MinioEndpoint + "/" + req.BucketName,
+			"endpoint":   "https://" + config.MinioEndpoint + "/" + req.BucketName,
 		},
 	})
 }
