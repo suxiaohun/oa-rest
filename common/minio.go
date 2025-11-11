@@ -3,9 +3,11 @@ package common
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"fmt"
 	"io"
 	"mime/multipart"
+	"net/http"
 	"net/url"
 	"oa-rest/config"
 	"strings"
@@ -33,9 +35,15 @@ var OfficialDocumentClient *minioClient // 公文专用bucket客户端
 // newMinioClient 创建MinIO客户端
 func newMinioClient(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*minioClient, error) {
 	// 初始化MinIO客户端
+	customTransport := http.DefaultTransport.(*http.Transport).Clone()
+	customTransport.TLSClientConfig = &tls.Config{
+		InsecureSkipVerify: true, // 跳过证书验证
+	}
+
 	Client, err := minio.New(endpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
-		Secure: useSSL,
+		Creds:     credentials.NewStaticV4(accessKey, secretKey, ""),
+		Secure:    useSSL,
+		Transport: customTransport,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("创建MinIO客户端失败: %v", err)
