@@ -88,6 +88,8 @@ func main() {
 	sharefile.Newsharefile(db).RegisterRoutes(apiV1)
 	// user
 	user.Newuser(db).RegisterRoutes(apiV1)
+	// meeting
+	meeting.Newmeeting(db).RegisterRoutes(apiV1)
 
 	// 本地查询服务
 	apiV1.POST("/local/query", local.LocalQueryHandler)
