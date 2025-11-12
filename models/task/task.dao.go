@@ -770,36 +770,56 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 		return nil, err
 	}
 
-	if len(t.NodeList) == 6 {
-		// 第二级是综合管理部主任的拟办意见
-		node2 := t.NodeList[1]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 limit 1", node2.Id).Get(&res.DirRemark)
+	// 遍历一次nodeList（拿到所有的item信息），获取这些特殊人员做成map，通过item的username进行判定是否关联上
+	type roleInfo struct {
+		UserName string
+		RealName string
+		OrgId    int64
+	}
+	ris := make([]*roleInfo, 0)
+	// 先获取领导层
+	err = common.DB.SQL("select t2.user_name,t2.real_name,t1.org_id from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id<4").Find(&ris)
+	if err != nil {
+		return nil, err
+	}
+
+	var zonghebuRi roleInfo
+	// 获取综合部主任
+	_, err = common.DB.SQL("select user_name,real_name,org_id from setting_org where org_id=4").Get(&zonghebuRi)
+	if err != nil {
+		return nil, err
+	}
+	ris = append(ris, &zonghebuRi)
+
+	roleMap := make(map[string]int64)
+	for _, ri := range ris {
+		roleMap[ri.UserName] = ri.OrgId
+	}
+
+	remarkInfoArr := make([]remarkInfo, 0)
+	for i, node := range t.NodeList {
+		if i == 0 {
+			continue
+		}
+		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2", node.Id).Find(&remarkInfoArr)
 		if err != nil {
 			return nil, err
 		}
-		// 第三级表示专职副会长
-		node3 := t.NodeList[2]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2  limit 1", node3.Id).Get(&res.VPRemark)
-		if err != nil {
-			return nil, err
-		}
-		// 第四级表示秘书长
-		node4 := t.NodeList[3]
-		_, err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2  limit 1", node4.Id).Get(&res.SGRemark)
-		if err != nil {
-			return nil, err
-		}
-		// 第五级表示分管副秘书长
-		node5 := t.NodeList[4]
-		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 ", node5.Id).Find(&res.DSGRemark)
-		if err != nil {
-			return nil, err
-		}
-		// 第六级表示承办部门
-		node6 := t.NodeList[5]
-		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2 ", node6.Id).Find(&res.Result)
-		if err != nil {
-			return nil, err
+	}
+
+	for _, info := range remarkInfoArr {
+		if v, ok := roleMap[info.Username]; ok {
+			if v == 1 {
+				res.VPRemark = info //获取副会长的意见
+			} else if v == 2 {
+				res.SGRemark = info
+			} else if v == 3 {
+				res.DSGRemark = append(res.DSGRemark, info)
+			} else if v == 4 {
+				res.DirRemark = info
+			} else {
+				res.Result = append(res.Result, info)
+			}
 		}
 	}
 
