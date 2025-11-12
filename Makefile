@@ -103,6 +103,13 @@ scp: image2
 	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
 	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
 
+scp2: image2
+	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
+	@scp ${MODULE}-${TAG}.tar root@192.168.0.201:/home/devops/images
+	@ssh root@192.168.0.201 "docker load -i /home/devops/images/${MODULE}-${TAG}.tar"
+	@ssh root@192.168.0.201 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
+	@ssh root@192.168.0.201 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
+
 
 scp51: image2
 	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
