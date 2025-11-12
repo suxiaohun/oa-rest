@@ -337,6 +337,27 @@ func uploadAudioHandler(c *gin.Context) {
 
 	res.Format(c)
 }
+
+func (x *meeting) deleteMeetingHandler(c *gin.Context) {
+	var res common.Response
+	var obj Meeting
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.deleteNew(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/meeting/newMeeting", newMeetingHandler)
 	group.GET("/meeting/list", meetingListHandler)

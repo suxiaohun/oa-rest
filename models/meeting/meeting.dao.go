@@ -239,3 +239,23 @@ func getRealNamesByUsernames(usernames []string) []string {
 
 	return realNames
 }
+
+func (x *Meeting) deleteNew(c *gin.Context) error {
+	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := session.ID(x.Id).Delete(x)
+		if err != nil {
+			return nil, err
+		}
+		// 同时删除会议相关的推送消息
+		_, err = session.Exec("delete from message where ref_id=?", x.Id)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "Meeting", err)
+	}
+	return nil
+}
