@@ -682,7 +682,7 @@ func getTaskInfoForPrint(id int64) (interface{}, error) {
 }
 func (t *Task) getTaskInfoForPrint1() (*taskInfoForPrint, error) {
 	var res taskInfoForPrint
-	// todo 缓急和密级现在也没有，有需要再加
+	// 默认缓急和密级
 	res.UrgentLevel = "平急"
 	res.ClassificationLevel = "普通"
 
@@ -704,39 +704,42 @@ func (t *Task) getTaskInfoForPrint1() (*taskInfoForPrint, error) {
 	}
 	res.CreatorOrg = oInfo.OrgName
 
+	// 查询node信息，然后进行拆分
+	if err := common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+
+	ris := make([]*roleInfo, 0)
+	// 先获取领导层
+	err = common.DB.SQL("select t2.user_name,t2.real_name,t1.org_id from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id<4").Find(&ris)
+	if err != nil {
+		return nil, err
+	}
+	for _, info := range ris {
+		if info.OrgId == 1 {
+			res.VP = info.UserName
+		} else if info.OrgId == 2 {
+			res.SG = info.UserName
+		} else if info.OrgId == 3 {
+			res.DSG = info.UserName
+		}
+	}
+
 	// 查询该部门的部门主任name
 	_, err = common.DB.SQL("select user_name from setting_org where org_id=? limit 1", oInfo.OrgId).Get(&res.CreatorOrgDirector)
 	if err != nil {
 		return nil, err
 	}
 
-	// 查询node信息，然后进行拆分
-	if err := common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
-		return nil, err
+	roleMap := make(map[string]int64)
+	for _, ri := range ris {
+		roleMap[ri.UserName] = ri.OrgId
 	}
 
-	if len(t.NodeList) == 5 {
+	if len(t.NodeList) > 2 {
 		// 查询部门会签列表，第二级node表示部门主任+平行部门，从中去除部门主任，剩下的就是部门会签
 		node2 := t.NodeList[1]
 		err = common.DB.SQL("select username from task_node_item where node_id = ? and username != ?", node2.Id, res.CreatorOrgDirector).Find(&res.OtherOrgDirectors)
-		if err != nil {
-			return nil, err
-		}
-		// 第三级表示分管副秘书长
-		node3 := t.NodeList[2]
-		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node3.Id).Get(&res.DSG)
-		if err != nil {
-			return nil, err
-		}
-		// 第四级表示秘书长
-		node4 := t.NodeList[3]
-		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node4.Id).Get(&res.SG)
-		if err != nil {
-			return nil, err
-		}
-		// 第五级表示专职副会长
-		node5 := t.NodeList[4]
-		_, err = common.DB.SQL("select username from task_node_item where node_id = ?", node5.Id).Get(&res.VP)
 		if err != nil {
 			return nil, err
 		}
@@ -744,6 +747,13 @@ func (t *Task) getTaskInfoForPrint1() (*taskInfoForPrint, error) {
 
 	return &res, nil
 }
+
+type roleInfo struct {
+	UserName string
+	RealName string
+	OrgId    int64
+}
+
 func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 	var res taskInfoForPrint2
 	res.ClassificationLevel = "普通"
@@ -771,11 +781,6 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 	}
 
 	// 遍历一次nodeList（拿到所有的item信息），获取这些特殊人员做成map，通过item的username进行判定是否关联上
-	type roleInfo struct {
-		UserName string
-		RealName string
-		OrgId    int64
-	}
 	ris := make([]*roleInfo, 0)
 	// 先获取领导层
 	err = common.DB.SQL("select t2.user_name,t2.real_name,t1.org_id from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id<4").Find(&ris)
