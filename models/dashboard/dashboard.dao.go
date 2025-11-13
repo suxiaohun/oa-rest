@@ -23,7 +23,7 @@ func getMessagesByReceiverCount(username string) (count int64, err error) {
 func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 	// 1.需要当前登录用户审批的tasks
 	var tasks1 []*task.Task
-	if err = common.DB.SQL("select * from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) ORDER BY CASE WHEN end_time IS NULL OR end_time = '' THEN 9999999999 ELSE ABS(EXTRACT(EPOCH FROM (end_time::timestamp - CURRENT_TIMESTAMP))) END ASC", username).Find(&tasks1); err != nil {
+	if err = common.DB.SQL("select * from task where id in (select t1.task_id  from task_node_item t1 left join task_node t2 on t1.node_id= t2.id  where t1.username = ? and t1.status = 1 and t2.status=2) and operator !=? ORDER BY CASE WHEN end_time IS NULL OR end_time = '' THEN 9999999999 ELSE ABS(EXTRACT(EPOCH FROM (end_time::timestamp - CURRENT_TIMESTAMP))) END ASC", username, username).Find(&tasks1); err != nil {
 		return
 	}
 
@@ -33,33 +33,42 @@ func getTasksByReceiver(username string) (tasks []*task.Task, err error) {
 		return
 	}
 	tasks = append(tasks, tasks1...)
-	// 遍历 tasks2，如果不在 tasks1 里，就加入
-	for _, t2 := range tasks2 {
-		found := false
-		for _, t1 := range tasks1 {
-			if t1.Id == t2.Id {
-				found = true
-				break
-			}
-		}
-		if !found {
-			tasks = append(tasks, t2)
-		}
+	tasks = append(tasks, tasks2...)
+
+	nodeMap := make(map[int64][]*task.TaskNode)
+	itemMap := make(map[int64][]*task.TaskNodeItem)
+	taskIds := make([]int64, 0)
+	for _, tt := range tasks {
+		taskIds = append(taskIds, tt.Id)
+		nodeMap[tt.Id] = make([]*task.TaskNode, 0)
+	}
+
+	// todo 不能走sql，查询次数太多，在程序里进行遍历
+	nodeList := make([]*task.TaskNode, 0)
+
+	itemList := make([]*task.TaskNodeItem, 0)
+	if err = common.DB.In("task_id", taskIds).Asc("id").Find(&nodeList); err != nil {
+		return nil, err
+	}
+	if err = common.DB.In("task_id", taskIds).Find(&itemList); err != nil {
+		return nil, err
+	}
+
+	for _, n := range nodeList {
+		nodeMap[n.TaskId] = append(nodeMap[n.TaskId], n)
+		itemMap[n.Id] = make([]*task.TaskNodeItem, 0)
+	}
+	for _, i := range itemList {
+		itemMap[i.NodeId] = append(itemMap[i.NodeId], i)
+	}
+
+	for _, n := range nodeList {
+		n.ItemList = itemMap[n.Id]
 	}
 
 	for _, t := range tasks {
-		// 查询模板节点列表
-		if err := common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
-			return nil, err
-		}
-		// 查询每个节点的审批人
-		for _, node := range t.NodeList {
-			if err := common.DB.Where("node_id = ?", node.Id).Find(&node.ItemList); err != nil {
-				return nil, err
-			}
-		}
+		t.NodeList = nodeMap[t.Id]
 	}
-
 	return
 }
 

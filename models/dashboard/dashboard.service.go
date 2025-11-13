@@ -2,7 +2,6 @@ package dashboard
 
 import (
 	"github.com/gin-gonic/gin"
-	log "github.com/sirupsen/logrus"
 	"oa-rest/common"
 )
 
@@ -33,7 +32,6 @@ func getImportantListHandler(c *gin.Context) {
 		res.Format(c, err.Error())
 		return
 	}
-	log.Error(len(tasks), tasks)
 
 	respData := map[string]interface{}{
 		"taskCount": len(tasks),

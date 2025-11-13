@@ -957,6 +957,7 @@ func (s *user) GetUsOrganizationListHandler(c *gin.Context) {
 type Info struct {
 	UserName string
 	RealName string
+	OrgId    int64
 }
 
 type OrgInfo struct {
@@ -974,15 +975,22 @@ func GetUserOrgListHandler(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"Code": 1, "Msg": err.Error()})
 		return
 	}
-
-	for _, org := range orgs {
-		org.Users = make([]*Info, 0)
-		err = common.DB.SQL("SELECT t2.user_name,t2.real_name from us_user_organization t1 LEFT JOIN us_user t2 on t1.user_id = t2.user_name WHERE t1.org_id = ?", org.Id).Find(&org.Users)
-		if err != nil {
-			log.Println("GetUserOrgListHandler users: ", err.Error())
-			c.JSON(http.StatusInternalServerError, gin.H{"Code": 1, "Msg": err.Error()})
-			return
-		}
+	users := make([]*Info, 0)
+	err = common.DB.SQL("SELECT t1.org_id,t2.user_name,t2.real_name from us_user_organization t1 LEFT JOIN us_user t2 on t1.user_id = t2.user_name").Find(&users)
+	if err != nil {
+		log.Println("GetUserOrgListHandler users: ", err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"Code": 1, "Msg": err.Error()})
+		return
+	}
+	orgMap := make(map[int64][]*Info)
+	for _, v := range orgs {
+		orgMap[v.Id] = make([]*Info, 0)
+	}
+	for _, v := range users {
+		orgMap[v.OrgId] = append(orgMap[v.OrgId], v)
+	}
+	for _, v := range orgs {
+		v.Users = orgMap[v.Id]
 	}
 
 	c.JSON(http.StatusOK, gin.H{"Code": 0, "Data": orgs, "Msg": "成功"})
