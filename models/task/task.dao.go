@@ -1241,6 +1241,59 @@ func (x *Task) listProcess(c *gin.Context) error {
 	return nil
 }
 
+func (x *Task) listMine(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+	if x.Title != "" {
+		cond = cond.And(builder.Like{"t1.title", x.Title})
+	}
+	if x.Type != 0 {
+		cond = cond.And(builder.Eq{"t1.type": x.Type})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"t1.status": x.Status})
+	}
+
+	cond = cond.And(builder.Eq{"t1.operator": x.Operator})
+	cond = cond.And(builder.Eq{"t2.username": x.Operator})
+
+	whereClause := " where 1=1 "
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "Task", err)
+		}
+		whereClause += " and " + _sql
+	}
+
+	_, err = db.SQL("select count(DISTINCT t1.id) from task t1 left join task_node_item t2 on t1.id = t2.task_id"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "Task", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select t1.* from task t1 left join task_node_item t2 on t1.id = t2.task_id"+whereClause+" order by t1.id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "Task", err)
+	}
+
+	return nil
+}
+
 func (x *TaskSupervision) addNew(c *gin.Context) error {
 	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
 		_, err := session.Insert(x)

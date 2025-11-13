@@ -549,6 +549,23 @@ func (x *Task) listTaskProcessHandler(c *gin.Context) {
 	res.Data = obj
 	res.Format(c)
 }
+func (x *Task) listTaskMineHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(Task)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listMine(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
 
 func (x *task) addTaskSupervisionHandler(c *gin.Context) {
 	var res common.Response
@@ -598,6 +615,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 
 	group.GET("/task/listTaskSend", t.listTaskSendHandler)
 	group.GET("/task/listTaskProcess", t.listTaskProcessHandler)
+	group.GET("/task/listTaskMine", t.listTaskMineHandler)
 	group.POST("/task/newTask", newTaskHandler)
 	group.POST("/task/approveTask", approveTaskHandler)
 	group.POST("/task/updateTask", updateTaskHandler)
