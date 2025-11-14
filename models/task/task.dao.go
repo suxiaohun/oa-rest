@@ -136,7 +136,7 @@ func (x *Task) rebuildColumn() {
 	} else if x.Type == 4 {
 		x.Title = fmt.Sprintf("%s: %s %.0f天", typeName, data["leaveType"], data["days"])
 	} else if x.Type == 5 {
-		x.Title = fmt.Sprintf("%s：%s %.0f天", typeName, data["reason"], data["days"])
+		x.Title = fmt.Sprintf("%s: %s %.0f天", typeName, data["reason"], data["days"])
 	} else if x.Type == 6 {
 		x.Title = fmt.Sprintf("%s: %s", typeName, data["matters"])
 	} else if x.Type == 7 {
@@ -914,7 +914,7 @@ func (x *Task) savTaskForIncoming(c *gin.Context) error {
 		}
 
 		// new 更新下task的title，方便标识
-		newTitle := fmt.Sprintf("收文任务（2025）第%d号", number)
+		newTitle := fmt.Sprintf("收文第%d号 %s", number, x.Item.FileTitle)
 		_, err = session.Exec("update task set title = ? where id = ?", newTitle, x.Id)
 		if err != nil {
 			return nil, err
