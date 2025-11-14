@@ -1286,7 +1286,7 @@ func (x *Task) listMine(c *gin.Context) error {
 		pageSql = " limit ? offset ?"
 		args = append(args, x.PageSize, offset)
 	}
-	err = db.SQL("select t1.* from task t1 left join task_node_item t2 on t1.id = t2.task_id"+whereClause+" order by t1.id desc"+pageSql, args...).Find(&x.List)
+	err = db.SQL("select distinct t1.* from task t1 left join task_node_item t2 on t1.id = t2.task_id"+whereClause+" order by t1.id desc"+pageSql, args...).Find(&x.List)
 	if err != nil {
 		return fmt.Errorf("Get all %s failed: %v", "Task", err)
 	}
