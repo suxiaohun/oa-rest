@@ -42,7 +42,15 @@ func (x *Meeting) list(c *gin.Context) error {
 	offset := (x.PageNum - 1) * x.PageSize
 
 	cond := builder.NewCond()
-
+	if x.Title != "" {
+		cond = cond.And(builder.Like{"title", x.Title})
+	}
+	if x.PlanDate != "" {
+		cond = cond.And(builder.Eq{"plan_date": x.PlanDate})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"status": x.Status})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""

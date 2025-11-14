@@ -6,7 +6,7 @@ option go_package = "./meeting";
 message Meeting{
   //@inject_tag: xorm:"pk autoincr notnull" form:"id"
   int64 id = 1 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"name"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"title"  search:"like"
   string title = 2 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"promoter"
   string promoter = 3 ;
@@ -14,37 +14,29 @@ message Meeting{
   repeated string attendee = 4 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"location"
   string location = 5 ;
-  //@inject_tag: xorm:"varchar(64) notnull" form:"planDate"
+  //@inject_tag: xorm:"varchar(64) notnull" form:"planDate"  search:"eq"
   string planDate = 6 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"startTime"
   string startTime = 7 ;
   //@inject_tag: xorm:"varchar(64) notnull" form:"endTime"
   string endTime = 8 ;
   // 状态：1pending 2进行中 3已结束
-  //@inject_tag: xorm:"int" form:"status"
+  //@inject_tag: xorm:"int" form:"status"  search:"eq"
   int64 status = 9 ;
   //@inject_tag: xorm:"text" form:"description"
   string description = 10 ;
   //@inject_tag: xorm:"string[] 'real_name'" form:"realName"
   repeated string realName = 11 ;
 
-  //@inject_tag: xorm:"varchar(512)" form:"audioUrl"
+  // 录音url
+  //@inject_tag: xorm:"text" form:"audioUrl"
   string audioUrl = 12 ;
-
-  //@inject_tag: xorm:"text" form:"meetingMinutes"
-  string meetingMinutes = 13 ;
-
-  //@inject_tag: xorm:"text" form:"audioTranscript"
-  string audioTranscript = 14 ;
-
-  //@inject_tag: xorm:"double" form:"audioProcessingTime"
-  double audioProcessingTime = 15 ;
-
-  //@inject_tag: xorm:"double" form:"audioDuration"
-  double audioDuration = 16 ;
-
-  //@inject_tag: xorm:"varchar(64)" form:"audioProcessingMethod"
-  string audioProcessingMethod = 17 ;
+  // 录音转文字url
+  //@inject_tag: xorm:"text" form:"textUrl"
+  string textUrl = 13 ;
+  // 会议纪要url
+  //@inject_tag: xorm:"text" form:"minutesUrl"
+  string minutesUrl = 14 ;
 
   //@inject_tag: xorm:"-"
   repeated MeetingAttachment attachmentList = 18;

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"oa-rest/config"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -60,6 +61,19 @@ func (m *minioClient) UploadFile(objectName, filePath string) error {
 	// 上传文件
 	info, err := m.Client.FPutObject(context.Background(), m.bucket, objectName, filePath, minio.PutObjectOptions{
 		ContentType: "application/octet-stream",
+	})
+	if err != nil {
+		return fmt.Errorf("上传文件失败: %v", err)
+	}
+
+	fmt.Printf("文件上传成功: %s (大小: %d bytes)\n", objectName, info.Size)
+	return nil
+}
+
+func (m *minioClient) UploadFileFromPath(bucketName, objectName, filePath string) error {
+	// 上传文件
+	info, err := m.Client.FPutObject(context.Background(), bucketName, objectName, filePath, minio.PutObjectOptions{
+		ContentType: getContentTypeFromFileName(objectName),
 	})
 	if err != nil {
 		return fmt.Errorf("上传文件失败: %v", err)
@@ -320,6 +334,10 @@ func (m *minioClient) SetBucketPublic(bucketName string) error {
 // 生成简洁的永久URL
 func (m *minioClient) GeneratePermanentURL(objectName string) string {
 	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, m.bucket, objectName)
+}
+
+func GenerateURL(bucketName, objectName string) string {
+	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, bucketName, objectName)
 }
 
 func InitMinioClient() {
@@ -632,4 +650,40 @@ func UploadToDynamicBucket(bucketName string, objectName string, data []byte, co
 
 	// 根据MinIO配置，返回文件URL
 	return fmt.Sprintf("https://%s/%s/%s", config.MinioEndpointHost, bucketName, objectName), nil
+}
+
+func getContentTypeFromFileName(fileName string) string {
+	ext := strings.ToLower(filepath.Ext(fileName))
+	switch ext {
+	case ".pdf":
+		return "application/pdf"
+	case ".doc", ".docx":
+		return "application/msword"
+	case ".xls", ".xlsx":
+		return "application/vnd.ms-excel"
+	case ".ppt", ".pptx":
+		return "application/vnd.ms-powerpoint"
+	case ".txt":
+		return "text/plain"
+	case ".md":
+		return "text/markdown"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".png":
+		return "image/png"
+	case ".gif":
+		return "image/gif"
+	case ".mp3":
+		return "audio/mpeg"
+	case ".wav":
+		return "audio/wav"
+	case ".m4a":
+		return "audio/mp4"
+	case ".mp4":
+		return "video/mp4"
+	case ".zip":
+		return "application/zip"
+	default:
+		return "application/octet-stream"
+	}
 }
