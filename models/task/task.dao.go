@@ -1262,8 +1262,10 @@ func (x *Task) listMine(c *gin.Context) error {
 		cond = cond.And(builder.Eq{"t1.status": x.Status})
 	}
 
-	cond = cond.And(builder.Eq{"t1.operator": x.Operator})
-	cond = cond.And(builder.Eq{"t2.username": x.Operator})
+	cond = cond.And(builder.Or(
+		builder.Eq{"t1.operator": x.Operator},
+		builder.Eq{"t2.username": x.Operator},
+	))
 
 	whereClause := " where 1=1 "
 	args := make([]interface{}, 0)
