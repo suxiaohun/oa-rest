@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"oa-rest/ai"
 	"oa-rest/common"
 	"oa-rest/models/message"
 	"oa-rest/models/user"
@@ -23,6 +24,17 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		m.Status = 1
+
+		username := c.GetString("username")
+		realName := c.GetString("realName")
+		if username == "" || realName == "" {
+			return nil, errors.New("no auth")
+		}
+		if m.Promoter == "" {
+			m.Promoter = realName
+		}
+		m.PromoterNo = username
+
 		// 1.保存会议
 		_, err := session.Insert(m)
 		if err != nil {
@@ -284,71 +296,14 @@ func (req *GenerateMinutesRequest) generateTextAndMinutes() error {
 		if mt.AudioUrl == "" {
 			return errors.New("该会议录音url为空！请手动指定录音url")
 		}
+		req.AudioURL = mt.AudioUrl
 	}
 
 	// todo 调用ai-nova来使用ai，至于用https还是grpc后边再验证
-	content := `**会议纪要**
-
-**会议主题**：济南市社会保险政策咨询问答记录
-**会议时间**：2024年6月XX日（具体时间根据录音推断）
-**会议形式**：热线咨询服务录音转录
-**记录人**：社保服务团队
-**会议地点**：济南市社会保险咨询热线（电话服务）
-
----
-
-### 一、会议背景
-本次会议为济南市社会保险咨询热线的典型服务记录，内容为市民就养老保险政策进行咨询，主要围绕养老保险的缴费规定及退休后待遇问题展开。
-
----
-
-### 二、主要讨论内容
-
-1. **咨询问题**
-   市民咨询济南市城镇职工养老保险的缴费相关事项，重点关注：
-   - 养老保险的缴费流程
-   - 退休后可享受的待遇
-
-2. **政策解答**
-   - **缴费要求**：济南市城镇职工养老保险需累计缴费满15年，达到法定退休年龄后，即可按月领取基本养老金。
-   - **养老金计算因素**：养老金金额与以下因素密切相关：
-     - 缴费年限
-     - 缴费基数（通常与个人工资水平挂钩）
-     - 济南市上年度社会平均工资水平
-   - 养老保险政策适用于城镇职工，具体执行以济南市人力资源和社会保障局发布的最新政策为准。
-
-3. **服务回应**
-   咨询员耐心解答并确认市民已理解相关政策，鼓励市民如有其他疑问可继续拨打热线咨询。
-
----
-
-### 三、结论与建议
-
-- 养老保险政策明确，缴费满15年并达到法定退休年龄是领取养老金的基本条件。
-- 养老金待遇与个人缴费情况密切相关，建议参保人员合理规划缴费年限和基数，以提升退休后生活质量。
-- 建议市民关注济南市人社局官网或拨打12333社保热线获取最新政策动态。
-
----
-
-### 四、行动项
-
-| 行动项 | 责任单位 | 完成时间 |
-|--------|----------|----------|
-| 整理并发布养老保险政策简明指南（含缴费年限、待遇计算说明） | 济南市人社局政策宣传科 | 2024年6月30日前 |
-| 在官网及服务热线中增加“养老保险常见问题”专题页面 | 社保服务信息平台 | 2024年7月10日前 |
-
----
-
-### 五、备注
-本次会议为服务性咨询记录，未涉及决策或会议决议，内容为政策解释与公众答疑，旨在提升市民对养老保险政策的了解与认知。
-
----
-
-**记录审核**：张伟（社保政策专员）
-**签发日期**：2024年6月XX日
-
----
-*本纪要仅用于内部政策宣传与服务优化参考，不作为正式文件发布。*`
+	content, err := ai.GenMeetingMinutes(req.AudioURL)
+	if err != nil {
+		return err
+	}
 
 	// todo 拿到结果，生成word文件上传至s3
 	fileName := fmt.Sprintf("会议纪要_%s_%s.docx", mt.Title, time.Now().Format("20060102"))
@@ -358,20 +313,41 @@ func (req *GenerateMinutesRequest) generateTextAndMinutes() error {
 		return errors.New("会议纪要生成失败：" + err.Error())
 	}
 
+	defer func() {
+		err = os.Remove(filePath)
+		if err != nil {
+			log.Printf("删除临时会议纪要文件失败：" + err.Error())
+		}
+		log.Printf("删除临时会议纪要文件")
+	}()
+
 	err = common.MinioClient.UploadFileFromPath("meeting", fileName, filePath)
 	if err != nil {
 		return errors.New("会议纪要上传失败：" + err.Error())
 	}
 	// todo 删除临时文件
-	err = os.Remove(filePath)
-	if err != nil {
-		return errors.New("删除临时会议纪要文件：" + err.Error())
-	}
 
 	// todo 将记录url和纪要url更新meeting字段
-	_, err = db.Exec("update meeting set text_url=?,minutes_url=?", mt.TextUrl, mt.MinutesUrl)
+	minutesUrl := common.GenerateURL("meeting", fileName)
+	_, err = db.Exec("update meeting set text_url=?,minutes_url=?", mt.TextUrl, minutesUrl)
 	if err != nil {
 		return errors.New("更新会议纪要url失败：" + err.Error())
+	}
+
+	// todo 给会议发起人推送通知，会议发起人之前传的是中文。
+	msg := &message.Message{
+		RefId:    mt.Id,
+		RefName:  mt.Title,
+		RefUrl:   minutesUrl,
+		Receiver: mt.PromoterNo,
+		Status:   1,
+		Type:     15,
+		Priority: 1,
+		Sender:   "系统",
+	}
+	_, err = db.Insert(msg)
+	if err != nil {
+		return errors.New("会议纪要消息推送失败：" + err.Error())
 	}
 
 	// todo 删除录音文件

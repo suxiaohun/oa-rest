@@ -21,7 +21,8 @@ var (
 	MinioBucket       string
 	MinioUseSSL       bool
 
-	AIUrl string
+	AIUrl     string
+	AINovaUrl string
 
 	JwtEnabled bool
 )
@@ -38,7 +39,7 @@ func InitEnv() {
 		panic("minio 相关环境变量未设置")
 	}
 
-	if os.Getenv("AI_URL") == "" {
+	if os.Getenv("AI_URL") == "" || os.Getenv("AI_NOVA_URL") == "" {
 		panic("Ai 相关环境变量未设置")
 	}
 
@@ -56,6 +57,7 @@ func InitEnv() {
 	MinioUseSSL, _ = strconv.ParseBool(os.Getenv("MINIO_USESSL"))
 
 	AIUrl = os.Getenv("AI_URL")
+	AINovaUrl = os.Getenv("AI_NOVA_URL")
 
 	jwtEnabledStr := os.Getenv("JWT_ENABLED")
 	if jwtEnabledStr == "" {

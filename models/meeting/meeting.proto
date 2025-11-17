@@ -38,6 +38,9 @@ message Meeting{
   //@inject_tag: xorm:"text" form:"minutesUrl"
   string minutesUrl = 14 ;
 
+  //@inject_tag: xorm:"varchar(64) notnull" form:"promoterNo"
+  string promoterNo = 15 ;
+
   //@inject_tag: xorm:"-"
   repeated MeetingAttachment attachmentList = 18;
   
