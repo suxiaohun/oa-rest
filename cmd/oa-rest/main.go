@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"oa-rest/ai"
 	"oa-rest/common"
 	"oa-rest/config"
 	"oa-rest/middleware"
@@ -32,6 +33,11 @@ func main() {
 	// 现在所有时间操作都使用设置的时区
 	initTimeZone()
 	config.InitEnv()
+	err := ai.InitClientPool(config.AINovaUrl, 5)
+	if err != nil {
+		panic("初始化ai服务失败：" + err.Error())
+	}
+
 	db, err := common.ConnectDb()
 	if err != nil {
 		panic("初始化iot数据库失败：" + err.Error())

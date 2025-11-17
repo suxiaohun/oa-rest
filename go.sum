@@ -6,6 +6,8 @@ gitea.com/xorm/sqlfiddle v0.0.0-20180821085327-62ce714f951a h1:lSA0F4e9A2NcQSqGq
 gitea.com/xorm/sqlfiddle v0.0.0-20180821085327-62ce714f951a/go.mod h1:EXuID2Zs0pAQhH8yz+DNjUbjppKQzKFAn28TMYPB6IU=
 gitee.com/darkeva/ai-nova v0.0.0-20251117024236-11cbee17452f h1:xv/KYHCvSgj/1W9lLBHlImpkbgjNeL+FQxi3+nNMFkk=
 gitee.com/darkeva/ai-nova v0.0.0-20251117024236-11cbee17452f/go.mod h1:eBh0IYwIHuW5BxooVnalsUYW2iYNCLHH1GE3W5PhZXw=
+gitee.com/darkeva/ai-nova v0.0.0-20251117030747-b557c4f0f5dc h1:9+57l+of2aDUKFwHUpcAab1992K9mgD6ZJf1JVJQCEI=
+gitee.com/darkeva/ai-nova v0.0.0-20251117030747-b557c4f0f5dc/go.mod h1:eBh0IYwIHuW5BxooVnalsUYW2iYNCLHH1GE3W5PhZXw=
 github.com/bytedance/sonic v1.11.6 h1:oUp34TzMlL+OY1OUWxHqsdkgC/Zfc85zGqw9siXjrc0=
 github.com/bytedance/sonic v1.11.6/go.mod h1:LysEHSvpvDySVdC2f87zGWf6CIKJcAvqab1ZaiQtds4=
 github.com/bytedance/sonic/loader v0.1.1 h1:c+e5Pt1k/cy5wMveRDyk2X4B9hF4g7an8N3zCYjJFNM=

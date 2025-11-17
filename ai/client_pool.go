@@ -52,10 +52,12 @@ func (p *ClientPool) Close() {
 	close(p.clients)
 }
 
-func init() {
-	pool, err := NewClientPool(config.AINovaUrl, 5)
+func InitClientPool(target string, poolSize int) error {
+	log.Warnf("ClientPool init, grpc server: %s", config.AINovaUrl)
+	pool, err := NewClientPool(target, poolSize)
 	if err != nil {
 		log.Fatal(err)
 	}
 	clientPool = pool
+	return nil
 }

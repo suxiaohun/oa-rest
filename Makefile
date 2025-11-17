@@ -123,5 +123,11 @@ deploy:
 	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
 
 
+LATEST_COMMIT :=$(shell git ls-remote https://gitee.com/darkeva/ai-nova master | cut -f1)
+version:
+	@echo "latest commit: $(LATEST_COMMIT)"
+	@go get gitee.com/darkeva/ai-nova@$(LATEST_COMMIT)
+	@echo "done"
+
 .PHONY: init image build
 db-all: db-message db-task db-sharefile
