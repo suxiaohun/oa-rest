@@ -132,7 +132,7 @@ func uploadAudioHandler(c *gin.Context) {
 		return
 	}
 
-	// todo 上传成功后，使用goroutine去生成会议纪要
+	// 上传成功后，使用goroutine去生成会议纪要
 	req := &GenerateMinutesRequest{
 		MeetingID: meetingId,
 		AudioURL:  audioUrl,

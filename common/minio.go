@@ -309,6 +309,16 @@ func (m *minioClient) DeleteObject(objectName string) error {
 	return nil
 }
 
+func (m *minioClient) DeleteObjectByName(bucketName, objectName string) error {
+	err := m.Client.RemoveObject(context.Background(), bucketName, objectName, minio.RemoveObjectOptions{})
+	if err != nil {
+		return fmt.Errorf("删除对象失败: %v", err)
+	}
+
+	fmt.Printf("对象删除成功: %s\n", objectName)
+	return nil
+}
+
 // 设置桶为公开读取
 func (m *minioClient) SetBucketPublic(bucketName string) error {
 	policy := `{

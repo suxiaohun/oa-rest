@@ -27,4 +27,5 @@ func (s *MinioService) RegisterRoutes(router *gin.RouterGroup) {
 	router.GET("/minio/:bucketName/download/:objectName", DownloadDocumentHandler)
 	router.GET("/minio/:bucketName/url/:objectName", GetDocumentURLHandler)
 	router.DELETE("/minio/:bucketName/document/:objectName", DeleteDocumentHandler)
+	router.POST("/minio/removeObject", removeObjectHandler)
 }

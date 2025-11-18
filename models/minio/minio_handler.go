@@ -224,6 +224,32 @@ func DeleteDocumentHandler(c *gin.Context) {
 	})
 }
 
+type param struct {
+	BucketName string
+	ObjectName string
+}
+
+func removeObjectHandler(c *gin.Context) {
+	var req param
+	var res common.Response
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.ObjectName == "" || req.BucketName == "" {
+		res.Format(c, "字段不能为空！")
+		return
+	}
+
+	err := common.MinioClient.DeleteObjectByName(req.BucketName, req.ObjectName)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 // 辅助函数
 func getCountFromBucket(client interface{}) int {
 	if client == nil {
