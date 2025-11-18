@@ -10,6 +10,7 @@ import (
 	"oa-rest/models/user"
 	"oa-rest/utils"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -71,6 +72,38 @@ func (m *Meeting) saveMeeting(c *gin.Context) error {
 		if len(msgs) > 0 {
 			if _, err = session.Insert(&msgs); err != nil {
 				return nil, fmt.Errorf("发送会议通知失败: %v", err)
+			}
+		}
+		return nil, nil
+	})
+	return err
+}
+
+func (m *Meeting) saveMeetingAttachments(c *gin.Context) error {
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		// 保存会议附件
+		for _, ta := range m.AttachmentList {
+			ta.MeetingId = m.Id
+			if _, err := session.Insert(ta); err != nil {
+				log.Printf("Create %s failed: %v", "task", err)
+				return nil, err
+			}
+		}
+		return nil, nil
+	})
+	return err
+}
+func (m *Meeting) delMeetingAttachment(c *gin.Context) error {
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		for _, ta := range m.AttachmentList {
+			err := ta.delete(c)
+			if err != nil {
+				return nil, err
+			}
+			// 还要删除minio中的文件
+			err = common.MinioClient.DeleteObjectByName("meeting", filepath.Base(ta.FileUrl))
+			if err != nil {
+				return nil, err
 			}
 		}
 		return nil, nil

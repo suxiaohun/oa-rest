@@ -23,6 +23,54 @@ func newMeetingHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func uploadMeetingAttachmentsHandler(c *gin.Context) {
+	var req Meeting
+	var res common.Response
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID不能为空！")
+		return
+	}
+	if len(req.AttachmentList) == 0 {
+		res.Format(c, "附件列表不能为空！")
+		return
+	}
+
+	err := req.saveMeetingAttachments(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
+func delMeetingAttachmentHandler(c *gin.Context) {
+	var req Meeting
+	var res common.Response
+	if err := c.ShouldBindJSON(&req); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if req.Id == 0 {
+		res.Format(c, "ID不能为空！")
+		return
+	}
+	if len(req.AttachmentList) == 0 {
+		res.Format(c, "附件列表不能为空！")
+		return
+	}
+
+	err := req.delMeetingAttachment(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	res.Format(c)
+}
+
 // 获取当前登录人相关的meeting列表
 func meetingListHandler(c *gin.Context) {
 	var res common.Response
@@ -181,6 +229,9 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	// 生成会议记录和会议纪要
 	group.POST("/meeting/generateTextAndMinutes", generateTextAndMinutesHandler)
 
-	// todo 上传附件
-	// todo 删除附件
+	// 上传附件（支持多个）
+	group.POST("/meeting/uploadMeetingAttachments", uploadMeetingAttachmentsHandler)
+	// 删除附件（单个）
+	group.POST("/meeting/delMeetingAttachment", delMeetingAttachmentHandler)
+
 }
