@@ -676,6 +676,8 @@ func getTaskInfoForPrint(id int64) (interface{}, error) {
 		return t.getTaskInfoForPrint1()
 	} else if t.Type == 2 {
 		return t.getTaskInfoForPrint2()
+	} else if t.Type == 11 {
+		return t.getTaskInfoForPrint11()
 	} else {
 		return nil, errors.New("不支持的审批单类型")
 	}
@@ -825,6 +827,98 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 			} else {
 				res.Result = append(res.Result, info)
 			}
+		}
+	}
+
+	return &res, nil
+}
+
+type taskInfoForPrint11 struct {
+	Department  string  `json:"department"`  // 部门
+	Date        string  `json:"date"`        // 时间
+	UsingReason string  `json:"usingReason"` // 用印事由
+	Surah       string  `json:"surah"`       // 章名
+	Copies      float64 `json:"copies"`      // 份数
+	Applier     string  `json:"applier"`     // 经办人
+	Dir         string  `json:"dir"`         // 部门负责人
+	ZHGLB       string  `json:"zhglb"`       // 综合管理部核签
+	DSG         string  `json:"dsg"`         // 分管领导审批
+	Remark      string  `json:"remark"`      // 备注
+}
+
+func (t *Task) getTaskInfoForPrint11() (*taskInfoForPrint11, error) {
+	var res taskInfoForPrint11
+
+	_, err := db.ID(t.Id).Get(t)
+	if err != nil {
+		return nil, err
+	}
+	// 从动态表单里解析出需要的信息
+	data := make(map[string]interface{})
+	err = json.Unmarshal([]byte(t.FormData), &data)
+	if err != nil {
+		return nil, err
+	}
+	res.Department = data["department"].(string)
+	res.Date = data["time"].(string)
+	res.UsingReason = data["usingReason"].(string)
+	res.Surah = data["surah"].(string)
+	res.Copies = data["copies"].(float64)
+	res.Remark = data["remark"].(string)
+
+	// 发起人
+	res.Applier = t.Operator
+	// 获取发起人的部门id
+	var orgId int64
+	_, err = common.DB.SQL("select org_id from us_user_organization where user_id=? limit 1", t.Operator).Get(&orgId)
+	if err != nil {
+		return nil, err
+	}
+	// 获取发起人的部门主任
+	_, err = common.DB.SQL("select user_name from setting_org where org_id=?", orgId).Get(&res.Dir)
+	if err != nil {
+		return nil, err
+	}
+	// 获取综合部的部门主任
+	_, err = common.DB.SQL("select user_name from setting_org where org_id=4").Get(&res.ZHGLB)
+	if err != nil {
+		return nil, err
+	}
+	// 获取分管领导，遍历item，领导层匹配上就视为领导
+
+	// 获取node id列表，去除第一个node
+	if err = common.DB.Where("task_id = ?", t.Id).Asc("id").Find(&t.NodeList); err != nil {
+		return nil, err
+	}
+	nodeIds := make([]int64, 0)
+	for i, node := range t.NodeList {
+		if i == 0 {
+			continue
+		}
+		nodeIds = append(nodeIds, node.Id)
+	}
+
+	itemList := make([]*TaskNodeItem, 0)
+	// 查询所有item信息
+	if err = common.DB.In("node_id", nodeIds).Asc("id").Find(&itemList); err != nil {
+		return nil, err
+	}
+
+	// 先获取领导层
+	ris := make([]*roleInfo, 0)
+	err = common.DB.SQL("select t2.user_name,t2.real_name,t1.org_id from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id<4").Find(&ris)
+	if err != nil {
+		return nil, err
+	}
+	roleMap := make(map[string]int64)
+	for _, ri := range ris {
+		roleMap[ri.UserName] = ri.OrgId
+	}
+
+	for _, item := range itemList {
+		if _, ok := roleMap[item.Username]; ok {
+			res.DSG = item.Username
+			break
 		}
 	}
 
