@@ -1398,7 +1398,7 @@ func (x *TaskSupervision) addNew(c *gin.Context) error {
 		}
 		// 同时要给人推送控制台消息
 		msg := message.Message{
-			RefName:  x.Title,
+			RefName:  x.Request,
 			Receiver: x.ToNo,
 			Status:   1,
 			Type:     5,
@@ -1429,7 +1429,7 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 		if x.Status == 2 {
 			// 同时要给人推送控制台消息
 			msg = message.Message{
-				RefName:  newTs.Title,
+				RefName:  newTs.Request,
 				Receiver: newTs.FromNo,
 				Status:   1,
 				Type:     6,
@@ -1440,7 +1440,7 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 		} else if x.Status == 3 {
 			// 同时要给人推送控制台消息
 			msg = message.Message{
-				RefName:  newTs.Title,
+				RefName:  newTs.Response,
 				Receiver: newTs.ToNo,
 				Status:   1,
 				Type:     7,
