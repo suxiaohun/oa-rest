@@ -196,7 +196,7 @@ func uploadAudioHandler(c *gin.Context) {
 	res.Format(c)
 }
 
-func (x *meeting) deleteMeetingHandler(c *gin.Context) {
+func (x *meeting) deleteMeetingAttachmentHandler(c *gin.Context) {
 	var res common.Response
 	var obj Meeting
 	if err := c.ShouldBindJSON(&obj); err != nil {
@@ -208,7 +208,7 @@ func (x *meeting) deleteMeetingHandler(c *gin.Context) {
 		return
 	}
 
-	if err := obj.deleteNew(c); err != nil {
+	if err := obj.delMeetingAttachment(c); err != nil {
 		res.Format(c, err.Error())
 		return
 	}
@@ -231,7 +231,5 @@ func RegisterRoutes(group *gin.RouterGroup) {
 
 	// 上传附件（支持多个）
 	group.POST("/meeting/uploadMeetingAttachments", uploadMeetingAttachmentsHandler)
-	// 删除附件（单个）
-	group.POST("/meeting/delMeetingAttachment", delMeetingAttachmentHandler)
 
 }
