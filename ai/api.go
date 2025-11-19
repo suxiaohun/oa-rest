@@ -22,3 +22,20 @@ func GenMeetingMinutes(audioUrl string) (string, error) {
 		return "", errors.New(resp.Message)
 	}
 }
+
+func QA(userPrompt, systemPrompt string) (string, error) {
+	ctx := context.Background()
+	client := clientPool.Get()
+	defer clientPool.Put(client)
+
+	resp, err := client.QA(ctx, &proto.QARequest{UserPrompt: userPrompt, SystemPrompt: systemPrompt})
+	if err != nil {
+		return "", err
+	}
+
+	if resp.Success {
+		return resp.Result, nil
+	} else {
+		return "", errors.New(resp.Message)
+	}
+}

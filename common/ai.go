@@ -1,6 +1,6 @@
 /*
 	此模块用于调用AI推理服务，主要是进行服务封装
-	目前AI服务部署在客户的服务器：60.208.118.42，端口要做映射，从30000-30100
+	目前AI服务部署在客户的服务器：192.168.0.202，端口要做映射，从30000-30100
 */
 
 package common
@@ -263,19 +263,19 @@ func InitAIClient() {
 	AIHttpClient = c
 
 	// 初始化本地查询服务客户端
-	localQueryUrl := "http://60.208.118.42:30003"
+	localQueryUrl := config.AIUrl + ":30003"
 	localClient := NewClient(localQueryUrl)
 	localClient.SetHeader("Accept", "application/json")
 	LocalQueryHttpClient = localClient
 
 	// 初始化文档问答服务客户端
-	docQAUrl := "http://60.208.118.42:30006"
+	docQAUrl := config.AIUrl + ":30006"
 	docQAClient := NewClient(docQAUrl)
 	docQAClient.SetHeader("Accept", "application/json")
 	DocQAHttpClient = docQAClient
 
 	// 初始化文档索引服务客户端
-	docIndexUrl := "http://60.208.118.42:30006"
+	docIndexUrl := config.AIUrl + ":30006"
 	docIndexClient := NewClient(docIndexUrl)
 	docIndexClient.SetHeader("Accept", "application/json")
 	DocIndexHttpClient = docIndexClient

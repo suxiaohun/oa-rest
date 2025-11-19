@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"oa-rest/common"
+	"oa-rest/config"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -15,10 +16,10 @@ import (
 
 // SummaryResponse 文档总结响应结构
 type SummaryResponse struct {
-	Filename      string  `json:"filename"`
-	Summary       string  `json:"summary"`
-	ContentLength int64   `json:"content_length"`
-	SummaryLength int     `json:"summary_length"`
+	Filename      string `json:"filename"`
+	Summary       string `json:"summary"`
+	ContentLength int64  `json:"content_length"`
+	SummaryLength int    `json:"summary_length"`
 }
 
 // SummaryService 文档总结服务
@@ -29,7 +30,7 @@ type SummaryService struct {
 // NewSummaryService 创建文档总结服务
 func NewSummaryService() *SummaryService {
 	return &SummaryService{
-		summaryClient: common.NewClient("http://60.208.118.42:30033"),
+		summaryClient: common.NewClient(config.AIUrl + ":30033"),
 	}
 }
 
@@ -103,7 +104,7 @@ func (s *SummaryService) callSummaryService(filename string, fileData []byte) (*
 	}
 
 	// 创建HTTP请求
-	url := "http://60.208.118.42:30033/upload"
+	url := config.AIUrl + ":30033/upload"
 	req, err := http.NewRequest("POST", url, body)
 	if err != nil {
 		return nil, fmt.Errorf("创建HTTP请求失败: %w", err)

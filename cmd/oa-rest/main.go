@@ -17,6 +17,7 @@ import (
 	"oa-rest/models/meeting"
 	"oa-rest/models/message"
 	"oa-rest/models/minio"
+	"oa-rest/models/nova"
 	"oa-rest/models/setting"
 	"oa-rest/models/sharefile"
 	"oa-rest/models/summary"
@@ -131,6 +132,7 @@ func main() {
 	incoming.RegisterRoutes(apiV1)
 	sharefile.RegisterRoutes(apiV1)
 	setting.RegisterRoutes(apiV1)
+	nova.RegisterRoutes(apiV1)
 
 	// 文档总结服务
 	summaryService := summary.NewSummaryService()

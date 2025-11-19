@@ -3,6 +3,7 @@ package gendoc
 import (
 	"fmt"
 	"oa-rest/common"
+	"oa-rest/config"
 
 	"github.com/sirupsen/logrus"
 )
@@ -15,7 +16,7 @@ type AIDocService struct {
 // NewAIDocService 创建AI文档生成服务
 func NewAIDocService() *AIDocService {
 	// 创建专门用于 gendoc 服务的客户端，使用 30031 端口
-	gendocClient := common.NewClient("http://60.208.118.42:30031")
+	gendocClient := common.NewClient(config.AIUrl + ":30031")
 	return &AIDocService{
 		aiClient: gendocClient,
 	}

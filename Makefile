@@ -75,7 +75,7 @@ db-all: db-user db-task db-meeting db-message db-lnk db-sharefile db-minio db-se
 
 
 run:
-	@go run ./cmd/oa-rest
+	@go run -mod=readonly ./cmd/oa-rest
 
 build:
 	@CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ./bin/${MODULE} ./cmd/oa-rest

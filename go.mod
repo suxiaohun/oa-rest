@@ -4,7 +4,7 @@ go 1.24.6
 
 require (
 	baliance.com/gooxml v1.0.1
-	gitee.com/darkeva/ai-nova v0.0.0-20251117030747-b557c4f0f5dc
+	gitee.com/darkeva/ai-nova v0.0.0-20251119053827-98981605864b
 	github.com/dchest/captcha v1.0.0
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/gin-gonic/gin v1.10.0
