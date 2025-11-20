@@ -199,6 +199,8 @@ message TaskSupervision {
   int64 status = 11 ;
   //@inject_tag: xorm:"text" form:"taskUrl"
   string taskUrl = 12 ;
+  //@inject_tag: xorm:"text" form:"rejectReason"
+  string rejectReason = 13 ;
 
 
   // @inject_tag: xorm:"-" form:"attachmentList"

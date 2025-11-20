@@ -8,13 +8,13 @@ import (
 	"net/http"
 	"oa-rest/common"
 	"oa-rest/models/message"
+	"oa-rest/models/user"
 	"path/filepath"
 	"strings"
 )
 
 func shareHandler(c *gin.Context) {
 	// 获取当前用户（发送者）
-	username := c.GetString("username")
 	realName := c.GetString("realName")
 	if realName == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -84,7 +84,6 @@ func shareHandler(c *gin.Context) {
 
 	// 获取其他参数
 	recipientsStr := c.PostForm("recipients")
-	description := c.PostForm("description")
 
 	// 解析接收者列表（假设逗号分隔）
 	recipients := strings.Split(recipientsStr, ",")
@@ -93,37 +92,35 @@ func shareHandler(c *gin.Context) {
 		return
 	}
 
+	// 查询所有接收者的真实name
+	users := make([]*user.UsUser, 0)
+	err := common.DB.In("user_name", recipients).Find(&users)
+	if err != nil {
+		return
+	}
+	userMap := make(map[string]string)
+	for _, _user := range users {
+		userMap[_user.UserName] = _user.RealName
+	}
+
 	// 对每个接收者插入记录
 	for _, recipient := range recipients {
 		if recipient == "" {
 			continue
 		}
 
-		// 插入sharefile记录
-		sf := &ShareFile{
-			SharerId:    username,
-			RecipientId: recipient,
-			FileUrl:     fileUrl,
-			Description: description,
-		}
-		_, err := db.Insert(sf)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to insert sharefile: " + err.Error()})
-			return
-		}
-
 		// 插入message通知
 		msg := &message.Message{
-			Sender:   realName,
-			Receiver: recipient,
-			RefName:  fileName,
-			RefUrl:   fileUrl,
-			Type:     2, // 2 => 文件分享通知
-			Status:   1,
-			Priority: 1,
-			RefId:    sf.Id,
+			Sender:       realName,
+			Receiver:     recipient,
+			ReceiverName: userMap[recipient],
+			RefName:      fileName,
+			RefUrl:       fileUrl,
+			Type:         2, // 2 => 文件分享通知
+			Status:       1,
+			Priority:     1,
 		}
-		_, err = db.Insert(msg)
+		_, err := db.Insert(msg)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to insert message: " + err.Error()})
 			return
@@ -140,6 +137,6 @@ func shareHandler(c *gin.Context) {
 
 func RegisterRoutes(router *gin.RouterGroup) {
 	group := router.Group("/sharefile")
-	
+
 	group.POST("/share", shareHandler)
 }

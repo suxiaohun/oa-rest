@@ -15,10 +15,10 @@ func main() {
 		println(err)
 	}
 	defer db.Close()
-	_, err = db.Exec("drop table if exists message ")
-	if err != nil {
-		log.Fatal(err)
-	}
+	//_, err = db.Exec("drop table if exists message ")
+	//if err != nil {
+	//	log.Fatal(err)
+	//}
 
 	err = db.Sync2(
 		new(message.Message),

@@ -18,7 +18,7 @@ message Message{
   //@inject_tag: xorm:"int notnull default 0" form:"status"  search:"eq"
   int32 status = 6;
   //类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5新的督办 6督办有回复 7督办有确认 8制文通知
-  // 9流程有未回复的督办  10流程有未确认的督办  11申请用章 12转发公文 13会议提报单 14会长意见处理 15会议纪要推送
+  // 9流程有未回复的督办  10流程有未确认的督办  11申请用章 12转发公文 13会议提报单 14领导意见处理 15会议纪要推送 16督办被驳回
   //@inject_tag: xorm:"int notnull default 1" form:"type"  search:"eq"
   int32 type = 7;
   //优先级，1=》普通；2=〉重点（警告）
@@ -30,6 +30,9 @@ message Message{
   // task的type，用于消息的特殊处理
   //@inject_tag: xorm:"int" form:"refType"
   int64 refType = 11;
+
+  //@inject_tag: xorm:"varchar(64)" form:"receiverName"  search:"eq"
+  string receiverName = 12;
 
   //创建时间
   //@inject_tag: xorm:"varchar(32) notnull created"

@@ -1557,6 +1557,17 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 				return nil, err
 			}
 
+		} else if x.Status == 4 {
+			// 驳回要通知督办接收人
+			msg = message.Message{
+				RefName:  newTs.Response,
+				Receiver: newTs.ToNo,
+				Status:   1,
+				Type:     16,
+				RefId:    newTs.Id,
+				Priority: 1,
+				Sender:   newTs.FromName,
+			}
 		}
 
 		if _, err = session.Insert(&msg); err != nil {

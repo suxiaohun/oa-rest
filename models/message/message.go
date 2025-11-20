@@ -20,7 +20,7 @@ func (x *Message) listFile(c *gin.Context) error {
 	if x.Receiver != "" {
 		cond = cond.And(builder.Eq{"receiver": x.Receiver})
 	}
-	
+
 	if x.RefName != "" {
 		cond = cond.And(builder.Like{"ref_name", x.RefName})
 	}
