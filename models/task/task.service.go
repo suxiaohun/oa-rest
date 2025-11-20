@@ -70,6 +70,7 @@ type approveNodeItem struct {
 	Id       int64  `json:"id"`
 	Name     string `json:"name"`
 	Username string `json:"username"`
+	RealName string `json:"realName"`
 	Reason   string `json:"reason"`
 	Comment  string `json:"comment"`
 }

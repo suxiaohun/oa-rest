@@ -10,6 +10,8 @@ import (
 	"oa-rest/models/message"
 	"oa-rest/models/setting"
 	"oa-rest/models/user"
+	"regexp"
+	"strings"
 	"time"
 	"xorm.io/builder"
 	"xorm.io/xorm"
@@ -177,6 +179,40 @@ func (p *approveParam) saveFlag1() error {
 		if _, err = session.SQL("select * from task where id = ?", p.TaskId).Get(&tk); err != nil {
 			return nil, err
 		}
+
+		// 1.1 判断是不是领导层，如果是且批阅意见不是简单的“已阅”，就推送给综合部
+		var isLeader int64
+		_, err = session.SQL("select count(1) from us_user_organization where user_id=? and org_id < 4", p.Item.Username).Get(&isLeader)
+		if err != nil {
+			return nil, err
+		}
+		if isLeader > 0 && isMeaningfulOpinion(p.Item.Reason) {
+			// 获取综合部的人员列表
+			zonghebuNames := make([]string, 0)
+			err = session.SQL("select t2.user_name from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id = 4").Find(&zonghebuNames)
+			if err != nil {
+				return nil, err
+			}
+			msgs := make([]*message.Message, 0)
+			for _, name := range zonghebuNames {
+				msg := &message.Message{
+					RefId:    tk.Id,
+					RefName:  tk.Title,
+					RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
+					Receiver: name,
+					Status:   1,
+					Type:     14,
+					Sender:   p.Item.RealName,
+					RefType:  tk.Type,
+				}
+				msgs = append(msgs, msg)
+			}
+			_, err := session.Insert(msgs)
+			if err != nil {
+				return nil, err
+			}
+		}
+
 		// 2.1.获取该节点是否还有其他未完成的item，没有，则该节点结束；有，就忽略。
 		var count int64
 		gotoNext := false
@@ -211,38 +247,6 @@ func (p *approveParam) saveFlag1() error {
 				_, err = session.Exec("update task_node_item set status = 1,reason='',approve_time='' where node_id = ?", nextNodeId)
 				if err != nil {
 					return nil, err
-				}
-				// 3.2 如果当前节点是会长，那么要将给综合部的所有人发消息
-				huizhangName := ""
-				_, err := session.SQL("select t2.user_name from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id = (select id from us_organization where code='fuhuizhang') limit 1").Get(&huizhangName)
-				if err != nil {
-					return nil, err
-				}
-				if p.Item.Username == huizhangName {
-					// 获取综合部的人员列表
-					zonghebuNames := make([]string, 0)
-					err = session.SQL("select t2.user_name from us_user_organization t1 left join us_user t2 on t1.user_id = t2.user_name where t1.org_id = 4").Find(&zonghebuNames)
-					if err != nil {
-						return nil, err
-					}
-					msgs := make([]*message.Message, 0)
-					for _, name := range zonghebuNames {
-						msg := &message.Message{
-							RefId:    tk.Id,
-							RefName:  tk.Title,
-							RefUrl:   getTaskRefUrl(tk.Type, tk.Id),
-							Receiver: name,
-							Status:   1,
-							Type:     14,
-							Sender:   "系统",
-							RefType:  tk.Type,
-						}
-						msgs = append(msgs, msg)
-					}
-					_, err := session.Insert(msgs)
-					if err != nil {
-						return nil, err
-					}
 				}
 			} else {
 				log.Warn("=====222====no get===")
@@ -359,6 +363,21 @@ func (p *approveParam) saveFlag1() error {
 		return nil, nil
 	})
 	return err
+}
+
+var (
+	redundantRegex = regexp.MustCompile(`^(已阅|阅|已读|收到|好|行|可)[。，,\.\s]*$`)
+)
+
+// 改名为 isMeaningfulOpinion 更清晰
+func isMeaningfulOpinion(opinion string) bool {
+	trimmed := strings.TrimSpace(opinion)
+
+	if len([]rune(trimmed)) > 3 {
+		return true // 长度>3，是有意义的意见
+	}
+
+	return !redundantRegex.MatchString(trimmed) // 长度<=3时，如果不是冗余模式就是有意义的
 }
 
 func getTaskRefUrl(taskType, taskId int64) string {
