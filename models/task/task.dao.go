@@ -1615,6 +1615,62 @@ func (x *TaskSupervision) getNew(c *gin.Context) error {
 	return nil
 }
 
+func (x *TaskSupervision) listNew(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+	// 过期判定是确认时间大于督办的截止时间
+	if x.Expired != 0 {
+		cond = cond.And(builder.Gt{"update_time": x.EndTime})
+	}
+	if x.TaskTitle != "" {
+		cond = cond.And(builder.Like{"task_title", x.TaskTitle})
+	}
+	if x.CreateTime1 != "" {
+		cond = cond.And(builder.Gt{"create_time": x.CreateTime1})
+	}
+	if x.CreateTime2 != "" {
+		cond = cond.And(builder.Lt{"create_time": x.CreateTime2})
+	}
+	if x.Status != 0 {
+		cond = cond.And(builder.Eq{"status": x.Status})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "TaskSupervision", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from task_supervision"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "TaskSupervision", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from task_supervision"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "TaskSupervision", err)
+	}
+
+	return nil
+}
+
 func (x *transParam) transDoc(c *gin.Context) error {
 	realName := c.GetString("realName")
 	if realName == "" {

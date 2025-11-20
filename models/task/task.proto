@@ -202,6 +202,12 @@ message TaskSupervision {
   //@inject_tag: xorm:"text" form:"rejectReason"
   string rejectReason = 13 ;
 
+  //@inject_tag: xorm:"-" form:"createTime1"
+  string createTime1 = 21;
+  //@inject_tag: xorm:"-" form:"createTime2"
+  string createTime2 = 22;
+  //@inject_tag: xorm:"-" form:"expired"
+  int64 expired = 23 ;
 
   // @inject_tag: xorm:"-" form:"attachmentList"
   repeated TaskSupervisionAttachment attachmentList = 20;

@@ -644,6 +644,24 @@ func (x *task) getTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *task) listTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskSupervision)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.listNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)
