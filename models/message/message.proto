@@ -35,7 +35,7 @@ message Message{
   string receiverName = 12;
 
   //创建时间
-  //@inject_tag: xorm:"varchar(32) notnull created"  search:"like"
+  //@inject_tag: xorm:"varchar(32) notnull created" form:"createTime"  search:"like"
   string createTime = 81;
   //更新时间
   //@inject_tag: xorm:"varchar(32) notnull updated"
