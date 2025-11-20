@@ -40,7 +40,7 @@ func initLnk(db *xorm.Engine) {
 		{Id: 1, Label: "我的任务", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "/my-tasks"},
 		{Id: 2, Label: "我的发文", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "/my-documents"},
 		{Id: 3, Label: "我的流程", IconName: "ChatLineSquare", Type: "warning", ClassName: "action-btn-large", Link: "/my-processes"},
-		{Id: 4, Label: "督办管理", IconName: "ChatDotRound", Type: "warning", ClassName: "action-btn-large", Link: "/my-supervisions"},
+		{Id: 4, Label: "督办管理", IconName: "ChatDotRound", Type: "warning", ClassName: "action-btn-large", Link: "/supervision-manage"},
 
 		{Id: 5, Label: "公共文档", IconName: "FolderOpened", Type: "warning", ClassName: "action-btn-large", Link: "/public-docs"},
 		//{Id: 6, Label: "文化园地", IconName: "Reading", Type: "primary", ClassName: "action-btn-large", Link: "/culture-garden"},

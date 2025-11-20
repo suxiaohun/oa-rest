@@ -10,6 +10,7 @@ import (
 	"oa-rest/models/message"
 	"oa-rest/models/setting"
 	"oa-rest/models/user"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -1411,6 +1412,17 @@ func (x *Task) listMine(c *gin.Context) error {
 
 func (x *TaskSupervision) addNew(c *gin.Context) error {
 	_, err := db.Transaction(func(session *xorm.Session) (interface{}, error) {
+		// 获取task信息来填充冗余字段
+		if x.TaskId != 0 {
+			var tk Task
+			_, err := db.ID(x.TaskId).Get(&tk)
+			if err != nil {
+				return nil, err
+			}
+			x.TaskTitle = tk.Title
+			x.TaskUrl = getTaskRefUrl(tk.Type, tk.Id)
+		}
+
 		_, err := session.Insert(x)
 		if err != nil {
 			return nil, fmt.Errorf("Create %s failed: %v", "TaskSupervision", err)
@@ -1446,6 +1458,17 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 
 		var msg message.Message
 		if x.Status == 2 {
+			// 回复督办会传递附件
+			for _, attachment := range x.AttachmentList {
+				if attachment.Id == 0 {
+					attachment.TaskSupervisionId = x.Id
+					_, err = session.Insert(attachment)
+					if err != nil {
+						return nil, err
+					}
+				}
+			}
+
 			// 同时要给人推送控制台消息
 			msg = message.Message{
 				RefName:  newTs.Request,
@@ -1544,6 +1567,41 @@ func (x *TaskSupervision) updateNew(c *gin.Context) error {
 	})
 
 	return err
+}
+
+func (x *TaskSupervisionAttachment) deleteNew(c *gin.Context) error {
+	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
+		_, err := db.ID(x.Id).Delete(x)
+		if err != nil {
+			return nil, fmt.Errorf("Delete %s failed: %v", "TaskSupervisionAttachment", err)
+		}
+
+		// 还要删除minio中的文件
+		err = common.MinioClient.DeleteObjectByName("supervision", filepath.Base(x.FileUrl))
+		if err != nil {
+			return nil, err
+		}
+
+		return nil, nil
+	})
+	return err
+}
+
+func (x *TaskSupervision) getNew(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "TaskSupervision", err)
+	}
+	if !has {
+		return fmt.Errorf("%s not found", "TaskSupervision")
+	}
+	// 返回附件列表
+	err = db.SQL("select * from task_supervision_attachment where task_supervision_id = ?", x.Id).Find(&x.AttachmentList)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (x *transParam) transDoc(c *gin.Context) error {

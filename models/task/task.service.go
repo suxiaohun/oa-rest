@@ -604,6 +604,46 @@ func (x *task) updateTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *task) deleteTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervisionAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.deleteNew(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *task) getTaskSupervisionHandler(c *gin.Context) {
+	var res common.Response
+	id, err := getInt64(c.Param("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	obj := new(TaskSupervision)
+	obj.Id = id
+	err = obj.getNew(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
 func RegisterRoutes(group *gin.RouterGroup) {
 	t := new(Task)
 	group.GET("/task/getTemplateNodes", getTaskTemplateNodeListHandler)

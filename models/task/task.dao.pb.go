@@ -376,8 +376,8 @@ func (x *TaskSupervision) list(c *gin.Context) error {
 	if x.TaskId != 0 {
 		cond = cond.And(builder.Eq{"task_id": x.TaskId})
 	}
-	if x.Title != "" {
-		cond = cond.And(builder.Like{"title", x.Title})
+	if x.TaskTitle != "" {
+		cond = cond.And(builder.Like{"task_title", x.TaskTitle})
 	}
 	if x.FromNo != "" {
 		cond = cond.And(builder.Eq{"from_no": x.FromNo})
@@ -429,6 +429,84 @@ func (x *TaskSupervision) delete(c *gin.Context) error {
 	_, err := db.ID(x.Id).Delete(x)
 	if err != nil {
 		return fmt.Errorf("Delete %s failed: %v", "TaskSupervision", err)
+	}
+	return nil
+}
+
+func (x *TaskSupervisionAttachment) add(c *gin.Context) error {
+	_, err := db.Insert(x)
+	if err != nil {
+		return fmt.Errorf("Create %s failed: %v", "TaskSupervisionAttachment", err)
+	}
+	return nil
+}
+
+func (x *TaskSupervisionAttachment) get(c *gin.Context) error {
+	has, err := db.ID(x.Id).Get(x)
+	if err != nil {
+		return fmt.Errorf("Get %s by ID failed: %v", "TaskSupervisionAttachment", err)
+	}
+	if !has {
+		return fmt.Errorf("%s not found", "TaskSupervisionAttachment")
+	}
+	return nil
+}
+
+func (x *TaskSupervisionAttachment) list(c *gin.Context) error {
+	var err error
+	if x.PageNum < 0 {
+		x.PageNum = 1
+	}
+	if x.PageSize < 0 {
+		x.PageSize = 10
+	}
+	offset := (x.PageNum - 1) * x.PageSize
+
+	cond := builder.NewCond()
+	if x.TaskSupervisionId != 0 {
+		cond = cond.And(builder.Eq{"task_supervision_id": x.TaskSupervisionId})
+	}
+	whereClause := ""
+	args := make([]interface{}, 0)
+	_sql := ""
+	if cond.IsValid() {
+		_sql, args, err = builder.ToSQL(cond)
+		if err != nil {
+			return fmt.Errorf("%s Cond is invalid: %v", "TaskSupervisionAttachment", err)
+		}
+		whereClause = " where " + _sql
+	}
+
+	_, err = db.SQL("select count(1) from task_supervision_attachment"+whereClause, args...).Get(&x.Count)
+	if err != nil {
+		return fmt.Errorf("Count %s failed: %v", "TaskSupervisionAttachment", err)
+	}
+
+	pageSql := ""
+	if x.PageNum > 0 && x.PageSize > 0 {
+		pageSql = " limit ? offset ?"
+		args = append(args, x.PageSize, offset)
+	}
+	err = db.SQL("select * from task_supervision_attachment"+whereClause+" order by id desc"+pageSql, args...).Find(&x.List)
+	if err != nil {
+		return fmt.Errorf("Get all %s failed: %v", "TaskSupervisionAttachment", err)
+	}
+
+	return nil
+}
+
+func (x *TaskSupervisionAttachment) update(c *gin.Context) error {
+	_, err := db.ID(x.Id).Update(x)
+	if err != nil {
+		return fmt.Errorf("Update %s failed: %v", "TaskSupervisionAttachment", err)
+	}
+	return nil
+}
+
+func (x *TaskSupervisionAttachment) delete(c *gin.Context) error {
+	_, err := db.ID(x.Id).Delete(x)
+	if err != nil {
+		return fmt.Errorf("Delete %s failed: %v", "TaskSupervisionAttachment", err)
 	}
 	return nil
 }

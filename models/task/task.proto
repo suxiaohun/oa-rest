@@ -178,8 +178,8 @@ message TaskSupervision {
   int64 id = 1 ;
   //@inject_tag: xorm:"notnull" form:"taskId" search:"eq"
   int64 taskId = 2 ;
-  //@inject_tag: xorm:"text" form:"title" search:"like"
-  string title = 3 ;
+  //@inject_tag: xorm:"text" form:"taskTitle" search:"like"
+  string taskTitle = 3 ;
   //@inject_tag: xorm:"text" form:"request"
   string request = 4 ;
   //@inject_tag: xorm:"text" form:"response"
@@ -194,9 +194,15 @@ message TaskSupervision {
   string toName = 9 ;
   //@inject_tag: xorm:"varchar(64)" form:"endTime"
   string endTime = 10 ;
-  // 1pending 2已回复未确认 3已确认
+  // 1未回复 2已回复 3已确认 4已驳回
   //@inject_tag: xorm:"notnull" form:"status" search:"eq"
   int64 status = 11 ;
+  //@inject_tag: xorm:"text" form:"taskUrl"
+  string taskUrl = 12 ;
+
+
+  // @inject_tag: xorm:"-" form:"attachmentList"
+  repeated TaskSupervisionAttachment attachmentList = 20;
 
   //创建时间
   //@inject_tag: xorm:"varchar notnull created"
@@ -204,6 +210,8 @@ message TaskSupervision {
   //更新时间
   //@inject_tag: xorm:"varchar notnull updated"
   string updateTime = 82;
+
+
 
   //@inject_tag: xorm:"-"
   repeated TaskSupervision list = 90;
@@ -213,6 +221,35 @@ message TaskSupervision {
   int64 pageSize = 92;
   //@inject_tag: xorm:"-"
   int64 count = 93;
+}
+
+// 督办附件
+message TaskSupervisionAttachment {
+  //@inject_tag: xorm:"pk autoincr notnull" form:"id"
+  int64 id = 1 ;
+  //@inject_tag: xorm:"notnull" form:"taskSupervisionId" search:"eq"
+  int64 taskSupervisionId = 2 ;
+  //@inject_tag: xorm:"text notnull" form:"fileName"
+  string fileName = 3 ;
+  //@inject_tag: xorm:"varchar(255) notnull" form:"fileUrl"
+  string fileUrl = 4 ;
+
+  //创建时间
+  //@inject_tag: xorm:"varchar(32) notnull created"
+  string createTime = 81;
+  //更新时间
+  //@inject_tag: xorm:"varchar(32) notnull updated"
+  string updateTime = 82;
+
+  //@inject_tag: xorm:"-"
+  repeated TaskSupervisionAttachment list = 90;
+  //@inject_tag: xorm:"-" form:"pageNum"
+  int64 pageNum = 91;
+  //@inject_tag: xorm:"-" form:"pageSize"
+  int64 pageSize = 92;
+  //@inject_tag: xorm:"-"
+  int64 count = 93;
+
 }
 
 // 针对公文的批注

@@ -16,46 +16,48 @@ func main() {
 		println(err)
 	}
 	defer db.Close()
-	_, err = db.Exec("drop table if exists task")
-	_, err = db.Exec("drop table if exists task_item")
-	_, err = db.Exec("drop table if exists task_node")
-	_, err = db.Exec("drop table if exists task_node_item")
-	_, err = db.Exec("drop table if exists task_attachment")
-	_, err = db.Exec("drop table if exists task_template")
-	_, err = db.Exec("drop table if exists task_template_node")
-	_, err = db.Exec("drop table if exists task_template_node_item")
-	_, err = db.Exec("drop table if exists task_comment")
-	_, err = db.Exec("drop table if exists task_supervision")
-	_, err = db.Exec("drop table if exists task_seal_record")
+	//_, err = db.Exec("drop table if exists task")
+	//_, err = db.Exec("drop table if exists task_item")
+	//_, err = db.Exec("drop table if exists task_node")
+	//_, err = db.Exec("drop table if exists task_node_item")
+	//_, err = db.Exec("drop table if exists task_attachment")
+	//_, err = db.Exec("drop table if exists task_template")
+	//_, err = db.Exec("drop table if exists task_template_node")
+	//_, err = db.Exec("drop table if exists task_template_node_item")
+	//_, err = db.Exec("drop table if exists task_comment")
+	//_, err = db.Exec("drop table if exists task_supervision")
+	_, err = db.Exec("drop table if exists task_supervision_attachment")
+	//_, err = db.Exec("drop table if exists task_seal_record")
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	err = db.Sync2(
-		new(task.Task),
-		new(task.TaskItem),
-		new(task.TaskNode),
-		new(task.TaskNodeItem),
-		new(task.TaskTemplate),
-		new(task.TaskTemplateNode),
-		new(task.TaskTemplateNodeItem),
-		new(task.TaskAttachment),
-		new(task.TaskComment),
+		//new(task.Task),
+		//new(task.TaskItem),
+		//new(task.TaskNode),
+		//new(task.TaskNodeItem),
+		//new(task.TaskTemplate),
+		//new(task.TaskTemplateNode),
+		//new(task.TaskTemplateNodeItem),
+		//new(task.TaskAttachment),
+		//new(task.TaskComment),
 		new(task.TaskSupervision),
-		new(task.TaskSealRecord),
+		new(task.TaskSupervisionAttachment),
+		//new(task.TaskSealRecord),
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN status"); err != nil {
-		log.Fatal(err)
-	}
-	if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN end_time"); err != nil {
-		log.Fatal(err)
-	}
+	//if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN status"); err != nil {
+	//	log.Fatal(err)
+	//}
+	//if _, err := db.Exec("ALTER TABLE task_item DROP COLUMN end_time"); err != nil {
+	//	log.Fatal(err)
+	//}
 
-	initTemplate(db)
+	//initTemplate(db)
 	//initTemplateNode(db)
 }
 

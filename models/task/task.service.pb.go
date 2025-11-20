@@ -493,6 +493,100 @@ func (x *_task) deleteTaskSupervisionHandler(c *gin.Context) {
 	res.Format(c)
 }
 
+func (x *_task) addTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervisionAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	if err := obj.add(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_task) getTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	id, err := getInt64(c.Param("id"))
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	obj := new(TaskSupervisionAttachment)
+	obj.Id = id
+	err = obj.get(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_task) listTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	obj := new(TaskSupervisionAttachment)
+	err := c.ShouldBind(obj)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	err = obj.list(c)
+	if err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Data = obj
+	res.Format(c)
+}
+
+func (x *_task) updateTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervisionAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.update(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
+func (x *_task) deleteTaskSupervisionAttachmentHandler(c *gin.Context) {
+	var res common.Response
+	var obj TaskSupervisionAttachment
+	if err := c.ShouldBindJSON(&obj); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+	if obj.Id == 0 {
+		res.Format(c, "ID is required")
+		return
+	}
+
+	if err := obj.delete(c); err != nil {
+		res.Format(c, err.Error())
+		return
+	}
+
+	res.Format(c)
+}
+
 func (x *_task) addTaskCommentHandler(c *gin.Context) {
 	var res common.Response
 	var obj TaskComment
@@ -1196,6 +1290,12 @@ func (s *task) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/task/delTaskSupervision", s.deleteTaskSupervisionHandler)
 	group.GET("/task/listTaskSupervision", s.listTaskSupervisionHandler)
 	group.GET("/task/getTaskSupervision/:id", s.getTaskSupervisionHandler)
+
+	group.POST("/task/addTaskSupervisionAttachment", s.addTaskSupervisionAttachmentHandler)
+	group.POST("/task/updTaskSupervisionAttachment", s.updateTaskSupervisionAttachmentHandler)
+	group.POST("/task/delTaskSupervisionAttachment", s.deleteTaskSupervisionAttachmentHandler)
+	group.GET("/task/listTaskSupervisionAttachment", s.listTaskSupervisionAttachmentHandler)
+	group.GET("/task/getTaskSupervisionAttachment/:id", s.getTaskSupervisionAttachmentHandler)
 
 	group.POST("/task/addTaskComment", s.addTaskCommentHandler)
 	group.POST("/task/updTaskComment", s.updateTaskCommentHandler)
