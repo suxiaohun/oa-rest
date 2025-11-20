@@ -44,10 +44,10 @@ func initLnk(db *xorm.Engine) {
 
 		{Id: 5, Label: "公共文档", IconName: "FolderOpened", Type: "warning", ClassName: "action-btn-large", Link: "/public-docs"},
 		//{Id: 6, Label: "文化园地", IconName: "Reading", Type: "primary", ClassName: "action-btn-large", Link: "/culture-garden"},
-		{Id: 7, Label: "文件共享", IconName: "UserFilled", Type: "success", ClassName: "action-btn-large", Link: "openFileShareDialog"},
-		{Id: 8, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog"},
-		{Id: 9, Label: "发起流程", IconName: "EditPen", Type: "primary", ClassName: "action-btn-large", Link: "/new-process"},
-		{Id: 10, Label: "发起公文", IconName: "DocumentAdd", Type: "primary", ClassName: "action-btn-large", Link: "/new-document"},
+		//{Id: 7, Label: "文件共享", IconName: "UserFilled", Type: "success", ClassName: "action-btn-large", Link: "openFileShareDialog"},
+		//{Id: 8, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog"},
+		//{Id: 9, Label: "发起流程", IconName: "EditPen", Type: "primary", ClassName: "action-btn-large", Link: "/new-process"},
+		//{Id: 10, Label: "发起公文", IconName: "DocumentAdd", Type: "primary", ClassName: "action-btn-large", Link: "/new-document"},
 		{Id: 13, Label: "智能问答", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "/ai-qa", Order: 1},
 
 		{Id: 11, Label: "内部发文办理", IconName: "ArrowRightBold", Type: "danger", ClassName: "action-btn-large", Link: "/send-doc"},
@@ -76,10 +76,6 @@ func initOrgLnk(db *xorm.Engine) {
 		//orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 5})
 		//orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 6})
-		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 7})
-		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 8})
-		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 9})
-		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 10})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 13})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 16})
 

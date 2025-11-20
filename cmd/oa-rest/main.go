@@ -133,6 +133,7 @@ func main() {
 	sharefile.RegisterRoutes(apiV1)
 	setting.RegisterRoutes(apiV1)
 	nova.RegisterRoutes(apiV1)
+	message.RegisterRoutes(apiV1)
 
 	// 文档总结服务
 	summaryService := summary.NewSummaryService()
