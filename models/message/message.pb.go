@@ -39,7 +39,7 @@ type Message struct {
 	// @inject_tag: xorm:"int notnull default 0" form:"status"  search:"eq"
 	Status int32 `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty" xorm:"int notnull default 0" form:"status" search:"eq"`
 	// 类型，枚举值：1=》会议提醒；2=〉文件分享通知;3=>流程结束;4=>流程被驳回 5新的督办 6督办有回复 7督办有确认 8制文通知
-	// 9流程有未回复的督办  10流程有未确认的督办  11申请用章 12转发公文 13会议提报单 14会长意见处理 15会议纪要推送
+	// 9流程有未回复的督办  10流程有未确认的督办  11申请用章 12转发公文 13会议提报单 14领导意见处理 15会议纪要推送 16督办被驳回
 	// @inject_tag: xorm:"int notnull default 1" form:"type"  search:"eq"
 	Type int32 `protobuf:"varint,7,opt,name=type,proto3" json:"type,omitempty" xorm:"int notnull default 1" form:"type" search:"eq"`
 	// 优先级，1=》普通；2=〉重点（警告）
@@ -54,8 +54,8 @@ type Message struct {
 	// @inject_tag: xorm:"varchar(64)" form:"receiverName"  search:"eq"
 	ReceiverName string `protobuf:"bytes,12,opt,name=receiverName,proto3" json:"receiverName,omitempty" xorm:"varchar(64)" form:"receiverName" search:"eq"`
 	// 创建时间
-	// @inject_tag: xorm:"varchar(32) notnull created"
-	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created"`
+	// @inject_tag: xorm:"varchar(32) notnull created"  search:"like"
+	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created" search:"like"`
 	// 更新时间
 	// @inject_tag: xorm:"varchar(32) notnull updated"
 	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`

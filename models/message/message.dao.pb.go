@@ -57,6 +57,9 @@ func (x *Message) list(c *gin.Context) error {
 	if x.ReceiverName != "" {
 		cond = cond.And(builder.Eq{"receiver_name": x.ReceiverName})
 	}
+	if x.CreateTime != "" {
+		cond = cond.And(builder.Like{"create_time", x.CreateTime})
+	}
 	whereClause := ""
 	args := make([]interface{}, 0)
 	_sql := ""

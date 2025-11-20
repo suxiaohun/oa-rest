@@ -25,6 +25,10 @@ func (x *Message) listFile(c *gin.Context) error {
 		cond = cond.And(builder.Like{"ref_name", x.RefName})
 	}
 
+	if x.CreateTime != "" {
+		cond = cond.And(builder.Like{"create_time", x.CreateTime})
+	}
+
 	cond = cond.And(builder.Eq{"type": 2})
 
 	if x.Sender != "" {
