@@ -54,8 +54,8 @@ type Message struct {
 	// @inject_tag: xorm:"varchar(64)" form:"receiverName"  search:"eq"
 	ReceiverName string `protobuf:"bytes,12,opt,name=receiverName,proto3" json:"receiverName,omitempty" xorm:"varchar(64)" form:"receiverName" search:"eq"`
 	// 创建时间
-	// @inject_tag: xorm:"varchar(32) notnull created"  search:"like"
-	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created" search:"like"`
+	// @inject_tag: xorm:"varchar(32) notnull created" form:"createTime"  search:"like"
+	CreateTime string `protobuf:"bytes,81,opt,name=createTime,proto3" json:"createTime,omitempty" xorm:"varchar(32) notnull created" form:"createTime" search:"like"`
 	// 更新时间
 	// @inject_tag: xorm:"varchar(32) notnull updated"
 	UpdateTime string `protobuf:"bytes,82,opt,name=updateTime,proto3" json:"updateTime,omitempty" xorm:"varchar(32) notnull updated"`
