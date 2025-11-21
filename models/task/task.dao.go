@@ -1642,6 +1642,12 @@ func (x *TaskSupervision) listNew(c *gin.Context) error {
 	if x.CreateTime2 != "" {
 		cond = cond.And(builder.Lt{"create_time": x.CreateTime2})
 	}
+	if x.FromNo != "" {
+		cond = cond.And(builder.Eq{"from_no": x.FromNo})
+	}
+	if x.ToNo != "" {
+		cond = cond.And(builder.Eq{"to_no": x.ToNo})
+	}
 	if x.Status != 0 {
 		cond = cond.And(builder.Eq{"status": x.Status})
 	}

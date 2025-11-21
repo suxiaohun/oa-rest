@@ -65,6 +65,8 @@ func LoginHandler(c *gin.Context) {
 	prm.RealName = queryUser.RealName
 	prm.QaFlag = queryUser.QaFlag
 	prm.OrgId = queryUser.OrgId
+	prm.IsLeader = queryUser.IsLeader
+	prm.IsDir = queryUser.IsDir
 
 	fmt.Println(">>>>>>", prm.UserOrgs)
 

@@ -23,6 +23,22 @@ func (msg *UsUser) QueryByName(db *xorm.Engine) error {
 			log.Println("QueryByName[db.Get]:", err.Error())
 			return err
 		}
+		if len(msg.UserOrgs) > 0 {
+			orgId := msg.UserOrgs[0].Id
+			if orgId < 4 {
+				msg.IsLeader = true
+			}
+			// 看是否是部门主任
+			var count int64
+			_, err = db.SQL("select count(1) from setting_org where user_name=?", msg.UserName).Get(&count)
+			if err != nil {
+				return err
+			}
+			if count > 0 {
+				msg.IsDir = true
+			}
+		}
+
 		err = db.SQL(" select t2.* from us_user_role t1,us_role t2 where t1.role_id = t2.id and t1.user_id = ? ", msg.Id).Find(&msg.Roles)
 		if err != nil {
 			log.Println("QueryByName[db.SQL]:", err.Error())

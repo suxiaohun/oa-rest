@@ -69,8 +69,14 @@ message UsUser {
   //@inject_tag: xorm:"varchar(255)" form:"signUrl"
   string signUrl = 28;
   // 固定电话
-  //@inject_tag: xorm:"varchar(255)" form:"29"
+  //@inject_tag: xorm:"varchar(255)" form:"phone"
   string phone = 29;
+  // 领导层（会长、秘书、副秘）
+  //@inject_tag: xorm:"-" form:"isLeader"
+  bool isLeader = 30;
+  // 部门主任
+  //@inject_tag: xorm:"-" form:"isDir"
+  bool isDir = 31;
 
 }
 
