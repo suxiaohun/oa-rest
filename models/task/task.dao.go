@@ -824,29 +824,27 @@ func (t *Task) getTaskInfoForPrint2() (*taskInfoForPrint2, error) {
 	}
 
 	remarkInfoArr := make([]remarkInfo, 0)
-	for i, node := range t.NodeList {
+	err = common.DB.SQL("select * from task_node_item where task_id = ? order by id asc", t.Id).Find(&remarkInfoArr)
+	if err != nil {
+		return nil, err
+	}
+
+	for i, info := range remarkInfoArr {
 		if i == 0 {
 			continue
 		}
-		err = common.DB.SQL("select * from task_node_item where node_id = ? and status=2", node.Id).Find(&remarkInfoArr)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	for _, info := range remarkInfoArr {
 		if v, ok := roleMap[info.Username]; ok {
 			if v == 1 {
 				res.VPRemark = info //获取副会长的意见
 			} else if v == 2 {
-				res.SGRemark = info
+				res.SGRemark = info // 秘书长
 			} else if v == 3 {
-				res.DSGRemark = append(res.DSGRemark, info)
+				res.DSGRemark = append(res.DSGRemark, info) // 副秘书长
 			} else if v == 4 {
-				res.DirRemark = info
-			} else {
-				res.Result = append(res.Result, info)
+				res.DirRemark = info // 综合部主任
 			}
+		} else {
+			res.Result = append(res.Result, info) // 承办意见
 		}
 	}
 
