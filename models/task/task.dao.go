@@ -1630,6 +1630,9 @@ func (x *TaskSupervision) listNew(c *gin.Context) error {
 	if x.Expired != 0 {
 		cond = cond.And(builder.Gt{"update_time": x.EndTime})
 	}
+	if x.TaskId != 0 {
+		cond = cond.And(builder.Eq{"task_id": x.TaskId})
+	}
 	if x.TaskTitle != "" {
 		cond = cond.And(builder.Like{"task_title", x.TaskTitle})
 	}
