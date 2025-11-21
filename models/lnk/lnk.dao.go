@@ -36,29 +36,6 @@ func queryUserLnk(username string) (lnks []*Lnk, err error) {
 			}
 		}
 	}
-	var uname string
-	get, err := common.DB.SQL("select user_name from setting_org where user_name=?", username).Get(&uname)
-	if err != nil {
-		return nil, err
-	}
-	// 如果是部门主任，查看是否有督办管理的权限，没有则添加
-	if get {
-		var count int64
-		_, err = common.DB.SQL("select count(1) from user_lnk where username=? and lnk_id=4", username).Get(&count)
-		if err != nil {
-			return nil, err
-		}
-		if count == 0 {
-			uLnk := &UserLnk{
-				Username: username,
-				LnkId:    4,
-			}
-			_, err = common.DB.Insert(uLnk)
-			if err != nil {
-				return nil, err
-			}
-		}
-	}
 
 	return
 }

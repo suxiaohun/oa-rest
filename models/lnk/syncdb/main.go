@@ -73,7 +73,7 @@ func initOrgLnk(db *xorm.Engine) {
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 1})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 2})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 3})
-		//orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
+		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 5})
 		//orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 6})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 13})
