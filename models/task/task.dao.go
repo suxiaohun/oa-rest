@@ -1628,7 +1628,7 @@ func (x *TaskSupervision) listNew(c *gin.Context) error {
 	cond := builder.NewCond()
 	// 过期判定是确认时间大于督办的截止时间
 	if x.Expired != 0 {
-		cond = cond.And(builder.Gt{"update_time": x.EndTime})
+		cond = cond.And(builder.Expr("end_time != '' and update_time > end_time"))
 	}
 	if x.TaskId != 0 {
 		cond = cond.And(builder.Eq{"task_id": x.TaskId})
