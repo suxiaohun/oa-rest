@@ -9,13 +9,17 @@ services:
     environment:
       MINIO_ROOT_USER: mkx
       MINIO_ROOT_PASSWORD: mkx@2025
+      MINIO_SERVER_URL: "https://192.168.1.51:9000"
+      MINIO_BROWSER_REDIRECT_URL: "https://192.168.1.51:9001"
     volumes:
-      - /data/minio:/data
+      - /home/data/minio:/data
+      - /home/devops/certs:/root/.minio/certs
     command: server /data --console-address ":9001"
     restart: unless-stopped
 
   postgres:
     image: 47.92.71.9:5000/infra/postgres:13.22
+    pull_policy: never
     container_name: my_postgres_db
     environment:
       POSTGRES_USER: mkx     # 设置默认的超级用户
@@ -31,32 +35,50 @@ services:
       retries: 3
       start_period: 40s
     volumes:
-      - /data/postgres:/var/lib/postgresql/data # 持久化数据
+      - /home/data/postgres:/var/lib/postgresql/data # 持久化数据
 
+
+  ai-nova:
+    image: ai-nova:v1.0-b81fbf3
+    pull_policy: never
+    container_name: ai-nova
+    restart: unless-stopped
+    ports:
+      - "50051:50051"
+    environment:
+      - NODE_ENV=production
+      # 可以添加其他环境变量，如API地址等
+      - API_BASE_URL=http://api-gateway:8080  # 示例
+    networks:
+      - oa-network
 
   oa-rest:
-    image: 47.92.71.9:5000/biz/oa-rest:v1.0-a41426b
+    image: oa-rest:v1.0-28cbb9a5
+    pull_policy: never
     container_name: oa-rest
     restart: unless-stopped
     ports:
-      - "9080:8080"
-      - "9081:8081"
+      - "8080:8080"
+      - "8081:8081"
     environment:
       - NODE_ENV=production
       # 可以添加其他环境变量，如API地址等
       - API_BASE_URL=http://api-gateway:8080  # 示例
     depends_on:
+      ai-nova:
+        condition: service_started
       postgres:
         condition: service_healthy
     networks:
       - oa-network
 
   oa-web:
-    image: 47.92.71.9:5000/biz/oa-web:v0.0.1
+    image: oa-web:v1.0-b5a5d54
+    pull_policy: never
     container_name: oa-web
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "443:443"
     environment:
       - VITE_API_BASE_URL=http://oa-rest:8080
       - VITE_WS_URL=ws://oa-rest:8081/ws

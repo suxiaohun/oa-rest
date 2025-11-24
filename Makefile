@@ -80,30 +80,19 @@ run:
 build:
 	@CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ./bin/${MODULE} ./cmd/oa-rest
 
-image: build
-	@docker build -t ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG} .
-	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
-
 push: image
 	@docker push ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 	@echo
 	@echo ${IMAGE_REPO}/${NAMESPACE}/${MODULE}:${TAG}
 
 
-image2: build
+image: build
 	@rm -rf ${MODULE}-*.tar
 	@docker build -t ${MODULE}:${TAG} .
 	@echo ${MODULE}:${TAG}
 
 
-scp: image2
-	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
-	@scp -P23888 ${MODULE}-${TAG}.tar root@60.208.118.42:/home/devops/images
-	@ssh -p23888 root@60.208.118.42 "docker load -i /home/devops/images/${MODULE}-${TAG}.tar"
-	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
-	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
-
-scp2: image2
+scp: image
 	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
 	@scp ${MODULE}-${TAG}.tar root@192.168.0.201:/home/devops/images
 	@ssh root@192.168.0.201 "docker load -i /home/devops/images/${MODULE}-${TAG}.tar"
@@ -111,16 +100,12 @@ scp2: image2
 	@ssh root@192.168.0.201 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
 
 
-scp51: image2
+scp51: image
 	@docker save -o ${MODULE}-${TAG}.tar ${MODULE}:${TAG}
 	@scp ${MODULE}-${TAG}.tar root@192.168.1.51:/home/devops/images
 	@ssh root@192.168.1.51 "docker load -i /home/devops/images/${MODULE}-${TAG}.tar"
 	@ssh root@192.168.1.51 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
 	@ssh root@192.168.1.51 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
-
-deploy:
-	@ssh -p23888 root@60.208.118.42 "sed -i \"s|image: ${MODULE}:${VERSION}-.*|image: ${MODULE}:${TAG}|g\" /home/devops/docker-compose.yaml"
-	@ssh -p23888 root@60.208.118.42 "docker compose -f /home/devops/docker-compose.yaml up -d ${MODULE} --no-deps"
 
 
 #LATEST_COMMIT :=$(shell git ls-remote https://gitee.com/darkeva/ai-nova master | cut -f1)
