@@ -45,7 +45,7 @@ func updateUserLnkOrder(username string, lnkIds []int64) error {
 
 	_, err := common.DB.Transaction(func(session *xorm.Session) (interface{}, error) {
 		// 删除原有排序
-		if _, err := session.Exec("DELETE FROM user_lnk WHERE username = ? and lnk_id !=4", username); err != nil {
+		if _, err := session.Exec("DELETE FROM user_lnk WHERE username = ?", username); err != nil {
 			return err, nil
 		}
 

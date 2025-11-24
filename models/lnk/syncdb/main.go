@@ -45,7 +45,7 @@ func initLnk(db *xorm.Engine) {
 		{Id: 5, Label: "公共文档", IconName: "FolderOpened", Type: "warning", ClassName: "action-btn-large", Link: "/public-docs"},
 		//{Id: 6, Label: "文化园地", IconName: "Reading", Type: "primary", ClassName: "action-btn-large", Link: "/culture-garden"},
 		//{Id: 7, Label: "文件共享", IconName: "UserFilled", Type: "success", ClassName: "action-btn-large", Link: "openFileShareDialog"},
-		//{Id: 8, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog"},
+		{Id: 8, Label: "发起会议", IconName: "ChatLineRound", Type: "warning", ClassName: "action-btn-large", Link: "openCallMeetingDialog"},
 		//{Id: 9, Label: "发起流程", IconName: "EditPen", Type: "primary", ClassName: "action-btn-large", Link: "/new-process"},
 		//{Id: 10, Label: "发起公文", IconName: "DocumentAdd", Type: "primary", ClassName: "action-btn-large", Link: "/new-document"},
 		{Id: 13, Label: "智能问答", IconName: "ChatDotRound", Type: "success", ClassName: "action-btn-large", Link: "/ai-qa", Order: 1},
@@ -64,8 +64,8 @@ func initLnk(db *xorm.Engine) {
 // 除了综合管理部，其他看到的都一样
 func initOrgLnk(db *xorm.Engine) {
 	orgIds1 := []int64{1, 2, 3, 4, 5, 6, 7, 8, 9} // 全体组织
-	orgIds2 := []int64{1, 2, 3}                   // 领导层组织
-	orgIds3 := []int64{4}                         // 综合部
+	//orgIds2 := []int64{1, 2, 3}                   // 领导层组织
+	orgIds3 := []int64{4} // 综合部
 
 	orgLnks := make([]lnk.OrgLnk, 0)
 	// 先加同样的
@@ -75,14 +75,14 @@ func initOrgLnk(db *xorm.Engine) {
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 3})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 5})
-		//orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 6})
+		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 8})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 13})
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 16})
 
 	}
-	for _, orgId := range orgIds2 {
-		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
-	}
+	//for _, orgId := range orgIds2 {
+	//	orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 4})
+	//}
 
 	for _, orgId := range orgIds3 {
 		orgLnks = append(orgLnks, lnk.OrgLnk{OrgId: orgId, LnkId: 11})
