@@ -109,3 +109,8 @@ go run ./cmd/oa-rest
 5. 目前协会现场的所有台式机都已经安装了该证书，后续如果有新加的，按照以下步骤配置，即可正常访问oa（https://oa.jinyinbaoxiehui.com）
   1.安装ca证书
   2.配置hosts
+
+### 其他2
+- ai-nova项目是公开项目，由于未搭建私有的gitlab，放在gitee上，可以自行folk或者转到私有gitlab上继续完善
+- 热线项目的结构与本项目一致，对照参考
+- 
