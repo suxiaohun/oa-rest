@@ -71,7 +71,7 @@ db-minio:
 
 
 
-db-all: db-user db-task db-meeting db-message db-lnk db-sharefile db-minio db-setting
+db-all: db-user db-task db-meeting db-message db-lnk db-sharefile db-setting
 
 
 run:
@@ -116,4 +116,3 @@ scp51: image
 #	@echo "done"
 
 .PHONY: init image build
-db-all: db-message db-task db-sharefile
